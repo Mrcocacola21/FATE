@@ -7,6 +7,7 @@ import { getRankPresentation } from "../ranks/rankAssets";
 import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { SegmentTabs } from "../ui/SegmentTabs";
 import { chartPoints, chartScale, type ChartPoint } from "./profileData";
+import { RunePage } from "../features/runes/RunePage";
 
 const WIDTH = 560;
 const HEIGHT = 180;
@@ -247,24 +248,33 @@ export function RatingChart({
           className="profile-mode-tabs--chart"
         />
       </div>
-      {loading ? (
-        <div className="profile-chart__placeholder" role="status">
-          <span className="sr-only">{t("competitive.loading")}</span>
-        </div>
-      ) : failed ? (
-        <div className="profile-chart__placeholder" role="alert">
-          <p>{t("profile.chartError")}</p>
-          <button className="btn btn-ghost btn-sm" onClick={retry}>
-            {t("profile.retry")}
-          </button>
-        </div>
-      ) : history && history.length > 0 ? (
-        <Chart key={mode} history={history} rating={rating} />
-      ) : (
-        <div className="profile-chart__placeholder">
-          <p>{t("profile.chartEmpty")}</p>
-        </div>
-      )}
+      {/* Another format (from these tabs or the rank cards above) rewrites the chart in runes. */}
+      <RunePage
+        turn={loading ? "loading" : failed ? `failed:${mode}` : mode}
+        gather={false}
+        leave={() => false}
+        tone="gold"
+        className="profile-chart__body"
+      >
+        {loading ? (
+          <div className="profile-chart__placeholder" role="status">
+            <span className="sr-only">{t("competitive.loading")}</span>
+          </div>
+        ) : failed ? (
+          <div className="profile-chart__placeholder" role="alert">
+            <p>{t("profile.chartError")}</p>
+            <button className="btn btn-ghost btn-sm" onClick={retry}>
+              {t("profile.retry")}
+            </button>
+          </div>
+        ) : history && history.length > 0 ? (
+          <Chart key={mode} history={history} rating={rating} />
+        ) : (
+          <div className="profile-chart__placeholder">
+            <p>{t("profile.chartEmpty")}</p>
+          </div>
+        )}
+      </RunePage>
     </section>
   );
 }

@@ -21,13 +21,24 @@ type RunePageProps = HTMLAttributes<HTMLDivElement> & {
  */
 export class RunePage extends Component<RunePageProps> {
   private page = createRef<HTMLDivElement>();
+  private mountedAt = 0;
 
   componentDidMount() {
+    this.mountedAt = typeof performance === "undefined" ? 0 : performance.now();
     if (this.props.gather !== false) gatherPage(this.page.current, { tone: this.props.tone });
   }
 
   getSnapshotBeforeUpdate(previous: RunePageProps): PageSnapshot | null {
-    return Object.is(previous.turn, this.props.turn) ? null : snapshotPage(this.page.current);
+    if (Object.is(previous.turn, this.props.turn)) return null;
+    // A page that has only just arrived is brought by whatever brought it (a page turn, runes
+    // of the chapter): its first content settling in is not a turn of its own, and runes over
+    // a turning leaf would only tangle with it.
+    if (previous.turn === undefined || previous.turn === null) return null;
+    if (typeof performance !== "undefined" && performance.now() - this.mountedAt < 1200)
+      return null;
+    if (typeof document !== "undefined" && document.querySelector?.(".page-turn__sheet"))
+      return null;
+    return snapshotPage(this.page.current);
   }
 
   componentDidUpdate(_: RunePageProps, __: unknown, snapshot: PageSnapshot | null) {

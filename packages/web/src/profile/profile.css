@@ -278,6 +278,15 @@
 }
 
 /* Rating chart: one gold series, markers keyed up/down, a hairline grid. */
+.profile-chart__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.profile-chart__body > * {
+  flex: 1;
+}
 .profile-chart__plot {
   position: relative;
 }
