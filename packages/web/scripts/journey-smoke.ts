@@ -298,17 +298,23 @@ async function run() {
     const dmText = `Rematch tonight? ${suffix}`;
     await a.getByTestId("dm-input").fill(dmText);
     await a.getByTestId("dm-send").click();
-    await a.getByTestId("dm-thread").getByText(dmText, { exact: true }).waitFor();
+    // Look among the sent messages only: the message is shown as soon as the server has it,
+    // a moment before the composer is cleared, so its text can briefly be in both.
+    await a.getByTestId("dm-thread").getByTestId("dm-message").getByText(dmText, { exact: true }).waitFor();
     await b.getByTestId("dm-dock-pill").getByLabel("Unread messages: 1", { exact: true }).waitFor();
     await b.getByTestId("dm-dock-pill").click();
     await b.getByTestId("dm-conversation").filter({ hasText: names[0] }).click();
     const bThread = b.getByTestId("dm-dock").getByTestId("dm-thread");
-    await bThread.getByText(dmText, { exact: true }).waitFor();
+    await bThread.getByTestId("dm-message").getByText(dmText, { exact: true }).waitFor();
     // Opening it reads it, and A sees so without reloading.
     await a.getByTestId("dm-thread").locator(".dm-message__meta", { hasText: "read" }).waitFor();
     await bThread.getByTestId("dm-input").fill("Yes, at eight");
     await bThread.getByTestId("dm-send").click();
-    await a.getByTestId("dm-thread").getByText("Yes, at eight", { exact: true }).waitFor();
+    await a
+      .getByTestId("dm-thread")
+      .getByTestId("dm-message")
+      .getByText("Yes, at eight", { exact: true })
+      .waitFor();
     // B reports A's message from the message's own menu.
     const reported = bThread.getByTestId("dm-message").filter({ hasText: dmText });
     await reported.hover();
