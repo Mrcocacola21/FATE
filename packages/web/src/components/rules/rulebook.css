@@ -565,13 +565,3 @@ html:not(.dark) .rules-book {
     animation: none !important;
   }
 }
-
-/* On a turning leaf the language picker is drawn as an empty pill of the same size. */
-.rules-book__lang-copy {
-  display: inline-block;
-  width: 104px;
-  height: 36px;
-  border: 1px solid rgb(var(--fate-warm) / 0.35);
-  border-radius: 999px;
-  background: rgb(var(--fate-inset) / 0.6);
-}

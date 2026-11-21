@@ -10,12 +10,12 @@ import {
 } from "react";
 import { useDialogFocus } from "../ui/useDialogFocus";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useI18n } from "../i18n";
 import { ClassPatternGrid } from "./rules/ClassPatternGrid";
 import { FateSigil } from "../ui/FateSigil";
 import { TacticalIcon } from "../ui/TacticalIcon";
 import { roman } from "../layout/GrimoireSheet";
+import { playUiSfx, scheduleUiSfx } from "../features/sfx/uiSfx";
 
 function plainText(children: ReactNode): string {
   return Children.toArray(children)
@@ -132,14 +132,28 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
-  const close = () => {
-    if (closing) return;
+  // Where the book is in its life, read by close() whichever render it was made in.
+  const phase = useRef({ opened: reducedMotion(), turning: false, closeQueued: false });
+  const shut = () => {
     if (reducedMotion()) {
       onClose();
       return;
     }
     setClosing(true);
     setTimeout(onClose, CLOSE_MS);
+  };
+  const close = () => {
+    const now = phase.current;
+    if (closing) return;
+    // While the book is still being taken out and opened, a second click (a double click on
+    // "Rules" lands on the backdrop) must not put it away again.
+    if (!now.opened) return;
+    // A page being turned finishes first; the book is put away when it has settled.
+    if (now.turning) {
+      now.closeQueued = true;
+      return;
+    }
+    shut();
   };
   useDialogFocus(open, dialogRef, close);
   const content = t("rulebook.content");
@@ -148,6 +162,8 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
   const [page, setPage] = useState(0);
   const [turn, setTurn] = useState<{ from: number; to: number; forward: boolean } | null>(null);
   const [opened, setOpened] = useState(reducedMotion);
+  phase.current.opened = opened;
+  phase.current.turning = !!turn;
   useEffect(() => {
     if (!open || opened) return;
     const timer = setTimeout(() => setOpened(true), OPEN_MS);
@@ -160,24 +176,37 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
     if (!turn) return;
     setLanded(false);
     const lastDelay = (turnChain(turn.from, turn.to).length - 2) * LEAF_STAGGER_MS;
+    // A rustle for every leaf as it starts to turn; the first was heard on the click itself.
+    const sounds = turnChain(turn.from, turn.to)
+      .slice(2)
+      .map((_, k) => scheduleUiSfx("pageTurn", (k + 1) * LEAF_STAGGER_MS));
     const half = setTimeout(() => setLanded(true), lastDelay + TURN_MS / 2);
     const timer = setTimeout(
       () => {
         setPage(turn.to);
         setTurn(null);
+        phase.current.turning = false;
+        if (phase.current.closeQueued) {
+          phase.current.closeQueued = false;
+          shut();
+        }
       },
       TURN_MS + (turnChain(turn.from, turn.to).length - 2) * LEAF_STAGGER_MS + 40,
     );
     return () => {
       clearTimeout(half);
       clearTimeout(timer);
+      sounds.forEach((cancel) => cancel());
     };
+    // shut() only reads props and setters that do not change while the book is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn]);
   const last = chapters.length - 1;
   const current = Math.min(page, last);
 
   const goTo = (target: number) => {
-    if (turn || target === current || target < 0 || target > last) return;
+    if (closing || turn || target === current || target < 0 || target > last) return;
+    playUiSfx("pageTurn");
     if (reducedMotion()) {
       setPage(target);
       return;
@@ -232,7 +261,6 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
       <header className="rules-book__head">
         <span className="rules-book__kicker">{t("rules.rulebook")}</span>
         <span className="rules-book__tools">
-          {live ? <LanguageSwitcher /> : <span className="rules-book__lang-copy" />}
           <button
             type="button"
             className="rules-book__close"
