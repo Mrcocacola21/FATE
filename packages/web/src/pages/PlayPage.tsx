@@ -249,7 +249,12 @@ export function PlayPage() {
           ]}
         />
       )}
-      <div
+      {/* Choosing another way to play rewrites the altar in runes; another format, its shrine. */}
+      <RunePage
+        turn={path}
+        gather={false}
+        leave={() => false}
+        tone="gold"
         className="competitive-hub mt-5"
         data-searching={searching}
         data-path={path}
@@ -258,7 +263,11 @@ export function PlayPage() {
         aria-labelledby={searching ? undefined : `play-path-${path}`}
       >
         {!searching && (
-          <div
+          <RunePage
+            turn={mode}
+            gather={false}
+            leave={() => false}
+            tone="gold"
             className="competitive-shrine"
             id="competitive-mode-panel"
             role="tabpanel"
@@ -296,7 +305,7 @@ export function PlayPage() {
                 )}
               </section>
             )}
-          </div>
+          </RunePage>
         )}
         <div className="competitive-controls">
           <CompetitiveModeSelector
@@ -315,7 +324,7 @@ export function PlayPage() {
             />
           )}
         </div>
-      </div>
+      </RunePage>
     </RunePage>
   );
 }

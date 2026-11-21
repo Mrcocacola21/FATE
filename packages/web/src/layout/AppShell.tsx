@@ -23,6 +23,7 @@ import { prepareAudioFromGesture } from "../features/sfx/uiSfx";
 import { useAuthStore } from "../auth/authStore";
 import { capturePage, clonePage, playPageTurn, type PageSnapshot } from "./pageTurn";
 import { getPageTransition } from "./pageTransition";
+import { dissolvePage, gatherPage, snapshotPage, type PageSnapshot as RuneSnapshot } from "../features/runes/pageRunes";
 import {
   BookClosingContext,
   LEAVING_FOR_COVER_EVENT,
@@ -151,15 +152,22 @@ export function AppShell({
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [location.pathname, navigation]);
+  // Within one chapter (your profile and someone else's, a match and its replay) the page is
+  // rewritten in runes; to another chapter, the book's pages turn.
+  const runeTurn = useRef<{ snapshot: RuneSnapshot | null; at: number } | null>(null);
   const capturePageTurn = (event: MouseEvent<HTMLElement>) => {
-    const main = contentRef.current;
-    if (!main || !navigation || prefersReducedMotion()) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     const link = (event.target as Element).closest?.("a[href]");
-    if (!(link instanceof HTMLAnchorElement)) return;
+    if (!(link instanceof HTMLAnchorElement) || link.target === "_blank") return;
     const url = new URL(link.href, window.location.href);
-    if (url.origin !== window.location.origin || url.pathname === location.pathname) return;
+    if (url.origin !== window.location.origin) return;
+    prepareTransition(location.pathname, url.pathname);
+  };
+  const prepareTransition = (fromPath: string, toPath: string) => {
+    const main = contentRef.current;
+    if (!main || !navigation || prefersReducedMotion() || toPath === fromPath) return;
+    if (/^\/(login|register)\/?$/.test(toPath)) return;
     if (getPageTransition() === "simple") {
       plainTurn.current = performance.now();
       return;
@@ -168,25 +176,48 @@ export function AppShell({
     // included, wherever in the sidebar the link sits.
     const chapterIndex = (pathname: string) => (sheetPlace(pathname)?.chapter ?? 0) - 1;
     stopPageTurn.current?.();
+    if (chapterIndex(fromPath) === chapterIndex(toPath)) {
+      pageTurn.current = null;
+      runeTurn.current = { snapshot: snapshotPage(main), at: performance.now() };
+      return;
+    }
+    runeTurn.current = null;
     try {
       const snapshot = capturePage(
         main,
-        chapterIndex(location.pathname),
-        chapterIndex(url.pathname),
+        chapterIndex(fromPath),
+        chapterIndex(toPath),
         bookSections().map((section, index) => ({
           title: t(section.label),
           chapter: t("shell.chapterNumber", { number: roman(index + 1) }),
           page: pageCopies.current.get(section.to),
         })),
       );
-      const key = copyKey(location.pathname);
+      const key = copyKey(fromPath);
       if (key) pageCopies.current.set(key, snapshot.clone.cloneNode(true) as HTMLElement);
       pageTurn.current = snapshot;
     } catch {
       pageTurn.current = null;
     }
   };
+  // The browser's back and forward buttons turn the book the same way; the page is copied as the
+  // history moves, before the router puts the next page in.
+  const leaveOnHistory = useRef(() => undefined as void);
+  leaveOnHistory.current = () => prepareTransition(location.pathname, window.location.pathname);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onHistory = () => leaveOnHistory.current();
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, []);
   useLayoutEffect(() => {
+    const runes = runeTurn.current;
+    runeTurn.current = null;
+    if (runes && performance.now() - runes.at < 1000 && contentRef.current) {
+      dissolvePage(runes.snapshot);
+      gatherPage(contentRef.current);
+      return;
+    }
     const snapshot = pageTurn.current;
     pageTurn.current = null;
     const main = contentRef.current;
@@ -279,7 +310,11 @@ export function AppShell({
       data-immersive={immersive || undefined}
       data-sidebar={navigation && collapsed ? "collapsed" : undefined}
       onPointerDownCapture={prepareAudioFromGesture}
-      onClickCapture={captureLeavingPage}
+      onClickCapture={(event) => {
+        captureLeavingPage(event);
+        // Links anywhere in the app turn the book: the sidebar, a friend's name, a match.
+        capturePageTurn(event);
+      }}
       onKeyDownCapture={event => { if (event.key === "Enter" || event.key === " ") prepareAudioFromGesture(); }}
     >
       {standalone && (closingBook || sidebarLeaving) && (
@@ -292,7 +327,7 @@ export function AppShell({
           <a className="shell-skip" href="#app-content">
             {t("shell.skipContent")}
           </a>
-          <div className="shell-desktop" onClickCapture={capturePageTurn}>
+          <div className="shell-desktop">
             <Sidebar {...sidebarProps} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
           </div>
           <header className="shell-mobile-bar">
@@ -320,7 +355,6 @@ export function AppShell({
               aria-modal="true"
               aria-label={t("lobby.navLabel")}
               className="shell-drawer-backdrop"
-              onClickCapture={capturePageTurn}
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) setDrawer(false);
               }}

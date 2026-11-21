@@ -452,3 +452,84 @@ export function gatherBlock(
     { duration: 800, delay: delay + 280, easing: "ease-out", fill: "backwards" },
   );
 }
+
+/**
+ * A figure carried to its place: a copy of `from` lifts off, flies along an arc into `to`
+ * (shrinking to its size), trailing runes, and the place is unveiled with a glow as it lands.
+ * `to` is veiled meanwhile, so the figure arrives rather than being there already.
+ */
+export function carryFigure(
+  from: Element | null | undefined,
+  to: Element | null | undefined,
+  { tone = "gold" as RuneTone, duration = 900 } = {},
+): Promise<void> {
+  if (!from || !to || reduced() || !(from instanceof HTMLElement) || !(to instanceof HTMLElement))
+    return Promise.resolve();
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  if (!a.width || !b.width) return Promise.resolve();
+  const ghost = from.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute("id");
+  ghost.classList.add("rune-ghost", "rune-carried");
+  Object.assign(ghost.style, {
+    position: "fixed",
+    left: `${a.left}px`,
+    top: `${a.top}px`,
+    width: `${a.width}px`,
+    height: `${a.height}px`,
+    margin: "0",
+    transformOrigin: "0 0",
+  });
+  layer().append(ghost);
+  to.dataset.runeVeil = "";
+  const dx = b.left - a.left;
+  const dy = b.top - a.top;
+  const sx = b.width / a.width;
+  const sy = b.height / a.height;
+  // Up and over: the arc rises above both ends.
+  const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
+  const flight = ghost.animate(
+    [
+      { transform: "translate(0, 0) scale(1)", filter: "brightness(1)", opacity: 1 },
+      {
+        transform: `translate(${dx * 0.12}px, -24px) scale(1.06) rotate(-3deg)`,
+        filter: "brightness(1.25) drop-shadow(0 0 14px rgb(222 190 132 / 0.6))",
+        opacity: 1,
+        offset: 0.18,
+      },
+      {
+        transform: `translate(${dx * 0.55}px, ${Math.min(dy, 0) * 0.55 - lift}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2}) rotate(2deg)`,
+        filter: "brightness(1.15) drop-shadow(0 0 18px rgb(222 190 132 / 0.5))",
+        opacity: 1,
+        offset: 0.6,
+      },
+      {
+        transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+        filter: "brightness(1.4)",
+        opacity: 1,
+        offset: 0.92,
+      },
+      {
+        transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+        filter: "brightness(1.6)",
+        opacity: 0,
+      },
+    ],
+    { duration, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" },
+  );
+  void streamRunes(from, to, { tone, count: 12, duration: duration * 0.9 });
+  const land = () => {
+    ghost.remove();
+    delete to.dataset.runeVeil;
+    to.animate(
+      [
+        { transform: "scale(1.18)", filter: "brightness(1.6)" },
+        { transform: "scale(0.96)", offset: 0.6 },
+        { transform: "none", filter: "none" },
+      ],
+      { duration: 420, easing: "ease-out" },
+    );
+    void conjure(to, { tone, count: 8 });
+  };
+  return flight.finished.then(land, land);
+}

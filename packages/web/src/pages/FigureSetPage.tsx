@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { carryFigure } from "../features/runes/runeMagic";
 import { HERO_CATALOG, BASE_HERO_IDS } from "../figures/catalog";
 import { BASE_CLASSES, type BaseClass, type FigureSetState } from "../figures/types";
 import {
@@ -100,9 +101,30 @@ export function FigureSetPage() {
     saveFigureSetState(next);
     setError(null);
   };
+  // A chosen figure flies from where it was picked up into its slot in the squad above.
+  const carry = useRef<{ heroId: string; slot: BaseClass; from: HTMLElement } | null>(null);
+  // Only in a real page: the tests render without a DOM to query.
+  const queryable = () =>
+    typeof document !== "undefined" && typeof document.querySelector === "function";
+  useLayoutEffect(() => {
+    const pending = carry.current;
+    carry.current = null;
+    if (!pending || !queryable()) return;
+    const to = document.querySelector<HTMLElement>(
+      `[data-testid="loadout-${pending.slot}"] .figure-portrait`,
+    );
+    void carryFigure(pending.from, to);
+  });
   const updateSelection = (heroId: string) => {
     const hero = heroById.get(heroId);
     if (!hero) return;
+    // From its card in the list, or from the details where it was chosen.
+    const from = queryable()
+      ? (document.querySelector<HTMLElement>(`[data-testid="hero-${hero.id}"] .figure-portrait`) ??
+        document.querySelector<HTMLElement>(".figure-details .grimoire-portrait"))
+      : null;
+    if (from && state.selection[hero.mainClass] !== hero.id)
+      carry.current = { heroId: hero.id, slot: hero.mainClass, from };
     persist({
       ...state,
       updatedAt: new Date().toISOString(),

@@ -20,6 +20,8 @@ export interface PageSnapshot {
   copy: HTMLElement;
   rect: DOMRect;
   letters: Letter[];
+  /** The element the copy was taken from: a part of a page comes apart in its own place. */
+  source: HTMLElement;
 }
 
 const MAX_LETTERS = budget(240);
@@ -130,7 +132,7 @@ export function snapshotPage(element: Element | null | undefined): PageSnapshot 
   copy.removeAttribute("data-testid");
   copy.setAttribute("inert", "");
   copy.classList.add("rune-ghost");
-  return { copy, rect, letters: letters(element) };
+  return { copy, rect, letters: letters(element), source: element };
 }
 
 /** Runes nobody took fade away. */
@@ -157,23 +159,45 @@ export function dissolvePage(
   snapshot: PageSnapshot | null,
   tone: RuneTone = "violet",
   /** The runes wait longer for the next page: it is still being made (a match being entered). */
-  { hold = false } = {},
+  {
+    hold = false,
+    /** A part of a page (an altar, a shrine) comes apart where it stands, among the page's own
+        styles, so the copy keeps exactly the layout and colours it had. */
+    inPlace = false,
+  } = {},
 ): void {
   if (!snapshot || reduced()) return;
   const span = hold ? HOLD_MS : HOVER_MS;
-  const { copy, rect } = snapshot;
+  const { copy, rect, source } = snapshot;
   copy.classList.add("rune-ghost");
-  Object.assign(copy.style, {
-    position: "fixed",
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
-    width: `${rect.width}px`,
-    height: `${rect.height}px`,
-    margin: "0",
-    overflow: "hidden",
-    contain: "strict",
-  });
-  layer().append(copy);
+  const holder = inPlace && source.isConnected ? source.offsetParent : null;
+  if (holder instanceof HTMLElement && source.parentElement) {
+    const box = holder.getBoundingClientRect();
+    Object.assign(copy.style, {
+      position: "absolute",
+      left: `${rect.left - box.left - holder.clientLeft + holder.scrollLeft}px`,
+      top: `${rect.top - box.top - holder.clientTop + holder.scrollTop}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      margin: "0",
+      zIndex: "5",
+      pointerEvents: "none",
+      overflow: "hidden",
+    });
+    source.after(copy);
+  } else {
+    Object.assign(copy.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      margin: "0",
+      overflow: "hidden",
+      contain: "strict",
+    });
+    layer().append(copy);
+  }
   // The page fades as its letters turn: the sweep crosses it in the same time.
   copy
     .animate([{ opacity: 1 }, { opacity: 0.5, offset: 0.35 }, { opacity: 0 }], {

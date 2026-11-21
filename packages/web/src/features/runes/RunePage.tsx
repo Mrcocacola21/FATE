@@ -32,7 +32,8 @@ export class RunePage extends Component<RunePageProps> {
 
   componentDidUpdate(_: RunePageProps, __: unknown, snapshot: PageSnapshot | null) {
     if (!snapshot) return;
-    dissolvePage(snapshot, this.props.tone);
+    // The page is still here, only changed: its old look comes apart in its own place.
+    dissolvePage(snapshot, this.props.tone, { inPlace: true });
     gatherPage(this.page.current, { tone: this.props.tone });
   }
 
