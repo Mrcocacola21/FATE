@@ -318,8 +318,17 @@ html:not(.dark) .rules-book {
   flex-direction: column;
   padding: 26px 30px 16px 34px;
   border-radius: 2px 8px 8px 2px;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px), rgb(var(--fate-surface));
-  box-shadow: inset 0 0 0 1px rgb(var(--fate-warm) / 0.22);
+  /* Exactly the right-hand page it is turned from or onto: same light, same edge and board,
+     so nothing changes when the leaf settles and is taken away. */
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px),
+    radial-gradient(ellipse at 60% 0%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
+    rgb(var(--fate-surface));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
+    0 0 0 6px var(--board),
+    0 0 0 7px rgb(var(--fate-warm) / 0.25);
+  color: rgb(var(--fate-text));
   overflow: hidden;
 }
 .rules-book__turning-front .rules-book__text {

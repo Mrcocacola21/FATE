@@ -180,7 +180,9 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
     const sounds = turnChain(turn.from, turn.to)
       .slice(2)
       .map((_, k) => scheduleUiSfx("pageTurn", (k + 1) * LEAF_STAGGER_MS));
-    const half = setTimeout(() => setLanded(true), lastDelay + TURN_MS / 2);
+    // Switched only once the last leaf lies flat over it: earlier, the page beside a leaf still
+    // in the air would show the destination before the leaf brings it.
+    const half = setTimeout(() => setLanded(true), lastDelay + TURN_MS - 30);
     const timer = setTimeout(
       () => {
         setPage(turn.to);
@@ -211,6 +213,8 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
       setPage(target);
       return;
     }
+    // Cleared with the turn itself, so the first frame of a turn never shows a landed page.
+    setLanded(false);
     setTurn({ from: current, to: target, forward: target > current });
   };
 
