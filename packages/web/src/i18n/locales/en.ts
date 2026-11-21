@@ -2011,6 +2011,8 @@ export const en = {
     classPatterns: "How classes move and attack",
     patternNote: "Gold cells show movement, red outlines show attacks, and an arrow means the line continues to the edge of the board. Dice-based classes show every roll result.",
     patternWholeBoard: "whole board",
+    previous: "Previous chapter",
+    next: "Next chapter",
   },
   log: {
     kicker: "Projected history",

@@ -2674,7 +2674,9 @@
     "contents": "İçindekiler",
     "classPatterns": "Sınıflar nasıl hareket eder ve saldırır",
     "patternNote": "Altın kareler hareketi, kırmızı çerçeveler saldırıyı, ok ise çizginin tahtanın kenarına kadar devam ettiğini gösterir. Zara bağlı sınıflar her sonucu ayrı gösterir.",
-    "patternWholeBoard": "tüm tahta"
+    "patternWholeBoard": "tüm tahta",
+    "previous": "Önceki bölüm",
+    "next": "Sonraki bölüm"
   },
   "log": {
     "kicker": "Görünür geçmiş",

@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  height: calc(100dvh - 80px);
+  height: calc(100dvh - 130px);
   min-height: 0;
   max-width: 1640px;
   margin: 0 auto;
@@ -578,4 +578,68 @@
   height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5));
+}
+
+/* Shorter desktop screens (16:9 and 16:10 laptops): the whole set fits without the page
+   scrolling. The classes tighten so all seven stand in their card, the hero cards and the
+   portrait in the details shrink with the screen's height. */
+@media (min-width: 1101px) and (max-height: 960px) {
+  .figure-set-page {
+    gap: 12px;
+  }
+  .figure-classes {
+    padding: 14px 8px;
+  }
+  .figure-classes h2 {
+    margin-bottom: 10px;
+  }
+  .figure-class-list {
+    gap: 3px;
+  }
+  .figure-class-list button {
+    padding: 8px 9px;
+  }
+  .figure-hero-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+  .figure-hero-caption {
+    padding: 8px;
+  }
+  .figure-details .grimoire-head--stacked .grimoire-portrait {
+    width: min(100%, 26vh);
+  }
+}
+@media (min-width: 1101px) and (max-height: 800px) {
+  .figure-class-list button {
+    padding: 6px 9px;
+  }
+  .figure-loadout {
+    padding-block: 10px;
+  }
+}
+
+/* Desktop: all the heroes of a class fit the browser without scrolling. A class lays out in one
+   row (two when it has more than six), and the cards take their size from the space the row has. */
+@media (min-width: 1101px) {
+  .figure-hero-grid[data-fit] {
+    grid-template-columns: repeat(var(--hero-cols, 5), minmax(0, 1fr));
+    gap: 10px;
+  }
+  .figure-hero-grid[data-fit] .figure-hero-caption {
+    padding: 8px 6px;
+  }
+  /* Names break between words; a narrow card gets a smaller face rather than a split word. */
+  .figure-hero-grid[data-fit] .figure-hero-name {
+    font-size: clamp(11.5px, 0.9vw, 15px);
+    line-height: 1.25;
+    min-height: 2.5em;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+}
+/* Narrower laptops give the heroes more of the width: the details column slims down. */
+@media (min-width: 1101px) and (max-width: 1440px) {
+  .figure-workspace {
+    grid-template-columns: 136px minmax(0, 1fr) minmax(260px, 300px);
+  }
 }

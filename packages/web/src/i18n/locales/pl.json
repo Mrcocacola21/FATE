@@ -2674,7 +2674,9 @@
     "contents": "Spis treści",
     "classPatterns": "Jak klasy się ruszają i atakują",
     "patternNote": "Złote pola to ruch, czerwone obramowanie to atak, a strzałka oznacza, że linia biegnie aż do krawędzi planszy. Klasy zależne od kości pokazują każdy wynik rzutu.",
-    "patternWholeBoard": "cała plansza"
+    "patternWholeBoard": "cała plansza",
+    "previous": "Poprzedni rozdział",
+    "next": "Następny rozdział"
   },
   "log": {
     "kicker": "Widoczna historia",

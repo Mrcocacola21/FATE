@@ -1,0 +1,577 @@
+/* The rulebook as a small notebook (RulesModal). Closed, it is laid on the table: a tooled leather
+   cover with FATE and the seal, ribbons peeking out of its fore-edge. Its cover swings open on
+   the spine into a spread: on the inside of the cover the chapter's title page, on the right the
+   chapter's text on a page lying on the back board. Each ribbon is a chapter; choosing one turns
+   a leaf over the spine. Timings match RulesModal.tsx (OPEN_MS, TURN_MS, CLOSE_MS). */
+
+.rules-book-backdrop {
+  perspective: 2400px;
+}
+.rules-book-backdrop[data-closing] {
+  animation: rules-book-backdrop-out 1500ms ease-in forwards;
+}
+.rules-book {
+  --book-w: min(1120px, calc(100vw - 140px));
+  --book-h: min(780px, calc(100dvh - 48px));
+  --leather: #3a1620;
+  --leather-deep: #1c0a10;
+  --leather-gilt: #d9b877;
+  --board: #1d1014;
+  position: relative;
+  width: var(--book-w);
+  height: var(--book-h);
+  /* The book is one plane in the room; its leaves turn in their own depth, stacked by
+     z-index, so a run of turning pages lies in the order they were turned. */
+  perspective: 2600px;
+  font-family: "Alegreya", Georgia, Cambria, serif;
+}
+html:not(.dark) .rules-book {
+  --leather: #b08a58;
+  --leather-deep: #7a5a32;
+  --leather-gilt: #5c3f1c;
+  --board: #a88356;
+}
+
+/* ── The right-hand page, on the back board ─────────────────────────────────────────────── */
+.rules-book__leaf-right {
+  position: absolute;
+  inset: 0 0 0 50%;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 16px 34px;
+  border-radius: 2px 8px 8px 2px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px),
+    radial-gradient(ellipse at 60% 0%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
+    rgb(var(--fate-surface));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
+    0 0 0 6px var(--board),
+    0 0 0 7px rgb(var(--fate-warm) / 0.25),
+    0 40px 70px -30px rgb(0 0 0 / 0.85);
+  color: rgb(var(--fate-text));
+}
+.rules-book__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgb(var(--fate-warm) / 0.18);
+}
+.rules-book__kicker {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.rules-book__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rules-book__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: rgb(var(--fate-muted));
+}
+.rules-book__close:hover,
+.rules-book__close:focus-visible {
+  color: rgb(var(--fate-text));
+  background: rgb(var(--fate-warm) / 0.12);
+  outline: none;
+}
+.rules-book__text {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  padding: 6px 10px 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fate-warm) / 0.4) transparent;
+}
+.rules-book__text > * + *,
+.rules-book__text li + li {
+  margin-top: 10px;
+}
+.rules-book__text h3 {
+  margin-top: 18px;
+}
+.rules-book__text code.block {
+  display: block;
+  padding: 10px;
+  white-space: pre-wrap;
+}
+/* The chapter's heading is its title page on the left; the text starts straight away. */
+@media (min-width: 861px) {
+  .rules-book__text h2 {
+    display: none;
+  }
+}
+.rules-book__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(var(--fate-warm) / 0.14);
+}
+.rules-book__page-number {
+  min-width: 3ch;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: rgb(var(--fate-warm));
+}
+.rules-book__step {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  color: rgb(var(--fate-warm));
+}
+.rules-book__step:hover:not(:disabled) {
+  background: rgb(var(--fate-warm) / 0.12);
+}
+.rules-book__step:disabled {
+  opacity: 0.3;
+}
+
+/* ── The ribbons along the fore-edge ────────────────────────────────────────────────────── */
+.rules-book__ribbons {
+  position: absolute;
+  top: 54px;
+  bottom: 54px;
+  left: calc(100% + 6px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  max-height: calc(var(--book-h) - 108px);
+  transform: translateZ(1px);
+}
+.rules-book__ribbon {
+  --ribbon: #6e1a2a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 44px;
+  min-height: 26px;
+  width: 44px;
+  padding: 0 16px 0 8px;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 40%, rgb(0 0 0 / 0.25)),
+    var(--ribbon);
+  box-shadow: inset 6px 0 6px -4px rgb(0 0 0 / 0.5);
+  color: #f6e8cc;
+  text-align: start;
+  white-space: nowrap;
+  transition:
+    width 220ms ease,
+    transform 220ms ease,
+    filter 160ms ease;
+}
+.rules-book__ribbon b {
+  flex: 0 0 auto;
+  min-width: 18px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.rules-book__ribbon span {
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.rules-book__ribbon:hover,
+.rules-book__ribbon:focus-visible {
+  width: 230px;
+  outline: none;
+  filter: brightness(1.12);
+}
+.rules-book__ribbon:hover span,
+.rules-book__ribbon:focus-visible span {
+  opacity: 1;
+}
+/* Five dyes of old silk in turn: wax red, arcane violet, old gold, moss and ink blue. */
+.rules-book__ribbon:nth-child(5n + 2) {
+  --ribbon: #4a2e6a;
+}
+.rules-book__ribbon:nth-child(5n + 3) {
+  --ribbon: #8a6a2c;
+}
+.rules-book__ribbon:nth-child(5n + 4) {
+  --ribbon: #2f4f36;
+}
+.rules-book__ribbon:nth-child(5n + 5) {
+  --ribbon: #263a5c;
+}
+/* The ribbon of the open chapter is pulled out a little and lit with gilt. */
+.rules-book__ribbon[data-active] {
+  width: 58px;
+  box-shadow:
+    inset 6px 0 6px -4px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px rgb(var(--fate-gilt) / 0.65);
+  color: #fff3d6;
+}
+.rules-book__ribbon[data-active]:hover,
+.rules-book__ribbon[data-active]:focus-visible {
+  width: 230px;
+}
+
+/* ── The cover and the turning leaves ───────────────────────────────────────────────────── */
+.rules-book__cover,
+.rules-book__turning {
+  position: absolute;
+  inset: 0 0 0 50%;
+  z-index: 2;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.rules-book__cover {
+  z-index: 3;
+  transform-style: preserve-3d;
+  transform: rotateY(-180deg);
+}
+.rules-book__cover-front,
+.rules-book__cover-back,
+.rules-book__turning-front,
+.rules-book__turning-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.rules-book__cover-back,
+.rules-book__turning-back {
+  transform: rotateY(180deg);
+}
+.rules-book__cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 3px 12px 12px 3px;
+  background:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 6px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 18px),
+    radial-gradient(
+      ellipse at 50% 35%,
+      color-mix(in srgb, var(--leather) 92%, #fff),
+      var(--leather) 50%,
+      var(--leather-deep)
+    );
+  box-shadow:
+    inset 0 0 0 2px var(--leather-deep),
+    inset 0 0 60px rgb(0 0 0 / 0.55),
+    0 30px 60px -24px rgb(0 0 0 / 0.85);
+  color: var(--leather-gilt);
+}
+.rules-book__cover-frame {
+  position: absolute;
+  inset: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--leather-gilt) 70%, transparent);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 5px transparent,
+    inset 0 0 0 6px color-mix(in srgb, var(--leather-gilt) 35%, transparent);
+}
+.rules-book__cover-seal {
+  width: min(42%, 220px);
+  filter: drop-shadow(0 0 14px rgb(214 160 70 / 0.35));
+}
+.rules-book__cover-title {
+  padding-inline-start: 0.5em;
+  font-size: clamp(34px, 4vw, 54px);
+  letter-spacing: 0.5em;
+}
+.rules-book__cover-sub {
+  margin-top: -8px;
+  font-size: 18px;
+  font-style: italic;
+  letter-spacing: 0.08em;
+}
+/* The inside of the cover, and the back of a turning leaf: the chapter's title page. */
+.rules-book__cover-back,
+.rules-book__turning-back {
+  border-radius: 8px 2px 2px 8px;
+  background:
+    linear-gradient(270deg, rgb(0 0 0 / 0.3), transparent 28px),
+    radial-gradient(ellipse at 40% 40%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
+    rgb(var(--fate-surface));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
+    0 0 0 6px var(--board),
+    0 0 0 7px rgb(var(--fate-warm) / 0.25);
+}
+.rules-book__turning-front {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 16px 34px;
+  border-radius: 2px 8px 8px 2px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px), rgb(var(--fate-surface));
+  box-shadow: inset 0 0 0 1px rgb(var(--fate-warm) / 0.22);
+  overflow: hidden;
+}
+.rules-book__turning-front .rules-book__text {
+  overflow: hidden;
+}
+.rules-book__title-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+  color: rgb(var(--fate-text));
+}
+.rules-book__title-seal {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(62%, 320px);
+  translate: -50% -50%;
+  color: rgb(var(--fate-warm));
+  opacity: 0.07;
+}
+.rules-book__chapter {
+  position: relative;
+  font-size: 13px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.rules-book__chapter-title {
+  position: relative;
+  max-width: 16ch;
+  margin-top: 12px;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.rules-book__chapter-rule {
+  position: relative;
+  width: 132px;
+  height: 9px;
+  margin-top: 18px;
+  background: var(--sheet-rule, none) center / contain no-repeat;
+}
+.rules-book__folio {
+  position: absolute;
+  bottom: 22px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgb(var(--fate-muted));
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────────────────────── */
+/* Opening: the closed book is laid down, then its cover swings over the spine and the spread
+   slides to the middle. */
+.rules-book[data-state="opening"] {
+  animation: rules-book-arrive 2100ms cubic-bezier(0.25, 0.6, 0.25, 1) both;
+}
+.rules-book[data-state="opening"] .rules-book__cover {
+  animation: rules-book-cover-open 2100ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+.rules-book[data-state="closing"] {
+  animation: rules-book-leave 1500ms cubic-bezier(0.45, 0.05, 0.6, 1) both;
+}
+.rules-book[data-state="closing"] .rules-book__cover {
+  animation: rules-book-cover-close 1500ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+.rules-book__turning {
+  will-change: transform;
+}
+.rules-book__turning[data-direction="forward"] {
+  animation: rules-leaf-forward var(--turn-ms) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+.rules-book__turning[data-direction="back"] {
+  animation: rules-leaf-back var(--turn-ms) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+@keyframes rules-book-arrive {
+  0% {
+    opacity: 0;
+    transform: translateX(-25%) translateY(75vh) rotateX(38deg) rotateZ(-11deg) scale(0.82);
+  }
+  12% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateX(-25%) translateY(-14px) rotateX(-5deg) rotateZ(1.5deg) scale(1.02);
+  }
+  52% {
+    transform: translateX(-25%) translateY(3px) rotateX(1deg) rotateZ(-0.4deg) scale(0.995);
+  }
+  58% {
+    transform: translateX(-25%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes rules-book-cover-open {
+  0%,
+  60% {
+    transform: rotateY(0);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes rules-book-cover-close {
+  0% {
+    transform: rotateY(-180deg);
+  }
+  40%,
+  100% {
+    transform: rotateY(0);
+  }
+}
+/* Put away: the opening played backwards. The cover shuts, the closed book slides back to the
+   middle, lifts a little as it is picked up, and drops away below the screen, tilting. */
+@keyframes rules-book-leave {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateX(-25%);
+  }
+  48% {
+    transform: translateX(-25%) translateY(3px) rotateX(1deg) rotateZ(-0.4deg) scale(0.995);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-25%) translateY(-14px) rotateX(-5deg) rotateZ(1.5deg) scale(1.02);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-25%) translateY(75vh) rotateX(38deg) rotateZ(-11deg) scale(0.82);
+  }
+}
+@keyframes rules-book-backdrop-out {
+  to {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+}
+@keyframes rules-leaf-forward {
+  0% {
+    z-index: var(--z-from);
+    transform: rotateY(0);
+  }
+  49% {
+    z-index: var(--z-from);
+  }
+  50% {
+    z-index: var(--z-to);
+  }
+  100% {
+    z-index: var(--z-to);
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes rules-leaf-back {
+  0% {
+    z-index: var(--z-from);
+    transform: rotateY(-180deg);
+  }
+  49% {
+    z-index: var(--z-from);
+  }
+  50% {
+    z-index: var(--z-to);
+  }
+  100% {
+    z-index: var(--z-to);
+    transform: rotateY(0);
+  }
+}
+
+/* ── Narrow screens: one page; the cover opens away and the ribbons run along the top ──── */
+@media (max-width: 860px) {
+  .rules-book {
+    --book-w: calc(100vw - 24px);
+    --book-h: calc(100dvh - 90px);
+    margin-top: 40px;
+  }
+  .rules-book__leaf-right,
+  .rules-book__cover,
+  .rules-book__turning {
+    inset: 0;
+  }
+  .rules-book__leaf-right {
+    padding: 18px 16px 12px 22px;
+  }
+  .rules-book[data-state="open"] .rules-book__cover,
+  .rules-book__turning-back {
+    visibility: hidden;
+  }
+  .rules-book__ribbons {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: 8px;
+    right: 8px;
+    flex-direction: row;
+    overflow-x: auto;
+    max-height: none;
+    scrollbar-width: none;
+  }
+  .rules-book__ribbon,
+  .rules-book__ribbon[data-active] {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+  }
+  .rules-book__ribbon[data-active] {
+    height: 40px;
+  }
+  .rules-book__ribbon span {
+    display: none;
+  }
+  @keyframes rules-book-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rules-book,
+  .rules-book__cover,
+  .rules-book__turning,
+  .rules-book-backdrop {
+    animation: none !important;
+  }
+}
+
+/* On a turning leaf the language picker is drawn as an empty pill of the same size. */
+.rules-book__lang-copy {
+  display: inline-block;
+  width: 104px;
+  height: 36px;
+  border: 1px solid rgb(var(--fate-warm) / 0.35);
+  border-radius: 999px;
+  background: rgb(var(--fate-inset) / 0.6);
+}

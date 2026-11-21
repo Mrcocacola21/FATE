@@ -23,21 +23,6 @@
   border-radius: 18px;
   padding-top: 24px;
 }
-/* The shrine stays dark in the light theme: the rank emblems are painted on a dark ground. */
-html:not(.dark) .competitive-hub {
-  --fate-text: 239 232 222;
-  --fate-muted: 173 166 158;
-  --fate-warm: 191 161 116;
-  --fate-crimson: 155 48 64;
-  --fate-crimson-hover: 184 61 78;
-  --fate-surface: 24 25 29;
-  --fate-raised: 32 33 38;
-  --fate-inset: 15 16 20;
-  --fate-border: 91 86 81;
-  color: rgb(var(--fate-text));
-  border-color: rgb(133 99 55 / 0.55);
-  background: radial-gradient(ellipse at 50% 18%, #bfa1740e, transparent 60%), #18191d;
-}
 .competitive-identity {
   min-width: 0;
 }
@@ -438,4 +423,139 @@ html:not(.dark) .competitive-hub {
   .play-bot__level svg {
     transition: none;
   }
+}
+
+/* Desktop: the altar fits one screen. It widens into two columns under one arch, the medal and
+   the rank on the left, the formats and the search on the right with a gilt rule between them,
+   and the page above it tightens on shorter screens. While searching it is one column again. */
+@media (min-width: 1024px) {
+  .competitive-hub[data-searching="false"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+    max-width: 860px;
+    padding: 36px 36px 28px;
+    border-radius: 50% 50% 18px 18px / 110px 110px 18px 18px;
+  }
+  .competitive-hub[data-searching="false"] > .competitive-controls {
+    padding-top: 0;
+    padding-inline-start: 32px;
+    border-top: 0;
+    border-inline-start: 1px solid rgb(var(--fate-warm) / 0.2);
+  }
+}
+@media (min-width: 1024px) and (max-height: 960px) {
+  .competitive-page .play-header {
+    margin-bottom: 10px;
+  }
+  .competitive-page .play-header h1 {
+    margin-top: 0;
+  }
+  .competitive-page .play-header > p:last-child {
+    margin-top: 4px;
+  }
+  .segment-tabs.play-paths > button {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 8px;
+    padding: 8px;
+  }
+  .play-paths .segment-tabs__icon {
+    height: 22px;
+  }
+  .play-paths .segment-tabs__caption {
+    flex-basis: 100%;
+  }
+  .competitive-hub {
+    margin-top: 14px;
+  }
+  .competitive-hub[data-searching="false"] {
+    padding: 26px 32px 22px;
+  }
+  .competitive-identity .rank-emblem[data-size="hero"] {
+    --rank-size: clamp(96px, 14vh, 140px);
+  }
+  .competitive-identity .competitive-rating {
+    font-size: clamp(38px, 6vh, 56px);
+  }
+  .qualification-block {
+    margin-top: 10px;
+  }
+  .qualification-progress {
+    margin: 10px 0;
+  }
+}
+@media (min-width: 1024px) and (max-height: 740px) {
+  .competitive-page .play-header > .section-kicker {
+    display: none;
+  }
+  .competitive-hub {
+    margin-top: 10px;
+  }
+}
+
+/* The altar by day: a leaf of warm parchment under a brown-gilt arch, with a breath of sunlight
+   at its crown. The rank medals are painted for the dark, so each one sits in a medal well: a
+   round recess of dark ink rimmed in gilt, as if set into the page. */
+html:not(.dark) .competitive-hub {
+  border-color: rgb(var(--fate-warm) / 0.55);
+  background:
+    radial-gradient(ellipse at 50% 12%, rgb(255 246 220 / 0.9), transparent 62%),
+    radial-gradient(ellipse at 50% 100%, rgb(var(--fate-warm) / 0.1), transparent 70%),
+    rgb(var(--fate-surface));
+  box-shadow:
+    inset 0 0 0 5px rgb(var(--fate-surface)),
+    inset 0 0 0 6px rgb(var(--fate-warm) / 0.3),
+    inset 0 0 60px rgb(var(--fate-warm) / 0.08),
+    0 22px 44px -28px rgb(80 54 26 / 0.45);
+}
+html:not(.dark) .competitive-hub .rank-emblem::before {
+  inset: 2%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(var(--fate-crimson) / 0.12), transparent 62%),
+    radial-gradient(circle, #1a1612 0%, #241c14 62%, #3a2a18 100%);
+  box-shadow:
+    0 0 0 1.5px rgb(var(--fate-warm) / 0.75),
+    0 0 0 5px rgb(var(--fate-surface)),
+    0 0 0 6px rgb(var(--fate-warm) / 0.35),
+    inset 0 4px 14px rgb(0 0 0 / 0.65),
+    0 6px 16px -6px rgb(80 54 26 / 0.5);
+}
+html:not(.dark) .competitive-hub .rank-emblem img {
+  scale: 0.9;
+}
+html:not(.dark) .competitive-hub .rank-emblem::after {
+  display: none;
+}
+html:not(.dark) .competitive-hub .competitive-rank-name {
+  color: rgb(var(--fate-warm));
+}
+html:not(.dark) .competitive-hub .competitive-rating {
+  color: rgb(var(--fate-text));
+  text-shadow: 0 1px 0 rgb(255 250 235 / 0.8);
+}
+html:not(.dark) .competitive-hub .qualification-block {
+  border-top-color: rgb(var(--fate-warm) / 0.25);
+}
+html:not(.dark) .competitive-hub .qualification-progress,
+html:not(.dark) .competitive-hub .qualification-progress::-webkit-progress-bar {
+  background: rgb(var(--fate-warm) / 0.18);
+}
+html:not(.dark) .competitive-hub .qualification-progress::-webkit-progress-value {
+  background: rgb(var(--fate-warm));
+}
+html:not(.dark) .competitive-hub .qualification-progress::-moz-progress-bar {
+  background: rgb(var(--fate-warm));
+}
+html:not(.dark) .competitive-hub .play-medallion {
+  box-shadow:
+    inset 0 0 0 6px rgb(var(--fate-surface)),
+    inset 0 0 0 7px rgb(var(--fate-warm) / 0.35),
+    0 6px 18px -8px rgb(80 54 26 / 0.45);
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 246 220 / 0.9), transparent 70%),
+    rgb(var(--fate-raised));
 }

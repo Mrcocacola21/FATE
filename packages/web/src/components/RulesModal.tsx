@@ -1,9 +1,21 @@
-import { Children, isValidElement, useMemo, useRef, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { useDialogFocus } from "../ui/useDialogFocus";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useI18n } from "../i18n";
 import { ClassPatternGrid } from "./rules/ClassPatternGrid";
+import { FateSigil } from "../ui/FateSigil";
+import { TacticalIcon } from "../ui/TacticalIcon";
+import { roman } from "../layout/GrimoireSheet";
 
 function plainText(children: ReactNode): string {
   return Children.toArray(children)
@@ -27,6 +39,28 @@ export function rulesSectionId(title: string): string {
 }
 
 const CLASS_PATTERNS_ID = "rules-class-patterns";
+/** How long the book takes to be taken out and opened, and a leaf to turn (see rulebook.css). */
+const OPEN_MS = 2100;
+const TURN_MS = 640;
+/** Turning past several chapters, the leaves follow one another this far apart. */
+const LEAF_STAGGER_MS = 115;
+/** At most this many leaves are seen to turn, however far the bookmark is. */
+const MAX_LEAVES = 6;
+
+/** The chapters a turn passes through, from the open one to the target, as many as are shown. */
+function turnChain(from: number, to: number): number[] {
+  const steps = Math.abs(to - from);
+  const leaves = Math.min(steps, MAX_LEAVES);
+  const direction = Math.sign(to - from);
+  return [
+    from,
+    ...Array.from(
+      { length: leaves },
+      (_, i) => from + direction * Math.round(((i + 1) * steps) / leaves),
+    ),
+  ];
+}
+const CLOSE_MS = 1500;
 
 interface RulesModalProps {
   open: boolean;
@@ -34,143 +68,299 @@ interface RulesModalProps {
 }
 
 const markdownComponents: Components = {
-  h1: ({ children }) => (
-    <h1 className="font-display text-3xl font-semibold text-stone-900 dark:text-stone-100">
-      {children}
-    </h1>
-  ),
-  h2: ({ children }) => (
-    <h2
-      id={rulesSectionId(plainText(children))}
-      className="scroll-mt-4 font-display mt-7 border-b border-amber-900/10 pb-2 text-2xl font-semibold text-stone-900 dark:border-amber-500/15 dark:text-stone-100">
-      {children}
-    </h2>
-  ),
-  h3: ({ children }) => (
-    <h3 className="mt-4 text-base font-semibold text-slate-800 dark:text-slate-200">{children}</h3>
-  ),
-  p: ({ children }) => <p className="mt-3">{children}</p>,
-  ul: ({ children }) => <ul className="mt-3 list-disc space-y-1 pl-5">{children}</ul>,
-  ol: ({ children }) => <ol className="mt-3 list-decimal space-y-1 pl-5">{children}</ol>,
-  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-  strong: ({ children }) => (
-    <strong className="font-semibold text-slate-900 dark:text-slate-100">{children}</strong>
-  ),
-  em: ({ children }) => <em className="italic text-slate-800 dark:text-slate-200">{children}</em>,
+  h1: ({ children }) => <h1>{children}</h1>,
+  h2: ({ children }) => <h2 id={rulesSectionId(plainText(children))}>{children}</h2>,
+  h3: ({ children }) => <h3>{children}</h3>,
+  p: ({ children }) => <p>{children}</p>,
+  ul: ({ children }) => <ul>{children}</ul>,
+  ol: ({ children }) => <ol>{children}</ol>,
+  li: ({ children }) => <li>{children}</li>,
+  strong: ({ children }) => <strong>{children}</strong>,
+  em: ({ children }) => <em>{children}</em>,
   a: ({ children, href }) => (
-    <a
-      className="text-sky-700 underline underline-offset-2 dark:text-sky-300"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-    >
+    <a href={href} target="_blank" rel="noreferrer">
       {children}
     </a>
   ),
   code: ({ className, children }) =>
-    !className ? (
-      <code className="rounded bg-slate-100 px-1 py-0.5 text-[12px] text-slate-800 dark:bg-slate-800 dark:text-slate-100">
-        {children}
-      </code>
-    ) : (
-      <code className="block whitespace-pre-wrap rounded bg-slate-100 p-3 text-[12px] text-slate-800 dark:bg-slate-800 dark:text-slate-100">
-        {children}
-      </code>
-    ),
+    !className ? <code>{children}</code> : <code className="block">{children}</code>,
 };
 
+interface Chapter {
+  id: string;
+  title: string;
+  /** The chapter's markdown, its own heading included; null for the class patterns. */
+  text: string | null;
+}
+
+/** The rulebook's markdown cut into chapters at its "## " headings; the preface opens chapter I. */
+function chaptersOf(content: string, patternsTitle: string): Chapter[] {
+  const lines = content.split("\n");
+  const chapters: Chapter[] = [];
+  let preface: string[] = [];
+  let current: string[] | null = null;
+  for (const line of lines) {
+    if (line.startsWith("## ")) {
+      const title = line.slice(3).trim();
+      current = [line];
+      chapters.push({ id: rulesSectionId(title), title, text: "" });
+      continue;
+    }
+    if (current) current.push(line);
+    else preface.push(line);
+    if (current) chapters[chapters.length - 1].text = current.join("\n");
+  }
+  for (const chapter of chapters) if (!chapter.text) chapter.text = `## ${chapter.title}`;
+  // The book's own title is on the cover; the rest of the preface leads into chapter I.
+  preface = preface.filter((line) => !line.startsWith("# "));
+  if (chapters.length && preface.join("").trim())
+    chapters[0].text = `${preface.join("\n")}\n\n${chapters[0].text}`;
+  chapters.push({ id: CLASS_PATTERNS_ID, title: patternsTitle, text: null });
+  return chapters;
+}
+
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
+/**
+ * The rulebook as a small notebook: it is laid on the table closed, its cover swings open onto a
+ * spread (the chapter's title page on the inside of the cover, its text on the right) and its
+ * chapters are ribbon bookmarks along the fore-edge. Choosing a bookmark turns the pages.
+ */
 export function RulesModal({ open, onClose }: RulesModalProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogFocus(open, dialogRef, onClose);
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    if (closing) return;
+    if (reducedMotion()) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    setTimeout(onClose, CLOSE_MS);
+  };
+  useDialogFocus(open, dialogRef, close);
   const content = t("rulebook.content");
-  const sections = useMemo(
-    () => [
-      ...content
-        .split("\n")
-        .filter((line) => line.startsWith("## "))
-        .map((line) => {
-          const title = line.slice(3).trim();
-          return { id: rulesSectionId(title), title };
-        }),
-      { id: CLASS_PATTERNS_ID, title: t("rules.classPatterns") },
-    ],
-    [content, t],
-  );
+  const patternsTitle = t("rules.classPatterns");
+  const chapters = useMemo(() => chaptersOf(content, patternsTitle), [content, patternsTitle]);
+  const [page, setPage] = useState(0);
+  const [turn, setTurn] = useState<{ from: number; to: number; forward: boolean } | null>(null);
+  const [opened, setOpened] = useState(reducedMotion);
+  useEffect(() => {
+    if (!open || opened) return;
+    const timer = setTimeout(() => setOpened(true), OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [open, opened]);
+  // Once the last leaf is past the spine, the page it lands on is the destination's: the
+  // spread under the leaves is switched then, so no earlier chapter shows through as they settle.
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    if (!turn) return;
+    setLanded(false);
+    const lastDelay = (turnChain(turn.from, turn.to).length - 2) * LEAF_STAGGER_MS;
+    const half = setTimeout(() => setLanded(true), lastDelay + TURN_MS / 2);
+    const timer = setTimeout(
+      () => {
+        setPage(turn.to);
+        setTurn(null);
+      },
+      TURN_MS + (turnChain(turn.from, turn.to).length - 2) * LEAF_STAGGER_MS + 40,
+    );
+    return () => {
+      clearTimeout(half);
+      clearTimeout(timer);
+    };
+  }, [turn]);
+  const last = chapters.length - 1;
+  const current = Math.min(page, last);
 
-  if (!open) return null;
-  const jumpTo = (id: string) => {
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(id)?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  const goTo = (target: number) => {
+    if (turn || target === current || target < 0 || target > last) return;
+    if (reducedMotion()) {
+      setPage(target);
+      return;
+    }
+    setTurn({ from: current, to: target, forward: target > current });
   };
 
+  if (!open) return null;
+
+  // Under a turning leaf: going forward the old title stays on the left and the new text is
+  // already on the right; going back the new title is already on the left and the old text stays.
+  const left = turn ? (turn.forward && !landed ? turn.from : turn.to) : current;
+  const right = turn ? (!turn.forward && !landed ? turn.from : turn.to) : current;
+  const shown = turn ? turn.to : current;
+
+  const titlePage = (index: number) => (
+    <div className="rules-book__title-page">
+      <FateSigil className="rules-book__title-seal" />
+      <span className="rules-book__chapter">
+        {t("shell.chapterNumber", { number: roman(index + 1) })}
+      </span>
+      <strong className="rules-book__chapter-title">{chapters[index].title}</strong>
+      <span className="rules-book__chapter-rule" aria-hidden="true" />
+      <span className="rules-book__folio">
+        {index + 1} / {chapters.length}
+      </span>
+    </div>
+  );
+  const textPage = (index: number, live = false) => {
+    const chapter = chapters[index];
+    return (
+      <div className="rules-book__text rules-modal-body" data-live={live || undefined}>
+        {chapter.text !== null ? (
+          <ReactMarkdown components={markdownComponents}>{chapter.text}</ReactMarkdown>
+        ) : (
+          <section aria-labelledby={live ? CLASS_PATTERNS_ID : undefined}>
+            <h2 id={live ? CLASS_PATTERNS_ID : undefined}>{chapter.title}</h2>
+            <p>{t("rules.patternNote")}</p>
+            <div className="mt-4">
+              <ClassPatternGrid />
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  };
+
+  // The whole right-hand page, its head and foot included, so a leaf being turned looks exactly
+  // like the page it becomes (only the live page has working controls).
+  const rightPage = (index: number, live: boolean) => (
+    <>
+      <header className="rules-book__head">
+        <span className="rules-book__kicker">{t("rules.rulebook")}</span>
+        <span className="rules-book__tools">
+          {live ? <LanguageSwitcher /> : <span className="rules-book__lang-copy" />}
+          <button
+            type="button"
+            className="rules-book__close"
+            aria-label={t("common.close")}
+            onClick={close}
+            tabIndex={live ? undefined : -1}
+          >
+            <TacticalIcon name="close" />
+          </button>
+        </span>
+      </header>
+      {textPage(index, live)}
+      <footer className="rules-book__foot">
+        <button
+          type="button"
+          className="rules-book__step"
+          disabled={!live || current === 0 || !!turn}
+          onClick={() => goTo(current - 1)}
+          aria-label={t("rules.previous")}
+        >
+          ‹
+        </button>
+        <span className="rules-book__page-number">{roman((live ? shown : index) + 1)}</span>
+        <button
+          type="button"
+          className="rules-book__step"
+          disabled={!live || current === last || !!turn}
+          onClick={() => goTo(current + 1)}
+          aria-label={t("rules.next")}
+        >
+          ›
+        </button>
+      </footer>
+    </>
+  );
   return (
     <div
       ref={dialogRef}
-      className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4"
+      className="modal-backdrop rules-book-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rules-modal-title"
+      data-closing={closing || undefined}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
+        if (event.target === event.currentTarget) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowRight" && !(event.target instanceof HTMLSelectElement))
+          goTo(current + 1);
+        if (event.key === "ArrowLeft" && !(event.target instanceof HTMLSelectElement))
+          goTo(current - 1);
       }}
     >
-      <div className="modal-card rules-modal-card panel-card w-full max-w-5xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-amber-900/10 px-6 py-4 dark:border-amber-500/15">
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {t("rules.rulebook")}
-            </div>
-            <h2
-              id="rules-modal-title"
-              className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+      <h2 id="rules-modal-title" className="sr-only">
+        {t("rules.title")}
+      </h2>
+      <div
+        className="rules-book"
+        data-state={closing ? "closing" : opened ? "open" : "opening"}
+        data-turning={turn ? (turn.forward ? "forward" : "back") : undefined}
+        style={{ "--turn-ms": `${TURN_MS}ms` } as CSSProperties}
+        data-testid="rules-book"
+      >
+        {/* The right-hand leaf: the chapter's text on a page lying on the back board. */}
+        <div className="rules-book__leaf-right">{rightPage(right, !turn)}</div>
+
+        {/* The bookmarks: one ribbon per chapter, standing out of the fore-edge. */}
+        <nav className="rules-book__ribbons" aria-label={t("rules.contents")}>
+          {chapters.map((chapter, index) => (
+            <button
+              key={chapter.id}
+              type="button"
+              className="rules-book__ribbon"
+              data-active={index === shown || undefined}
+              aria-current={index === shown ? "page" : undefined}
+              onClick={() => goTo(index)}
+              title={chapter.title}
             >
-              {t("rules.title")}
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
-              {t("common.close")}
+              <b>{roman(index + 1)}</b>
+              <span>{chapter.title}</span>
             </button>
+          ))}
+        </nav>
+
+        {/* The cover: tooled leather outside; inside, the chapter's title page. */}
+        <div className="rules-book__cover" aria-hidden={!opened || undefined}>
+          <div className="rules-book__cover-front">
+            <span className="rules-book__cover-frame" aria-hidden="true" />
+            <FateSigil className="rules-book__cover-seal" />
+            <span className="rules-book__cover-title">{t("auth.brand")}</span>
+            <span className="rules-book__cover-sub">{t("rules.rulebook")}</span>
           </div>
+          <div className="rules-book__cover-back">{titlePage(left)}</div>
         </div>
-        <div className="flex min-h-0 flex-1">
-          <nav
-            aria-label={t("rules.contents")}
-            className="scroll-panel hidden w-56 shrink-0 overflow-y-auto border-r border-amber-900/10 px-3 py-4 md:block dark:border-amber-500/15"
-          >
-            <p className="section-kicker mb-2 px-2.5">{t("rules.contents")}</p>
-            <ul className="space-y-0.5">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <button type="button" className="rules-toc-link" onClick={() => jumpTo(section.id)}>
-                    {section.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="rules-modal-body scroll-panel min-w-0 flex-1 overflow-y-auto px-6 pb-6 pt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-            <ReactMarkdown components={markdownComponents}>{content}</ReactMarkdown>
-            <section aria-labelledby={CLASS_PATTERNS_ID}>
-              <h2
-                id={CLASS_PATTERNS_ID}
-                className="scroll-mt-4 font-display mt-7 border-b border-amber-900/10 pb-2 text-2xl font-semibold text-stone-900 dark:border-amber-500/15 dark:text-stone-100"
-              >
-                {t("rules.classPatterns")}
-              </h2>
-              <p className="mt-3">{t("rules.patternNote")}</p>
-              <div className="mt-4">
-                <ClassPatternGrid />
-              </div>
-            </section>
-          </div>
-        </div>
+
+        {/* The turning leaves, one per chapter passed (a few at most), each a moment after the
+            last. A leaf lies between two chapters of the way: on its front the text of the one
+            on the right, on its back the title page of the one on the left. */}
+        {turn
+          ? turnChain(turn.from, turn.to)
+              .slice(1)
+              .map((_, k, rest) => {
+                const chain = turnChain(turn.from, turn.to);
+                const count = rest.length;
+                const text = turn.forward ? chain[k] : chain[k + 1];
+                const title = turn.forward ? chain[k + 1] : chain[k];
+                return (
+                  <div
+                    key={k}
+                    className="rules-book__turning"
+                    data-direction={turn.forward ? "forward" : "back"}
+                    aria-hidden="true"
+                    style={
+                      {
+                        animationDelay: `${k * LEAF_STAGGER_MS}ms`,
+                        // On the side it leaves the first leaf lies on top; on the side it
+                        // lands, each leaf falls on the ones before it.
+                        "--z-from": 10 + count - k,
+                        "--z-to": 10 + k,
+                      } as CSSProperties
+                    }
+                  >
+                    <div className="rules-book__turning-front">{rightPage(text, false)}</div>
+                    <div className="rules-book__turning-back">{titlePage(title)}</div>
+                  </div>
+                );
+              })
+          : null}
       </div>
     </div>
   );

@@ -2674,7 +2674,9 @@
     "contents": "目次",
     "classPatterns": "クラスの移動と攻撃",
     "patternNote": "金色のマスは移動、赤い枠は攻撃、矢印はその線が盤の端まで続くことを示します。ダイスで決まるクラスは出目ごとに表示します。",
-    "patternWholeBoard": "盤全体"
+    "patternWholeBoard": "盤全体",
+    "previous": "前の章",
+    "next": "次の章"
   },
   "log": {
     "kicker": "公開された履歴",

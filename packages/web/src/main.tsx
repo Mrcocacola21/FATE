@@ -31,6 +31,8 @@ import "./leaderboard/leaderboard.css";
 import "./admin/admin.css";
 import "./i18n/localization.css";
 import "./ui/grimoire-menus.css";
+import "./ui/grimoire-sheets.css";
+import "./components/rules/rulebook.css";
 import { updateDocumentLanguage } from "./i18n";
 import { BrowserRouter } from "react-router";
 

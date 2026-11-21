@@ -2674,7 +2674,9 @@
     "contents": "목차",
     "classPatterns": "클래스별 이동과 공격",
     "patternNote": "금색 칸은 이동, 빨간 테두리는 공격, 화살표는 선이 보드 끝까지 이어짐을 나타냅니다. 주사위로 정해지는 클래스는 결과마다 보여 줍니다.",
-    "patternWholeBoard": "보드 전체"
+    "patternWholeBoard": "보드 전체",
+    "previous": "이전 장",
+    "next": "다음 장"
   },
   "log": {
     "kicker": "공개된 기록",

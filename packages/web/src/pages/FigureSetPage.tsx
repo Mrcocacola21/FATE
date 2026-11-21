@@ -372,7 +372,17 @@ export function FigureSetPage() {
                   {query ? t("figureSet.noSearchResults", { search }) : t("figureSet.emptyClass")}
                 </p>
               )}
-              <div className="figure-hero-grid">
+              {/* A class's heroes stand on one screen: in one row, or two when there are more. */}
+              <div
+                className="figure-hero-grid"
+                data-fit={candidates.length <= 12 || undefined}
+                style={
+                  {
+                    "--hero-cols":
+                      candidates.length <= 6 ? candidates.length : Math.ceil(candidates.length / 2),
+                  } as React.CSSProperties
+                }
+              >
                 {candidates.map((hero) => {
                   const selected = state.selection[hero.mainClass] === hero.id;
                   return (

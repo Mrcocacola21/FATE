@@ -2674,7 +2674,9 @@
     "contents": "Sumário",
     "classPatterns": "Como as classes se movem e atacam",
     "patternNote": "Casas douradas mostram o movimento, contornos vermelhos o ataque, e uma seta indica que a linha continua até a borda do tabuleiro. Classes com dados mostram cada resultado.",
-    "patternWholeBoard": "tabuleiro inteiro"
+    "patternWholeBoard": "tabuleiro inteiro",
+    "previous": "Capítulo anterior",
+    "next": "Próximo capítulo"
   },
   "log": {
     "kicker": "Histórico visível",

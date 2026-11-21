@@ -2674,7 +2674,9 @@
     "contents": "Inhalt",
     "classPatterns": "Wie Klassen ziehen und angreifen",
     "patternNote": "Goldene Felder zeigen Bewegung, rote Rahmen Angriffe, ein Pfeil bedeutet, dass die Linie bis zum Brettrand weitergeht. Bei Würfelklassen wird jedes Wurfergebnis gezeigt.",
-    "patternWholeBoard": "ganzes Brett"
+    "patternWholeBoard": "ganzes Brett",
+    "previous": "Vorheriges Kapitel",
+    "next": "Nächstes Kapitel"
   },
   "log": {
     "kicker": "Öffentlicher Verlauf",

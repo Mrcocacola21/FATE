@@ -2674,7 +2674,9 @@
     "contents": "Contenido",
     "classPatterns": "Cómo se mueven y atacan las clases",
     "patternNote": "Las casillas doradas muestran el movimiento, los bordes rojos el ataque y una flecha indica que la línea continúa hasta el borde del tablero. Las clases con dados muestran cada resultado.",
-    "patternWholeBoard": "todo el tablero"
+    "patternWholeBoard": "todo el tablero",
+    "previous": "Capítulo anterior",
+    "next": "Capítulo siguiente"
   },
   "log": {
     "kicker": "Historial visible",
