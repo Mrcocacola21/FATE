@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RunePage } from "../features/runes/RunePage";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useAuthStore } from "../auth/authStore";
 import { useI18n } from "../i18n";
@@ -89,6 +90,11 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
     };
   }, [userId, serialized, requestKey]);
   const current = result?.key === requestKey ? result : null;
+  // While the next page of history loads the last one stays; when it arrives, the old list
+  // comes apart in runes and the new one is written out of them.
+  const lastShown = useRef(current);
+  if (current) lastShown.current = current;
+  const shown = current ?? lastShown.current;
   const totalPages = current?.data?.pagination.totalPages;
   const page = filters?.page;
   useEffect(() => {
@@ -132,20 +138,27 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
               setQuery(next);
             }}
           />
-          <div aria-busy={!current} className="min-h-32">
-            {!current && <p role="status">{t("matches.loading")}</p>}
-            {Boolean(current?.error) && (
-              <MatchLoadError error={current?.error} retry={() => setAttempt(attempt + 1)} />
+          <RunePage
+            turn={shown?.key}
+            gather={false}
+            leave={() => false}
+            tone="gold"
+            aria-busy={!current}
+            className="min-h-32"
+          >
+            {!shown && <p role="status">{t("matches.loading")}</p>}
+            {Boolean(shown?.error) && (
+              <MatchLoadError error={shown?.error} retry={() => setAttempt(attempt + 1)} />
             )}
-            {current?.data && (
+            {shown?.data && (
               <>
-                {current.data.items.length ? (
-                  <MatchHistoryList items={current.data.items} />
+                {shown.data.items.length ? (
+                  <MatchHistoryList items={shown.data.items} />
                 ) : (
                   <p className="py-6">{t(filtered ? "matches.filteredEmpty" : "matches.empty")}</p>
                 )}
                 <HistoryPagination
-                  pagination={current.data.pagination}
+                  pagination={shown.data.pagination}
                   onPage={(nextPage) => {
                     const next = new URLSearchParams(query);
                     next.set("page", String(nextPage));
@@ -154,7 +167,7 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
                 />
               </>
             )}
-          </div>
+          </RunePage>
         </>
       )}
     </section>

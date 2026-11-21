@@ -1,6 +1,7 @@
 import { CompetitiveModeSelector } from "../modes/CompetitiveModeSelector";
 import { SegmentTabs } from "../ui/SegmentTabs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RunePage } from "../features/runes/RunePage";
 import { useSearchParams } from "react-router";
 import { leaderboardApi } from "../api/leaderboardApi";
 import { useI18n } from "../i18n";
@@ -41,7 +42,12 @@ export function LeaderboardPage() {
     };
   }, [serialized, key]);
   const current = result?.key === key ? result : null;
-  const data = current?.data;
+  // While the next standings load the last ones stay on the page; when they arrive, the old
+  // standings come apart in runes and the new ones are written out of them.
+  const lastShown = useRef(current);
+  if (current) lastShown.current = current;
+  const shown = current ?? lastShown.current;
+  const data = shown?.data;
   const totalPages = data?.pagination.totalPages;
   useEffect(() => {
     if (totalPages !== undefined && query.page > Math.max(1, totalPages)) {
@@ -123,7 +129,11 @@ export function LeaderboardPage() {
           </p>
           <p>{t("leaderboard.uncertaintyHelp")}</p>
         </div>
-        <div
+        <RunePage
+          turn={shown?.key}
+          gather={false}
+          leave={() => false}
+          tone="gold"
           id="leaderboard-results"
           role="tabpanel"
           aria-labelledby={`leaderboard-tab-${query.status}`}
@@ -134,7 +144,7 @@ export function LeaderboardPage() {
               {t("leaderboard.loading")}
             </p>
           )}
-          {current?.failed ? (
+          {shown?.failed ? (
             <div className="leaderboard-state" role="alert">
               <h2>{t("leaderboard.loadError")}</h2>
               <button className="btn btn-secondary" onClick={() => setAttempt(attempt + 1)}>
@@ -160,7 +170,7 @@ export function LeaderboardPage() {
               onSort={sort}
             />
           )}
-        </div>
+        </RunePage>
         {data && (
           <footer className="leaderboard-footer">
             <p className="leaderboard-muted">

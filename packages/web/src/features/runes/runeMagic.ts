@@ -454,70 +454,95 @@ export function gatherBlock(
 }
 
 /**
- * A figure carried to its place: a copy of `from` lifts off, flies along an arc into `to`
- * (shrinking to its size), trailing runes, and the place is unveiled with a glow as it lands.
- * `to` is veiled meanwhile, so the figure arrives rather than being there already.
+ * A figure carried to its place, as a token of the grimoire: its portrait in a gilded arch lifts
+ * off the card, flies along an arc into `to`, its arch reshaping into the slot's as it shrinks,
+ * trailing runes, and the place is unveiled with a glow as it lands. `to` is veiled meanwhile,
+ * so the figure arrives rather than being there already.
  */
 export function carryFigure(
   from: Element | null | undefined,
   to: Element | null | undefined,
-  { tone = "gold" as RuneTone, duration = 900 } = {},
+  { tone = "gold" as RuneTone, duration = 950 } = {},
 ): Promise<void> {
   if (!from || !to || reduced() || !(from instanceof HTMLElement) || !(to instanceof HTMLElement))
     return Promise.resolve();
   const a = from.getBoundingClientRect();
   const b = to.getBoundingClientRect();
   if (!a.width || !b.width) return Promise.resolve();
-  const ghost = from.cloneNode(true) as HTMLElement;
-  ghost.removeAttribute("id");
-  ghost.classList.add("rune-ghost", "rune-carried");
+  const art = from.querySelector("img")?.currentSrc || from.querySelector("img")?.src || "";
+  const letter = from.textContent?.trim().charAt(0) ?? "";
+  // An arch like the cards': round shoulders, square feet. The slot's own shape is the target.
+  const archOf = (width: number) =>
+    `${width / 2}px ${width / 2}px 6px 6px / ${width * 0.45}px ${width * 0.45}px 6px 6px`;
+  const slotRadius = getComputedStyle(to).borderRadius;
+  const endRadius = slotRadius && slotRadius !== "0px" ? slotRadius : archOf(b.width);
+  const ghost = document.createElement("div");
+  ghost.className = "rune-carried";
+  ghost.setAttribute("aria-hidden", "true");
+  if (art) ghost.style.backgroundImage = `url("${art.replace(/"/g, "%22")}")`;
+  else ghost.textContent = letter;
   Object.assign(ghost.style, {
-    position: "fixed",
     left: `${a.left}px`,
     top: `${a.top}px`,
     width: `${a.width}px`,
     height: `${a.height}px`,
-    margin: "0",
-    transformOrigin: "0 0",
+    borderRadius: archOf(a.width),
   });
   layer().append(ghost);
   to.dataset.runeVeil = "";
-  const dx = b.left - a.left;
-  const dy = b.top - a.top;
-  const sx = b.width / a.width;
-  const sy = b.height / a.height;
   // Up and over: the arc rises above both ends.
-  const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
+  const lift = Math.min(170, Math.abs(b.top - a.top) * 0.35 + 70);
+  const mid = {
+    left: a.left + (b.left - a.left) * 0.55,
+    top: Math.min(a.top, b.top) - lift,
+    width: (a.width + b.width) / 2,
+    height: (a.height + b.height) / 2,
+  };
+  const frame = (left: number, top: number, width: number, height: number) => ({
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  });
   const flight = ghost.animate(
     [
-      { transform: "translate(0, 0) scale(1)", filter: "brightness(1)", opacity: 1 },
       {
-        transform: `translate(${dx * 0.12}px, -24px) scale(1.06) rotate(-3deg)`,
-        filter: "brightness(1.25) drop-shadow(0 0 14px rgb(222 190 132 / 0.6))",
+        ...frame(a.left, a.top, a.width, a.height),
+        borderRadius: archOf(a.width),
+        transform: "rotate(0)",
         opacity: 1,
-        offset: 0.18,
       },
       {
-        transform: `translate(${dx * 0.55}px, ${Math.min(dy, 0) * 0.55 - lift}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2}) rotate(2deg)`,
-        filter: "brightness(1.15) drop-shadow(0 0 18px rgb(222 190 132 / 0.5))",
+        ...frame(a.left, a.top - 26, a.width * 1.05, a.height * 1.05),
+        borderRadius: archOf(a.width * 1.05),
+        transform: "rotate(-4deg)",
+        opacity: 1,
+        offset: 0.2,
+      },
+      {
+        ...frame(mid.left, mid.top, mid.width, mid.height),
+        borderRadius: archOf(mid.width),
+        transform: "rotate(3deg)",
         opacity: 1,
         offset: 0.6,
       },
       {
-        transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
-        filter: "brightness(1.4)",
+        ...frame(b.left, b.top, b.width, b.height),
+        borderRadius: endRadius,
+        transform: "rotate(0)",
         opacity: 1,
-        offset: 0.92,
+        offset: 0.93,
       },
       {
-        transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
-        filter: "brightness(1.6)",
+        ...frame(b.left, b.top, b.width, b.height),
+        borderRadius: endRadius,
+        transform: "rotate(0)",
         opacity: 0,
       },
     ],
     { duration, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" },
   );
-  void streamRunes(from, to, { tone, count: 12, duration: duration * 0.9 });
+  void streamRunes(from, to, { tone, count: 14, duration: duration * 0.9 });
   const land = () => {
     ghost.remove();
     delete to.dataset.runeVeil;
