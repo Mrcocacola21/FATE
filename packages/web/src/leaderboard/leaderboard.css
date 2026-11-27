@@ -284,3 +284,14 @@ tr[data-top="true"] .leaderboard-rank,
     padding: 20px 16px;
   }
 }
+.leaderboard-state__icon {
+  display: grid;
+  place-items: center;
+}
+.leaderboard-state p.leaderboard-state__mode {
+  font-family: "Alegreya", Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}

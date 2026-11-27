@@ -314,7 +314,6 @@ export function PlayPage() {
             leave={() => false}
             tone="gold"
             // Only what the change touches is rewritten; the rest of the shrine answers it.
-            parts
             className="competitive-shrine"
             id="competitive-mode-panel"
             role="tabpanel"

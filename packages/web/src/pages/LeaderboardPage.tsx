@@ -10,6 +10,7 @@ import { LeaderboardStandings } from "../leaderboard/LeaderboardStandings";
 import { leaderboardParams, leaderboardSorts, readLeaderboardQuery } from "../leaderboard/query";
 import type { LeaderboardQuery, LeaderboardResponse, LeaderboardSort } from "../leaderboard/types";
 import { TacticalIcon } from "../ui/TacticalIcon";
+import { getGameModeName } from "../modes/modeLabels";
 
 export function LeaderboardPage() {
   const { t } = useI18n();
@@ -153,13 +154,20 @@ export function LeaderboardPage() {
             </div>
           ) : data?.items.length === 0 ? (
             <div className="leaderboard-state">
-              <TacticalIcon name="leaderboard" />
-              <h2>
+              <span className="leaderboard-state__icon" data-rune-part="icon" data-rune-focus>
+                <TacticalIcon name="leaderboard" />
+              </span>
+              <p className="leaderboard-state__mode" data-rune-part="mode">
+                {getGameModeName(query.gameMode, t)}
+              </p>
+              <h2 data-rune-part="title">
                 {t(
                   `leaderboard.empty${query.status === "qualified" ? "Qualified" : "Provisional"}`,
                 )}
               </h2>
-              <p>{t("leaderboard.emptyHint", { count: data.qualification.minRatedGames })}</p>
+              <p data-rune-part="hint">
+                {t("leaderboard.emptyHint", { count: data.qualification.minRatedGames })}
+              </p>
             </div>
           ) : (
             <LeaderboardStandings

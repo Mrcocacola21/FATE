@@ -2256,3 +2256,23 @@ html.dark {
   border-radius: 3px;
   pointer-events: none;
 }
+
+/* An empty match history: a sigil the page rings in runes when another filter finds nothing. */
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 0;
+  text-align: center;
+  color: rgb(var(--fate-muted));
+}
+.history-empty__icon {
+  display: grid;
+  place-items: center;
+  color: rgb(var(--fate-warm));
+}
+.history-empty__icon svg {
+  width: 28px;
+  height: 28px;
+}

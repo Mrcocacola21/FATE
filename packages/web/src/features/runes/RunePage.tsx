@@ -12,12 +12,6 @@ type RunePageProps = HTMLAttributes<HTMLDivElement> & {
   /** What comes apart when the page is taken away: the page itself, or the whole window. */
   leaveScope?: "page" | "app";
   tone?: RuneTone;
-  /**
-   * The page is made of named parts (`data-rune-part`): on a turn only the parts that changed
-   * are rewritten in runes, and what stays the same stays put. When nothing on it changed, the
-   * page answers the turn instead: a ring of runes passes round its focus (`data-rune-focus`).
-   */
-  parts?: boolean;
 };
 
 /** A named part of a page as it was just before a turn. */
@@ -27,7 +21,12 @@ interface PartSnapshot {
   rect: DOMRect;
   ghost: HTMLElement;
 }
-type Snapshot = { kind: "page"; page: PageSnapshot } | { kind: "parts"; parts: PartSnapshot[] };
+/** The page as it was just before a turn: whole, by its named parts, and its markup. */
+interface Snapshot {
+  html: string;
+  page: PageSnapshot | null;
+  parts: PartSnapshot[];
+}
 
 const partsOf = (page: HTMLElement) =>
   Array.from(page.querySelectorAll<HTMLElement>("[data-rune-part]"));
@@ -36,6 +35,12 @@ const partsOf = (page: HTMLElement) =>
  * A page that turns in runes: its letters become runes as it leaves or changes, and the runes
  * fly onto the letters of the page that takes its place. A class, because the page has to be
  * copied just before React changes it.
+ *
+ * Runes rewrite only what a turn changes. A page that reads exactly as before (the same empty
+ * list under another filter, the same rating in another format) is not rewritten into itself:
+ * it answers the turn, with a ring of runes round its focus (`data-rune-focus`) or a flare.
+ * A page made of named parts (`data-rune-part`) keeps the parts that stayed the same and
+ * rewrites only the others.
  */
 export class RunePage extends Component<RunePageProps> {
   private page = createRef<HTMLDivElement>();
@@ -57,31 +62,40 @@ export class RunePage extends Component<RunePageProps> {
     if (typeof document !== "undefined" && document.querySelector?.(".page-turn__sheet"))
       return null;
     const page = this.page.current;
-    if (this.props.parts && page)
-      return {
-        kind: "parts",
-        parts: partsOf(page).map((part) => ({
-          key: part.dataset.runePart!,
-          html: part.innerHTML,
-          rect: part.getBoundingClientRect(),
-          ghost: part.cloneNode(true) as HTMLElement,
-        })),
-      };
-    const snapshot = snapshotPage(page);
-    return snapshot ? { kind: "page", page: snapshot } : null;
+    if (!page) return null;
+    return {
+      html: page.innerHTML,
+      page: snapshotPage(page),
+      parts: partsOf(page).map((part) => ({
+        key: part.dataset.runePart!,
+        html: part.innerHTML,
+        rect: part.getBoundingClientRect(),
+        ghost: part.cloneNode(true) as HTMLElement,
+      })),
+    };
   }
 
   componentDidUpdate(_: RunePageProps, __: unknown, snapshot: Snapshot | null) {
     if (!snapshot) return;
     const { tone } = this.props;
-    if (snapshot.kind === "page") {
-      // The page is still here, only changed: its old look comes apart in its own place.
-      dissolvePage(snapshot.page, tone, { inPlace: true });
-      gatherPage(this.page.current, { tone });
-      return;
-    }
     const page = this.page.current;
     if (!page) return;
+    const focus = page.querySelector("[data-rune-focus]");
+    // Nothing on the page changed: it answers the turn rather than rewriting itself.
+    if (page.innerHTML === snapshot.html) {
+      resonate(focus ?? page, tone, 0, !focus);
+      return;
+    }
+    const now = partsOf(page).map((part) => part.dataset.runePart!);
+    const was = snapshot.parts.map((part) => part.key);
+    const sameParts =
+      now.length > 0 && now.length === was.length && now.every((key, i) => key === was[i]);
+    if (!sameParts) {
+      // The page is still here, only changed: its old look comes apart in its own place.
+      dissolvePage(snapshot.page, tone, { inPlace: true });
+      gatherPage(page, { tone });
+      return;
+    }
     const before = new Map(snapshot.parts.map((part) => [part.key, part]));
     const changed = partsOf(page).filter(
       (part) => before.get(part.dataset.runePart!)?.html !== part.innerHTML,
@@ -95,7 +109,7 @@ export class RunePage extends Component<RunePageProps> {
       }
       gatherBlock(part, { tone, delay: 120 + index * 90 });
     });
-    resonate(page.querySelector("[data-rune-focus]"), tone, changed.length ? 260 : 0);
+    resonate(focus, tone, changed.length ? 260 : 0);
   }
 
   componentWillUnmount() {
@@ -129,12 +143,19 @@ export class RunePage extends Component<RunePageProps> {
  * change that leaves the words alone (the same rating in another format, a shrine that reads
  * the same) is still seen to be taken in.
  */
-function resonate(focus: Element | null, tone: RuneTone | undefined, delay: number) {
+function resonate(
+  focus: Element | null,
+  tone: RuneTone | undefined,
+  delay: number,
+  /** No focus to ring: the page itself only flares. */
+  flareOnly = false,
+) {
   if (!focus) return;
   window.setTimeout(() => {
     if (!focus.isConnected) return;
-    const close = magicCircle(focus, { tone: tone ?? "gold", padding: 14 });
     glow(focus, tone ?? "gold");
+    if (flareOnly) return;
+    const close = magicCircle(focus, { tone: tone ?? "gold", padding: 14 });
     window.setTimeout(close, 650);
   }, delay);
 }

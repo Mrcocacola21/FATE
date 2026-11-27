@@ -271,7 +271,11 @@ export function RatingChart({
           <Chart key={mode} history={history} rating={rating} />
         ) : (
           <div className="profile-chart__placeholder">
-            <p>{t("profile.chartEmpty")}</p>
+            {/* The format is named, so another one with no games yet still reads as chosen. */}
+            <span className="profile-chart__mode" data-rune-part="mode" data-rune-focus>
+              {getGameModeName(mode, t)}
+            </span>
+            <p data-rune-part="text">{t("profile.chartEmpty")}</p>
           </div>
         )}
       </RunePage>

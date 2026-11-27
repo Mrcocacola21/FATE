@@ -872,3 +872,12 @@
   justify-content: center;
   gap: 8px;
 }
+
+/* The format of an empty chart is named; choosing another one rewrites the name in runes. */
+.profile-chart__mode {
+  font-family: "Alegreya", Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}

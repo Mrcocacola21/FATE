@@ -10,6 +10,7 @@ import { MatchHistoryList } from "../matches/MatchHistoryList";
 import { HistoryPagination } from "../matches/HistoryPagination";
 import { MatchLoadError } from "../matches/MatchLoadError";
 import type { MatchHistoryResponse } from "../matches/types";
+import { TacticalIcon } from "../ui/TacticalIcon";
 import type { PublicProfile } from "../profile/types";
 
 export function MatchHistoryPage() {
@@ -155,7 +156,13 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
                 {shown.data.items.length ? (
                   <MatchHistoryList items={shown.data.items} />
                 ) : (
-                  <p className="py-6">{t(filtered ? "matches.filteredEmpty" : "matches.empty")}</p>
+                  <div className="history-empty">
+                    {/* Another filter that finds nothing either is answered here, not rewritten. */}
+                    <span className="history-empty__icon" data-rune-focus>
+                      <TacticalIcon name="log" />
+                    </span>
+                    <p>{t(filtered ? "matches.filteredEmpty" : "matches.empty")}</p>
+                  </div>
                 )}
                 <HistoryPagination
                   pagination={shown.data.pagination}
