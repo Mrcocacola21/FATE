@@ -559,3 +559,32 @@ html:not(.dark) .competitive-hub .play-medallion {
     radial-gradient(circle at 50% 40%, rgb(255 246 220 / 0.9), transparent 70%),
     rgb(var(--fate-raised));
 }
+
+/* The format the shrine is set to. When another one is chosen, only what changes is rewritten
+   in runes; the rest answers with a ring round the emblem. */
+.competitive-emblem {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+.play-format {
+  margin-top: 14px;
+  padding: 10px 12px 0;
+  border-top: 1px solid rgb(var(--fate-warm) / 0.16);
+}
+.play-format__name {
+  font-family: "Alegreya", Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.play-format__text {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(var(--fate-muted));
+}
+.play-bot .play-format {
+  margin-top: 10px;
+}

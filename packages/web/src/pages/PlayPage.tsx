@@ -12,6 +12,7 @@ import { RankEmblem, rankNameKey } from "../ranks/RankEmblem";
 import { RankProgress } from "../ranks/RankProgressPanel";
 import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { SegmentTabs } from "../ui/SegmentTabs";
+import { getGameModeName } from "../modes/modeLabels";
 import { BotChallenge } from "../play/botMatch";
 import {
   BOT_DIFFICULTIES,
@@ -24,37 +25,64 @@ import {
 
 export type PlayPath = "rated" | "casual" | "bot";
 
-function CasualIdentity() {
+/** The format the shrine is set to: its name and what it means, rewritten when it changes. */
+function FormatLine({ mode }: { mode: GameModeId }) {
+  const { t } = useI18n();
+  return (
+    <div className="play-format" data-rune-part="format">
+      <p className="play-format__name">{getGameModeName(mode, t)}</p>
+      <p className="play-format__text">{t(`modes.${mode}.description`)}</p>
+    </div>
+  );
+}
+
+function CasualIdentity({ mode }: { mode: GameModeId }) {
   const { t } = useI18n();
   return (
     <section className="competitive-identity play-casual" aria-label={t("play.casualTitle")}>
-      <span className="play-medallion" aria-hidden="true">
+      <span className="play-medallion" aria-hidden="true" data-rune-part="emblem" data-rune-focus>
         <CasualSigil />
       </span>
-      <p className="competitive-rank-name font-display">{t("play.casualTitle")}</p>
-      <p className="play-lore">{t("play.casualLore")}</p>
-      <p className="play-note">{t("play.casualNote")}</p>
+      <p className="competitive-rank-name font-display" data-rune-part="title">
+        {t("play.casualTitle")}
+      </p>
+      <p className="play-lore" data-rune-part="lore">
+        {t("play.casualLore")}
+      </p>
+      <FormatLine mode={mode} />
+      <p className="play-note" data-rune-part="note">
+        {t("play.casualNote")}
+      </p>
     </section>
   );
 }
 
 function BotIdentity({
   level,
+  mode,
   onChange,
 }: {
   level: BotDifficulty;
+  mode: GameModeId;
   onChange: (level: BotDifficulty) => void;
 }) {
   const { t } = useI18n();
   return (
     <section className="competitive-identity play-bot" aria-label={t("play.bot")}>
-      <span className="play-bot__hero">
+      <span className="play-bot__hero" data-rune-part="emblem" data-rune-focus>
         <DifficultySeal level={level} />
       </span>
-      <p className="competitive-rank-name font-display" data-testid="bot-level-name">
+      <p
+        className="competitive-rank-name font-display"
+        data-testid="bot-level-name"
+        data-rune-part="title"
+      >
         {t(`play.levels.${level}`)}
       </p>
-      <p className="play-lore">{t(`play.levels.${level}Lore`)}</p>
+      <p className="play-lore" data-rune-part="lore">
+        {t(`play.levels.${level}Lore`)}
+      </p>
+      <FormatLine mode={mode} />
       <div className="play-bot__levels" role="radiogroup" aria-label={t("play.difficulty")}>
         {BOT_DIFFICULTIES.map((value) => (
           <button
@@ -79,32 +107,48 @@ export function CompetitiveIdentity({
   rating,
   minRatedGames,
   name,
+  mode,
 }: {
   rating: CompetitiveRating;
   minRatedGames: number;
   name: string;
+  /** The format this rating belongs to, named beside it. */
+  mode?: GameModeId;
 }) {
   const { t } = useI18n();
   const qualified = rating.ratedGames >= minRatedGames;
   const remaining = Math.max(0, minRatedGames - rating.ratedGames);
   return (
     <section className="competitive-identity" aria-label={t("competitive.identity")}>
-      <RankEmblem rank={rating.rankTier} calibrating={!qualified} size="hero" decorative />
-      <p className="competitive-rank-name font-display" data-testid="competitive-rank-name">
+      <span className="competitive-emblem" data-rune-part="emblem" data-rune-focus>
+        <RankEmblem rank={rating.rankTier} calibrating={!qualified} size="hero" decorative />
+      </span>
+      <p
+        className="competitive-rank-name font-display"
+        data-testid="competitive-rank-name"
+        data-rune-part="rank"
+      >
         {t(rankNameKey(rating.rankTier, !qualified))}
       </p>
-      <p className="competitive-rating" data-testid="competitive-rating">
+      <p className="competitive-rating" data-testid="competitive-rating" data-rune-part="rating">
         {formatCompetitiveRating(rating.rating)}
       </p>
-      <p className="section-kicker">{t("matchmaking.rating")}</p>
-      <div className="competitive-secondary">
+      <p className="section-kicker" data-rune-part="format">
+        {t("matchmaking.rating")}
+        {mode && <> · {getGameModeName(mode, t)}</>}
+      </p>
+      <div className="competitive-secondary" data-rune-part="secondary">
         <p className="competitive-player">{name}</p>
         <p className="competitive-uncertainty" title={t("leaderboard.uncertaintyHelp")}>
           {t("competitive.uncertainty", { value: Math.round(rating.ratingDeviation) })}
         </p>
       </div>
-      {qualified && <RankProgress rank={rating.rankTier} value={rating.rankProgress} />}
-      <div className="qualification-block">
+      {qualified && (
+        <div data-rune-part="progress">
+          <RankProgress rank={rating.rankTier} value={rating.rankProgress} />
+        </div>
+      )}
+      <div className="qualification-block" data-rune-part="qualification">
         <div className="qualification-label">
           <span>{t(qualified ? "leaderboard.qualified" : "leaderboard.provisional")}</span>
           <span>{t("competitive.games", { count: rating.ratedGames })}</span>
@@ -264,28 +308,34 @@ export function PlayPage() {
       >
         {!searching && (
           <RunePage
-            turn={mode}
+            // Another format, or another bot to face, turns the shrine.
+            turn={path === "bot" ? `${mode}:${botLevel}` : mode}
             gather={false}
             leave={() => false}
             tone="gold"
+            // Only what the change touches is rewritten; the rest of the shrine answers it.
+            parts
             className="competitive-shrine"
             id="competitive-mode-panel"
             role="tabpanel"
             aria-labelledby={`competitive-mode-${mode}`}
           >
             {path === "casual" ? (
-              <CasualIdentity />
+              <CasualIdentity mode={mode} />
             ) : path === "bot" ? (
-              <BotIdentity level={botLevel} onChange={setBotLevel} />
+              <BotIdentity level={botLevel} mode={mode} onChange={setBotLevel} />
             ) : current ? (
               <CompetitiveIdentity
                 rating={current.ratings[mode]}
                 minRatedGames={current.min}
+                mode={mode}
                 name={user?.displayName || user?.username || t("competitive.you")}
               />
             ) : (
               <section className="competitive-identity">
-                <RankEmblem size="hero" />
+                <span className="competitive-emblem" data-rune-part="emblem" data-rune-focus>
+                  <RankEmblem size="hero" />
+                </span>
                 <p className="mt-5 text-sm text-muted" role="status">
                   {t(
                     !user
