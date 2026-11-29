@@ -7,7 +7,8 @@ import { GrimoireHead } from "../components/grimoire";
 import { useI18n } from "../i18n";
 import { getClassLabel, getHeroDisplayName, getStatLabel } from "../i18n/displayMetadata";
 import { LECHY_ID } from "../rulesHints";
-import { FRAME_ART, type FrameId } from "./frames";
+import { type FrameId } from "./frames";
+import { FrameArt } from "../cosmetics/motion";
 
 export function HeroPortrait({
   heroId,
@@ -36,7 +37,7 @@ export function HeroPortrait({
           {label.charAt(0).toLocaleUpperCase(language)}
         </span>
       )}
-      {token && frame && <img className="figure-portrait__frame" src={FRAME_ART[frame]} alt="" />}
+      {token && frame && <FrameArt frame={frame} className="figure-portrait__frame" />}
     </span>
   );
 }

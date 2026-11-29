@@ -30,6 +30,7 @@ async function testUserRepositoryDelegatesTypedQueries() {
     blockedReason: null,
     chatMutedUntil: null,
     chatMuteReason: null,
+    essence: 0,
     createdAt: now,
     updatedAt: now,
   };

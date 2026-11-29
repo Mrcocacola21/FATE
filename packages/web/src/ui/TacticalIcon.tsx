@@ -22,6 +22,9 @@ const paths = {
   back: "m15 6-6 6 6 6",
   minimize: "M6 12h12",
   bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15Z M10 20a2 2 0 0 0 4 0",
+  lock: "M8 11V8a4 4 0 0 1 8 0v3 M6 11h12v9H6Z M12 15v2",
+  regalia: "M4 19h16 M4 19 3 8l5 4 4-7 4 7 5-4-1 11 M12 14h.01",
+  shop: "M12 3v4 M5 7h14 M7 7l-3 7h6Z M17 7l-3 7h6Z M12 7v13 M8 20h8",
   friends:
     "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M3 20v-2a6 6 0 0 1 9-5.2 M15 18l2 2 4-4",
 } as const;

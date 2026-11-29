@@ -13,6 +13,9 @@ import { buildServer } from "../index";
 import { parseAvatarImage, uploadedAvatarPath } from "../profile/avatarImage";
 import { jpegHeader, pngHeader, webpHeader } from "./avatarFixtures";
 
+/** Ownership has its own tests; these cases only change the username. */
+const anyCosmetic = { assertOwned: async () => undefined };
+
 async function run() {
   for (const preferredLanguage of profileLanguages) {
     assert.deepEqual(profilePatchSchema.parse({ preferredLanguage }), { preferredLanguage });
@@ -106,7 +109,7 @@ async function run() {
     });
   };
   await assert.rejects(
-    new ProfileService(repository).updateOwnProfile(randomUUID(), { username: "Taken" }),
+    new ProfileService(repository, anyCosmetic).updateOwnProfile(randomUUID(), { username: "Taken" }),
     (error: unknown) => error instanceof AuthError && error.code === "USERNAME_ALREADY_TAKEN",
   );
   const unexpectedConstraint = new Prisma.PrismaClientKnownRequestError("unknown constraint", {
@@ -118,7 +121,7 @@ async function run() {
     throw unexpectedConstraint;
   };
   await assert.rejects(
-    new ProfileService(repository).updateOwnProfile(randomUUID(), { username: "Player" }),
+    new ProfileService(repository, anyCosmetic).updateOwnProfile(randomUUID(), { username: "Player" }),
     (error: unknown) => error === unexpectedConstraint,
   );
 

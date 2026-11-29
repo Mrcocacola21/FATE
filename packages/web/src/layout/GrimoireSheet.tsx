@@ -35,13 +35,13 @@ export function bookSections(): ReadonlyArray<{ to: string; label: string }> {
 
 /**
  * The chapter a path opens: its number, its section title and the section's own path. Pages
- * under a section (a match, a public profile) belong to that section's chapter.
+ * under a section (a match, a public profile, the achievements) belong to that section's chapter.
  */
 export function sheetPlace(pathname: string) {
   const sections = bookSections();
   const index = sections.findIndex((item) =>
     item.to === "/profile"
-      ? /^\/(profile|users\/[^/]+)\/?$/.test(pathname)
+      ? /^\/(profile|achievements|users\/[^/]+)\/?$/.test(pathname)
       : isActive(item.to, pathname),
   );
   if (index < 0) return null;

@@ -11,15 +11,11 @@ import {
 } from "../figures/storage";
 import { useHeroes } from "../figures/useHeroes";
 import { HeroPortrait, HeroDetails } from "../figures/HeroDetails";
-import { FramePicker } from "../figures/FramePicker";
-import { SealPicker } from "../seals/SealPicker";
 import { useFrameChoice } from "../figures/frames";
-import { getTokenArchSrc } from "../assets/registry";
 import { useI18n } from "../i18n";
 import { getClassLabel, getHeroDisplayName, localizeFigureSetError } from "../i18n/displayMetadata";
 import { Dialog } from "../ui/Dialog";
 import { TacticalIcon } from "../ui/TacticalIcon";
-import { SegmentTabs } from "../ui/SegmentTabs";
 
 export function FigureSetPage() {
   const { language, t } = useI18n();
@@ -32,7 +28,6 @@ export function FigureSetPage() {
   const [notice, setNotice] = useState("");
   const [resetOpen, setResetOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [section, setSection] = useState<"heroes" | "frame" | "seal">("heroes");
   const [compact, setCompact] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 1100px)").matches
@@ -263,24 +258,6 @@ export function FigureSetPage() {
           </details>
         </div>
       </header>
-      <SegmentTabs
-        className="figure-sections"
-        value={section}
-        items={(["heroes", "frame", "seal"] as const).map((id) => ({
-          value: id,
-          label:
-            id === "heroes"
-              ? t("figureSet.heroes")
-              : id === "frame"
-                ? t("figureSet.tabFrame")
-                : t("figureSet.tabSeal"),
-          testId: `figure-section-${id}`,
-        }))}
-        onChange={setSection}
-        ariaLabel={t("figureSet.sections")}
-        idPrefix="figure-section"
-        controls="figure-section-panel"
-      />
       {error && (
         <div className="figure-import-error" role="alert">
           {error}
@@ -297,166 +274,145 @@ export function FigureSetPage() {
           event.target.value = "";
         }}
       />
-      {section === "seal" ? (
-        <div id="figure-section-panel" role="tabpanel" aria-labelledby="figure-section-seal">
-          <SealPicker />
-        </div>
-      ) : section === "frame" ? (
-        <div id="figure-section-panel" role="tabpanel" aria-labelledby="figure-section-frame">
-          <FramePicker
-            previewHeroId={
-              BASE_CLASSES.map((slot) => state.selection[slot]).find(
-                (heroId) => getTokenArchSrc(heroId) !== getTokenArchSrc("_missing"),
-              ) ?? "guts"
-            }
-          />
-        </div>
-      ) : (
-        <div
-          className="figure-workspace"
-          id="figure-section-panel"
-          role="tabpanel"
-          aria-labelledby="figure-section-heroes"
-        >
-          <section className="figure-loadout panel-card" aria-labelledby="figure-loadout-title">
-            <div className="figure-loadout-heading">
-              <h2 id="figure-loadout-title" className="section-kicker">
-                {t("figureSet.currentLoadout")}
-              </h2>
-              <span className="figure-save-notice" role="status">
-                {notice}
-              </span>
-            </div>
-            <div className="figure-loadout-slots">
-              {BASE_CLASSES.map((slot) => (
-                <button
-                  type="button"
-                  key={slot}
-                  className="figure-loadout-slot"
-                  data-testid={`loadout-${slot}`}
-                  aria-pressed={activeClass === slot}
-                  aria-label={t("figureSet.loadoutSlot", {
-                    class: getClassLabel(slot, t),
-                    hero: name(state.selection[slot]),
-                  })}
-                  onClick={() => browseClass(slot, true)}
-                >
-                  <HeroPortrait
-                    heroId={state.selection[slot]}
-                    label={name(state.selection[slot])}
-                    token
-                    frame={frame}
-                  />
-                  <span className="min-w-0">
-                    <span className="figure-slot-class">{getClassLabel(slot, t)}</span>
-                    <span className="figure-slot-name" title={name(state.selection[slot])}>
-                      {name(state.selection[slot])}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <nav className="figure-classes panel-card" aria-labelledby="figure-classes-title">
-            <h2 id="figure-classes-title" className="section-kicker">
-              {t("figureSet.classes")}
+      <div className="figure-workspace">
+        <section className="figure-loadout panel-card" aria-labelledby="figure-loadout-title">
+          <div className="figure-loadout-heading">
+            <h2 id="figure-loadout-title" className="section-kicker">
+              {t("figureSet.currentLoadout")}
             </h2>
-            <div className="figure-class-list">
-              {BASE_CLASSES.map((slot) => (
-                <button
-                  type="button"
-                  key={slot}
-                  data-testid={`class-${slot}`}
-                  aria-pressed={activeClass === slot}
-                  onClick={() => browseClass(slot)}
-                >
-                  <span>{getClassLabel(slot, t)}</span>
-                  <span className="figure-class-count">
-                    {HERO_CATALOG.filter((hero) => hero.mainClass === slot).length}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </nav>
-          <section className="figure-browser panel-card" aria-labelledby="figure-browser-title">
-            <header className="figure-pane-heading">
-              <div>
-                <div className="section-kicker">{t("figureSet.heroes")}</div>
-                <h2 id="figure-browser-title" className="font-display text-lg font-semibold">
-                  {query ? t("figureSet.searchResults") : getClassLabel(activeClass, t)}
-                </h2>
-              </div>
-              <span className="figure-class-count">{candidates.length}</span>
-            </header>
-            <div className="figure-browser-scroll" ref={browserScrollRef}>
-              {candidates.length === 0 && (
-                <p className="figure-empty">
-                  {query ? t("figureSet.noSearchResults", { search }) : t("figureSet.emptyClass")}
-                </p>
-              )}
-              {/* A class's heroes stand on one screen: in one row, or two when there are more. */}
-              <div
-                className="figure-hero-grid"
-                data-fit={candidates.length <= 12 || undefined}
-                style={
-                  {
-                    "--hero-cols":
-                      candidates.length <= 6 ? candidates.length : Math.ceil(candidates.length / 2),
-                  } as React.CSSProperties
-                }
-              >
-                {candidates.map((hero) => {
-                  const selected = state.selection[hero.mainClass] === hero.id;
-                  return (
-                    <button
-                      type="button"
-                      key={hero.id}
-                      className="figure-hero-card"
-                      data-testid={`hero-${hero.id}`}
-                      aria-pressed={inspectedId === hero.id}
-                      onClick={() => {
-                        setInspectedId(hero.id);
-                        setDetailsOpen(compact);
-                      }}
-                    >
-                      <HeroPortrait heroId={hero.id} label={name(hero.id)} />
-                      <span className="figure-hero-caption">
-                        <span className="figure-hero-name">{name(hero.id)}</span>
-                        {query && (
-                          <span className="figure-slot-class">
-                            {getClassLabel(hero.mainClass, t)}
-                          </span>
-                        )}
-                        <span className="figure-card-state">
-                          {selected ? (
-                            <span className="figure-selected">
-                              <span aria-hidden="true">✓ </span>
-                              {t("common.selected")}
-                            </span>
-                          ) : inspectedId === hero.id ? (
-                            t("figureSet.inspecting")
-                          ) : (
-                            "\u00a0"
-                          )}
-                        </span>
-                      </span>
-                    </button>
-                  );
+            <span className="figure-save-notice" role="status">
+              {notice}
+            </span>
+          </div>
+          <div className="figure-loadout-slots">
+            {BASE_CLASSES.map((slot) => (
+              <button
+                type="button"
+                key={slot}
+                className="figure-loadout-slot"
+                data-testid={`loadout-${slot}`}
+                aria-pressed={activeClass === slot}
+                aria-label={t("figureSet.loadoutSlot", {
+                  class: getClassLabel(slot, t),
+                  hero: name(state.selection[slot]),
                 })}
-              </div>
+                onClick={() => browseClass(slot, true)}
+              >
+                <HeroPortrait
+                  heroId={state.selection[slot]}
+                  label={name(state.selection[slot])}
+                  token
+                  frame={frame}
+                />
+                <span className="min-w-0">
+                  <span className="figure-slot-class">{getClassLabel(slot, t)}</span>
+                  <span className="figure-slot-name" title={name(state.selection[slot])}>
+                    {name(state.selection[slot])}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <nav className="figure-classes panel-card" aria-labelledby="figure-classes-title">
+          <h2 id="figure-classes-title" className="section-kicker">
+            {t("figureSet.classes")}
+          </h2>
+          <div className="figure-class-list">
+            {BASE_CLASSES.map((slot) => (
+              <button
+                type="button"
+                key={slot}
+                data-testid={`class-${slot}`}
+                aria-pressed={activeClass === slot}
+                onClick={() => browseClass(slot)}
+              >
+                <span>{getClassLabel(slot, t)}</span>
+                <span className="figure-class-count">
+                  {HERO_CATALOG.filter((hero) => hero.mainClass === slot).length}
+                </span>
+              </button>
+            ))}
+          </div>
+        </nav>
+        <section className="figure-browser panel-card" aria-labelledby="figure-browser-title">
+          <header className="figure-pane-heading">
+            <div>
+              <div className="section-kicker">{t("figureSet.heroes")}</div>
+              <h2 id="figure-browser-title" className="font-display text-lg font-semibold">
+                {query ? t("figureSet.searchResults") : getClassLabel(activeClass, t)}
+              </h2>
             </div>
-          </section>
-          {!compact && (
-            <aside
-              className="figure-details-panel panel-card"
-              aria-label={t("figureSet.heroDetails")}
+            <span className="figure-class-count">{candidates.length}</span>
+          </header>
+          <div className="figure-browser-scroll" ref={browserScrollRef}>
+            {candidates.length === 0 && (
+              <p className="figure-empty">
+                {query ? t("figureSet.noSearchResults", { search }) : t("figureSet.emptyClass")}
+              </p>
+            )}
+            {/* A class's heroes stand on one screen: in one row, or two when there are more. */}
+            <div
+              className="figure-hero-grid"
+              data-fit={candidates.length <= 12 || undefined}
+              style={
+                {
+                  "--hero-cols":
+                    candidates.length <= 6 ? candidates.length : Math.ceil(candidates.length / 2),
+                } as React.CSSProperties
+              }
             >
-              <h2 className="section-kicker figure-details-title">{t("figureSet.heroDetails")}</h2>
-              {details}
-            </aside>
-          )}
-        </div>
-      )}
+              {candidates.map((hero) => {
+                const selected = state.selection[hero.mainClass] === hero.id;
+                return (
+                  <button
+                    type="button"
+                    key={hero.id}
+                    className="figure-hero-card"
+                    data-testid={`hero-${hero.id}`}
+                    aria-pressed={inspectedId === hero.id}
+                    onClick={() => {
+                      setInspectedId(hero.id);
+                      setDetailsOpen(compact);
+                    }}
+                  >
+                    <HeroPortrait heroId={hero.id} label={name(hero.id)} />
+                    <span className="figure-hero-caption">
+                      <span className="figure-hero-name">{name(hero.id)}</span>
+                      {query && (
+                        <span className="figure-slot-class">
+                          {getClassLabel(hero.mainClass, t)}
+                        </span>
+                      )}
+                      <span className="figure-card-state">
+                        {selected ? (
+                          <span className="figure-selected">
+                            <span aria-hidden="true">✓ </span>
+                            {t("common.selected")}
+                          </span>
+                        ) : inspectedId === hero.id ? (
+                          t("figureSet.inspecting")
+                        ) : (
+                          "\u00a0"
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        {!compact && (
+          <aside
+            className="figure-details-panel panel-card"
+            aria-label={t("figureSet.heroDetails")}
+          >
+            <h2 className="section-kicker figure-details-title">{t("figureSet.heroDetails")}</h2>
+            {details}
+          </aside>
+        )}
+      </div>
       {compact && detailsOpen && (
         <Dialog
           title={t("figureSet.heroDetails")}

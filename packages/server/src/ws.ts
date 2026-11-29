@@ -1,4 +1,6 @@
 import { projectDeliveryEvents } from "./eventDelivery";
+import { LiveSecrets } from "./economy/liveSecrets";
+import { productionRewards } from "./services/productionRewards";
 import type { MatchmakingService } from "./services/matchmakingService";
 import { applicationMetrics, elapsedSeconds, type ApplicationMetrics, type OperationResult } from "./observability/metrics";
 import { performance } from "node:perf_hooks";
@@ -28,6 +30,7 @@ import type {
   DraftOrderStep,
   DraftState,
   HeroDraftMeta,
+  StickerId,
 } from "rules";
 import {
   DRAFT_HERO_POOL,
@@ -77,6 +80,7 @@ import {
   type ChatAccess, type ChatBlockLookup, type ChatChannel, type ChatMessageDto,
   type ChatParticipant, type ChatRejectionCode, type ChatReportReasonId, type QuickPhraseId,
 } from "./chat/roomChat";
+import { freeStickersOnly, type StickerOwnership } from "./chat/stickerOwnership";
 import { CHAT_REPORT_CONTEXT, noChatModeration, type ChatModeration } from "./services/chatModerationService";
 import { createPongRoom, getPongRoom } from "./pong/rooms";
 import { logPong } from "./pong/logger";
@@ -120,6 +124,12 @@ type RoomMeta = {
   playerFrames: { P1: string | null; P2: string | null };
   /** The wax seal each seated player stamps when ready; null stamps the default. */
   playerSeals: { P1: string | null; P2: string | null };
+  /** Each seated player's dice, title and profile picture; null for the defaults. */
+  playerDice: { P1: string | null; P2: string | null };
+  playerTitles: { P1: string | null; P2: string | null };
+  playerBackdrops: { P1: string | null; P2: string | null };
+  /** Each seated account's username, so a name can open the player's card; null for guests. */
+  playerUsernames: { P1: string | null; P2: string | null };
   spectators: number;
   phase: GameState["phase"];
   pendingRoll: {
@@ -715,6 +725,7 @@ function resetWsStateForTests() {
   clearBotTimers();
   chatLimiter = new ChatRateLimiter();
   chatLog = new RoomChatLog();
+  liveSecrets = new LiveSecrets(async () => undefined);
   roomSockets.clear();
   socketMeta.clear();
   socketRateState.clear();
@@ -814,6 +825,22 @@ function buildRoomMeta(
     playerSeals: {
       P1: room.seatIdentities.P1?.seal ?? null,
       P2: room.seatIdentities.P2?.seal ?? null,
+    },
+    playerDice: {
+      P1: room.seatIdentities.P1?.dice ?? null,
+      P2: room.seatIdentities.P2?.dice ?? null,
+    },
+    playerTitles: {
+      P1: room.seatIdentities.P1?.title ?? null,
+      P2: room.seatIdentities.P2?.title ?? null,
+    },
+    playerBackdrops: {
+      P1: room.seatIdentities.P1?.backdrop ?? null,
+      P2: room.seatIdentities.P2?.backdrop ?? null,
+    },
+    playerUsernames: {
+      P1: room.seatIdentities.P1?.username ?? null,
+      P2: room.seatIdentities.P2?.username ?? null,
     },
     spectators: room.spectators.size,
     phase: room.state.phase ?? "lobby",
@@ -1135,6 +1162,9 @@ async function applyAndBroadcast(
   }
 
   broadcastRoomState(room);
+  liveSecrets.afterAction(room, command.events, (userId) =>
+    chatLog.messages(room).some((message) => message.sender.userId === userId),
+  );
   broadcastActionResult({
     gameId: room.id,
     ok: true,
@@ -1220,7 +1250,13 @@ function detachFromPongRoom(meta: ConnectionMeta, reason: "leave" | "disconnect"
 let chatBlocks: ChatBlockLookup = noChatBlocks;
 let chatLimiter = new ChatRateLimiter();
 let chatLog = new RoomChatLog();
+// Secret achievements only the live match sees; recording never blocks or fails the game.
+let liveSecrets = new LiveSecrets(
+  (userId, secretId) => productionRewards().unlockLiveSecret(userId, secretId),
+  (error) => serverLogger?.error({ event: "secret_unlock_failed", err: error }, "Could not record a secret achievement"),
+);
 let chatModeration: ChatModeration = noChatModeration;
+let chatStickers: StickerOwnership = freeStickersOnly;
 
 function chatParticipant(meta: ConnectionMeta): ChatParticipant {
   return { role: meta.role, seat: meta.seat, userId: meta.authIdentity?.userId ?? null };
@@ -1276,7 +1312,7 @@ async function deliverChatHistory(socket: WebSocket) {
 async function sendRoomChat(
   socket: WebSocket,
   channel: ChatChannel,
-  content: { text: string } | { phrase: QuickPhraseId },
+  content: { text: string } | { phrase: QuickPhraseId } | { sticker: StickerId },
 ) {
   const meta = socketMeta.get(socket);
   if (!meta || meta.channel !== "fate") return rejectChat(socket, "CHAT_FORBIDDEN");
@@ -1293,6 +1329,16 @@ async function sendRoomChat(
   } catch (error) {
     serverLogger?.error({ event: "chat_mute_unavailable", err: error, roomId: room.id }, "Chat restriction unavailable");
     return rejectChat(socket, "CHAT_UNAVAILABLE");
+  }
+  if ("sticker" in content) {
+    try {
+      // A pack sticker goes out only from a player who bought its pack.
+      if (!(await chatStickers.ownsSticker(identity.userId, content.sticker)))
+        return rejectChat(socket, "CHAT_STICKER_LOCKED");
+    } catch (error) {
+      serverLogger?.error({ event: "chat_stickers_unavailable", err: error, roomId: room.id }, "Sticker ownership unavailable");
+      return rejectChat(socket, "CHAT_UNAVAILABLE");
+    }
   }
 
   let text: string | undefined;
@@ -1329,8 +1375,9 @@ async function sendRoomChat(
       name: identityDisplayName(seatIdentity ?? identity),
       seat: meta.seat,
     },
-    ...("text" in content ? { text } : { phrase: content.phrase }),
+    ...("text" in content ? { text } : "phrase" in content ? { phrase: content.phrase } : { sticker: content.sticker }),
   });
+  liveSecrets.afterChat(room, identity.userId, "sticker" in content ? content.sticker : undefined);
   for (const client of recipients) {
     // Read again: a recipient may have left or switched role while blocks were read.
     const current = socketMeta.get(client);
@@ -1623,11 +1670,13 @@ export function registerGameWebSocket(
   finishedRoom: (roomId: string) => Promise<boolean> = async () => false,
   chatBlockLookup: ChatBlockLookup = noChatBlocks,
   moderation: ChatModeration = noChatModeration,
+  stickers: StickerOwnership = freeStickersOnly,
 ) {
   serverLogger = server.log;
   botLifecycle = lifecycle;
   chatBlocks = chatBlockLookup;
   chatModeration = moderation;
+  chatStickers = stickers;
   lifecycle.onSeatWindowExpired = (room, seat) => expireSeatWindow(lifecycle, room, seat);
   lifecycle.onInterrupted = (room) => {
     clearSeatGrace(room.id, "P1");
@@ -2667,6 +2716,9 @@ export function registerGameWebSocket(
           return;
         case "chatBlock":
           await blockRoomChatAuthor(socket, msg.messageId);
+          return;
+        case "chatSticker":
+          await sendRoomChat(socket, msg.channel, { sticker: msg.sticker });
           return;
         default:
           sendStructuredError(socket, "BAD_REQUEST", "Unknown message type");

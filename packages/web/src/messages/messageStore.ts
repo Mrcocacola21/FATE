@@ -11,6 +11,7 @@ import {
 import type { UserEvent } from "../api/notificationApi";
 import { authClient, authStore } from "../auth/authStore";
 import { userEvents } from "../notifications/userEvents";
+import type { StickerId } from "../../../rules/src/cosmetics/catalog";
 
 export const messageApi = createMessageApi(authClient);
 
@@ -42,7 +43,8 @@ interface MessageState {
   openThread(partnerId: string): Promise<void>;
   loadOlder(partnerId: string): Promise<void>;
   /** Resolves to an error code when the server refused the message. */
-  send(partnerId: string, text: string): Promise<string | null>;
+  /** Words, or a sticker instead of them. */
+  send(partnerId: string, text: string, sticker?: StickerId): Promise<string | null>;
   markRead(partnerId: string): Promise<void>;
   receive(event: UserEvent): void;
   setDock(dock: Partial<MessageState["dock"]>): void;
@@ -207,11 +209,11 @@ export const messageStore = createStore<MessageState>()((set, get) => {
         if (current(owner)) patchThread(partnerId, () => ({ loadingOlder: false }));
       }
     },
-    send: async (partnerId, text) => {
+    send: async (partnerId, text, sticker) => {
       const owner = claim();
       if (!owner) return "UNAUTHORIZED";
       try {
-        const message = await messageApi.send(partnerId, text);
+        const message = await messageApi.send(partnerId, text, sticker);
         if (current(owner)) get().receive({ type: "directMessage", message });
         return null;
       } catch (error) {

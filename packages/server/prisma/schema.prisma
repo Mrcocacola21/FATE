@@ -154,6 +154,9 @@ model User {
   /// A moderator's chat restriction: no room chat or private messages until then.
   chatMutedUntil DateTime? @db.Timestamptz(3)
   chatMuteReason String?   @db.VarChar(500)
+  /// Essence («Есенція»), the one in-game currency. Never written directly: only EssenceService
+  /// moves it, together with an EssenceTransaction row. A CHECK keeps it from going below zero.
+  essence      Int      @default(0)
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
@@ -179,10 +182,102 @@ model User {
   lostMatches       Match[]            @relation("MatchLoser")
   matchActions      MatchAction[]      @relation("MatchActionActor")
   authSessions      AuthSession[]
+  essenceTransactions EssenceTransaction[]
+  ownedCosmetics    OwnedCosmetic[]
+  dailyTaskRerolls  DailyTaskReroll[]
+  secretAchievements SecretAchievement[]
 
   @@index([role])
   @@index([blockedAt])
   @@index([createdAt, id])
+}
+
+/// Why essence moved. Credits: ACHIEVEMENT, DAILY, RATING_PEAK, PURCHASE (bought for real money),
+/// GRANT (an administrator or a migration). Debits: SHOP_PURCHASE.
+enum EssenceReason {
+  ACHIEVEMENT
+  DAILY
+  RATING_PEAK
+  MATCH_WIN
+  SHOP_PURCHASE
+  PURCHASE
+  GRANT
+}
+
+enum CosmeticKind {
+  FRAME
+  SEAL
+  DICE
+  BACKDROP
+  TITLE
+  STICKER
+  /// A hero sticker pack: owning it is owning every sticker in it (rules STICKER_PACKS).
+  PACK
+}
+
+/// How a player came to own a cosmetic. GRANDFATHERED: they had it equipped before ownership existed.
+enum CosmeticSource {
+  GRANDFATHERED
+  ACHIEVEMENT
+  SHOP
+  GRANT
+}
+
+/// The append-only essence ledger: one row per credit (+) or debit (-). The idempotency key is
+/// unique, so one reward or one purchase can never be applied twice. balanceAfter is the
+/// player's balance right after this row, written in the same transaction.
+model EssenceTransaction {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String        @db.Uuid
+  amount         Int
+  balanceAfter   Int
+  reason         EssenceReason
+  idempotencyKey String        @unique @db.VarChar(200)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// Cosmetics a player owns beyond the free ones (free items are owned by everyone and never stored).
+/// The one daily task a player swapped for another of the same tier, at most one per UTC day.
+/// The other tasks are dealt from the user and the day, so nothing else is stored.
+model DailyTaskReroll {
+  userId    String   @db.Uuid
+  day       String   @db.VarChar(10)
+  tier      String   @db.VarChar(16)
+  taskId    String   @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+}
+
+/// A secret achievement unlocked by something only the live game or the client sees: a third
+/// double, a silent victory, a sticker after defeat, a tap on a hidden rune. The rest of the
+/// achievements are computed from match history and need no row.
+model SecretAchievement {
+  userId        String   @db.Uuid
+  achievementId String   @db.VarChar(64)
+  unlockedAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+}
+
+model OwnedCosmetic {
+  userId     String         @db.Uuid
+  kind       CosmeticKind
+  itemId     String         @db.VarChar(48)
+  source     CosmeticSource
+  acquiredAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, itemId])
 }
 
 model AuthSession {
@@ -216,6 +311,12 @@ model Profile {
   figureFrame String? @db.VarChar(32)
   /// The wax seal the player stamps to accept a rated match; null stamps the default. Ids come from rules SEAL_IDS.
   seal String? @db.VarChar(32)
+  /// The dice the player rolls with; null rolls the default. Ids come from rules DICE_IDS.
+  dice String? @db.VarChar(32)
+  /// The picture behind the player's profile and mini-profile; null shows none. Ids come from rules BACKDROP_IDS.
+  backdrop String? @db.VarChar(32)
+  /// The title under the player's name; null shows none. Ids come from rules TITLE_IDS.
+  title String? @db.VarChar(48)
   /// Written when the player's last connection closes; null until then.
   lastSeenAt  DateTime? @db.Timestamptz(3)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
@@ -286,6 +387,8 @@ model DirectMessage {
   userLowId   String    @db.Uuid
   userHighId  String    @db.Uuid
   body        String    @db.VarChar(1000)
+  /// A sticker sent instead of words (rules STICKER_IDS); body is then empty.
+  sticker     String?   @db.VarChar(32)
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   readAt      DateTime? @db.Timestamptz(3)
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { usernameSchema } from "../auth/schemas";
 import { profileLanguages } from "./languages";
-import { FIGURE_FRAME_IDS, SEAL_IDS } from "rules";
+import { BACKDROP_IDS, DICE_IDS, FIGURE_FRAME_IDS, SEAL_IDS, TITLE_IDS } from "rules";
 
 const nullableText = (max: number) =>
   z
@@ -53,6 +53,21 @@ export const profilePatchSchema = z
       .enum(SEAL_IDS)
       .nullable()
       .describe("The wax seal you stamp to accept a rated match; null stamps the default.")
+      .optional(),
+    dice: z
+      .enum(DICE_IDS)
+      .nullable()
+      .describe("The dice you roll with; null rolls the default.")
+      .optional(),
+    backdrop: z
+      .enum(BACKDROP_IDS)
+      .nullable()
+      .describe("The picture behind your profile and mini-profile; null shows none.")
+      .optional(),
+    title: z
+      .enum(TITLE_IDS)
+      .nullable()
+      .describe("The title under your name; null shows none.")
       .optional(),
   })
   .strict();

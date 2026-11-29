@@ -18,6 +18,8 @@ export const FRAME_ART: Record<FrameId, string> = {
   "bone-thorns": new URL("../assets/frames/bone-thorns.webp", import.meta.url).href,
   "blood-iron": new URL("../assets/frames/blood-iron.webp", import.meta.url).href,
   arcane: new URL("../assets/frames/arcane.webp", import.meta.url).href,
+  "living-gold": new URL("../assets/frames/living-gold.webp", import.meta.url).href,
+  "moonlit-arch": new URL("../assets/frames/moonlit-arch.webp", import.meta.url).href,
 };
 
 export const FRAME_LABEL_KEYS: Record<FrameId, string> = {
@@ -25,6 +27,8 @@ export const FRAME_LABEL_KEYS: Record<FrameId, string> = {
   "bone-thorns": "figureSet.frameBoneThorns",
   "blood-iron": "figureSet.frameBloodIron",
   arcane: "figureSet.frameArcane",
+  "living-gold": "figureSet.frameLivingGold",
+  "moonlit-arch": "figureSet.frameMoonlitArch",
 };
 
 const STORAGE_KEY = "FATE_FIGURE_FRAME_V1";

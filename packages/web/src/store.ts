@@ -343,7 +343,10 @@ export async function subscribeMatchmaking(): Promise<void> {
 }
 /** Room chat rides the room socket; false when there is no joined room to send it to. */
 export function sendRoomChat(
-  message: Extract<ClientMessage, { type: "chatSend" | "chatQuick" | "chatReport" | "chatBlock" }>,
+  message: Extract<
+    ClientMessage,
+    { type: "chatSend" | "chatQuick" | "chatSticker" | "chatReport" | "chatBlock" }
+  >,
 ): boolean {
   if (!socket || socket.readyState !== WebSocket.OPEN || !useGameStore.getState().joined) return false;
   socket.send(JSON.stringify(message));
@@ -583,6 +586,12 @@ function handleServerMessage(
         playerAvatars: incomingMeta.playerAvatars ?? prevMeta.playerAvatars ?? { P1: null, P2: null },
         playerFrames: incomingMeta.playerFrames ?? prevMeta.playerFrames ?? { P1: null, P2: null },
         playerSeals: incomingMeta.playerSeals ?? prevMeta.playerSeals ?? { P1: null, P2: null },
+        playerDice: incomingMeta.playerDice ?? prevMeta.playerDice ?? { P1: null, P2: null },
+        playerTitles: incomingMeta.playerTitles ?? prevMeta.playerTitles ?? { P1: null, P2: null },
+        playerBackdrops:
+          incomingMeta.playerBackdrops ?? prevMeta.playerBackdrops ?? { P1: null, P2: null },
+        playerUsernames:
+          incomingMeta.playerUsernames ?? prevMeta.playerUsernames ?? { P1: null, P2: null },
         spectators: incomingMeta.spectators ?? prevMeta.spectators ?? 0,
         phase: incomingMeta.phase ?? prevMeta.phase ?? "lobby",
         pendingRoll:

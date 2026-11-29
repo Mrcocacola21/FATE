@@ -64,6 +64,11 @@ export type RoomMeta = {
   playerFrames?: { P1: string | null; P2: string | null };
   /** The wax seal each seated player stamps when ready; null stamps the default. */
   playerSeals?: { P1: string | null; P2: string | null };
+  /** Each seated player's dice, title and profile picture; null for the defaults. */
+  playerDice?: { P1: string | null; P2: string | null };
+  playerTitles?: { P1: string | null; P2: string | null };
+  playerBackdrops?: { P1: string | null; P2: string | null };
+  playerUsernames?: { P1: string | null; P2: string | null };
   spectators: number;
   phase: GamePhase;
   pendingRoll: {
@@ -108,6 +113,8 @@ export type ChatMessage = {
   own: boolean;
   text?: string;
   phrase?: QuickPhraseId;
+  /** A sticker sent instead of words. */
+  sticker?: string;
 };
 
 /** `mutedUntil`: a moderator's restriction keeps this player from writing until then. */
@@ -128,7 +135,8 @@ export type ChatRejectionCode =
   | "CHAT_MUTED"
   | "CHAT_REPORT_INVALID"
   | "CHAT_REPORT_LIMIT"
-  | "CHAT_BLOCK_INVALID";
+  | "CHAT_BLOCK_INVALID"
+  | "CHAT_STICKER_LOCKED";
 
 export type ServerMessage =
   | MatchmakingEvent
@@ -223,7 +231,8 @@ export type ClientMessage =
   | { type: "chatSend"; channel: ChatChannel; text: string }
   | { type: "chatQuick"; channel: ChatChannel; phrase: QuickPhraseId }
   | { type: "chatReport"; messageId: string; reason: ChatReportReason; comment?: string }
-  | { type: "chatBlock"; messageId: string };
+  | { type: "chatBlock"; messageId: string }
+  | { type: "chatSticker"; channel: ChatChannel; sticker: string };
 
 export function connectGameSocket(onMessage: (msg: ServerMessage) => void): WebSocket {
   const socket = new WebSocket(getWsUrl());

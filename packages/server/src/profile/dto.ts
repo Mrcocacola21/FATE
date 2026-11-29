@@ -1,5 +1,5 @@
 import type { ProfileWithOwner } from "../repositories/profileRepository";
-import { isFigureFrameId, isSealId } from "rules";
+import { isBackdropId, isDiceId, isFigureFrameId, isSealId, isTitleId } from "rules";
 import { toPublicLanguage } from "./languages";
 
 export function toPublicProfileDto(profile: ProfileWithOwner) {
@@ -8,6 +8,10 @@ export function toPublicProfileDto(profile: ProfileWithOwner) {
     username: profile.username,
     displayName: profile.displayName,
     avatarUrl: profile.avatarUrl,
+    /** The picture behind the profile; null shows none. */
+    backdrop: isBackdropId(profile.backdrop) ? profile.backdrop : null,
+    /** The title under the name; null shows none. */
+    title: isTitleId(profile.title) ? profile.title : null,
     createdAt: profile.user.createdAt.toISOString(),
   };
 }
@@ -24,6 +28,7 @@ export function toOwnProfileDto(profile: ProfileWithOwner) {
     directMessages: profile.directMessages,
     figureFrame: isFigureFrameId(profile.figureFrame) ? profile.figureFrame : null,
     seal: isSealId(profile.seal) ? profile.seal : null,
+    dice: isDiceId(profile.dice) ? profile.dice : null,
     updatedAt: profile.updatedAt.toISOString(),
   };
 }

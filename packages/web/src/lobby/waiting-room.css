@@ -202,6 +202,73 @@
 .waiting-stage__duel .lobby-seat__name {
   font-size: 20px;
 }
+/* In the duel each seat is a plate at the shape of a player's picture (8:3), the picture filling
+   it whole: the arch at the outer side, the name, rating and seal beside it. The second seat is the
+   mirror of the first, so the two face each other across «проти». */
+.waiting-stage__duel.lobby-seats {
+  grid-template-columns: minmax(0, 420px) auto minmax(0, 420px);
+}
+.waiting-stage__duel .lobby-seat {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  aspect-ratio: 8 / 3;
+  padding: 12px 20px;
+  border-radius: 10px;
+  text-align: start;
+}
+.waiting-stage__duel .lobby-seat[data-taken] {
+  border-color: rgb(var(--fate-warm) / 0.4);
+}
+.waiting-stage__duel .lobby-seat[data-ready] {
+  border-color: rgb(var(--fate-warm) / 0.9);
+}
+.waiting-stage__duel .lobby-seat:last-child {
+  flex-direction: row-reverse;
+  text-align: end;
+  --seat-shade-to: 270deg;
+}
+.waiting-stage__duel .lobby-seat__arch {
+  flex: none;
+  width: 80px;
+  height: 98px;
+  margin-bottom: 0;
+  border-radius: 40px 40px 8px 8px;
+  background: rgb(var(--fate-inset));
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+/* Painted over the picture by order alone: no stacking context, so a player's card opened from the
+   name still rises above the rest of the page. */
+.waiting-stage__duel .lobby-seat__arch,
+.waiting-stage__duel .lobby-seat__who {
+  position: relative;
+}
+.waiting-stage__duel .lobby-seat__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.waiting-stage__duel .lobby-seat:last-child .lobby-seat__who {
+  align-items: flex-end;
+}
+.waiting-stage__duel .lobby-seat__who > * {
+  text-shadow: 0 1px 6px rgb(var(--fate-bg) / 0.8);
+}
+.waiting-stage__duel .lobby-seat__readiness {
+  flex-direction: row;
+  gap: 8px;
+}
+.waiting-stage__duel .lobby-seat:last-child .lobby-seat__readiness {
+  flex-direction: row-reverse;
+}
+.waiting-stage__duel .lobby-seat .lobby-seat__seal {
+  width: 38px;
+  height: 38px;
+}
 .waiting-stage__vs {
   color: rgb(var(--fate-muted));
   font-family: var(--grim-serif);
@@ -454,9 +521,15 @@
 .mobile-room-shell .waiting-stage__duel-area {
   padding: 18px 12px;
 }
+/* On a phone the two plates stand one above the other, «проти» between them. */
 .mobile-room-shell .waiting-stage__duel.lobby-seats {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: 8px;
+}
+.mobile-room-shell .waiting-stage__duel .lobby-seat {
+  width: min(100%, 420px);
+  padding: 10px 14px;
 }
 .mobile-room-shell .waiting-stage__duel .lobby-seat__arch {
   width: 64px;

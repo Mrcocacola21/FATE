@@ -244,6 +244,18 @@
   font-size: 8px;
   vertical-align: 1px;
 }
+/* The essence on the account card: the drop and the balance. */
+.shell-account__essence {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--fate-warm));
+}
+.shell-account__essence .essence-glyph {
+  height: 14px;
+  margin: 0;
+}
 .shell-account__actions {
   margin-bottom: 8px;
 }

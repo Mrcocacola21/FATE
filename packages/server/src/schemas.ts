@@ -3,7 +3,7 @@ import { gameModeSchema, matchTypeSchema } from "./validation/commonSchemas";
 
 import { z } from "zod";
 import { LobbyNameSchema } from "./lobby/metadata";
-import { LOKI_LAUGHT_OPTION_IDS, RULE_DECLARATION_IDS } from "rules";
+import { LOKI_LAUGHT_OPTION_IDS, RULE_DECLARATION_IDS, STICKER_IDS } from "rules";
 import { TestRoomCommandMessageSchema } from "./testRoom/schemas";
 import { CHAT_CHANNELS, CHAT_REPORT_COMMENT_MAX, CHAT_REPORT_REASONS, QUICK_PHRASES } from "./chat/roomChat";
 
@@ -481,6 +481,12 @@ export const ChatQuickMessageSchema = z.object({
   channel: z.enum(CHAT_CHANNELS),
   phrase: z.enum(QUICK_PHRASES),
 }).strict();
+/** A sticker instead of words; the set is fixed, so it needs no moderation. */
+export const ChatStickerMessageSchema = z.object({
+  type: z.literal("chatSticker"),
+  channel: z.enum(CHAT_CHANNELS),
+  sticker: z.enum(STICKER_IDS),
+}).strict();
 
 /** Reports a room chat message the sender can see; the server copies it with what came before. */
 export const ChatReportMessageSchema = z.object({
@@ -518,6 +524,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   PongResetMessageSchema,
   ChatSendMessageSchema,
   ChatQuickMessageSchema,
+  ChatStickerMessageSchema,
   ChatReportMessageSchema,
   ChatBlockMessageSchema,
 ]);

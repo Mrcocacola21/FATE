@@ -41,6 +41,7 @@ import {
 } from "../store";
 import { drainRoomCommands, enqueueRoomCommand, fateRoomKey, getQueuedFateRoomIds } from "../roomQueue";
 import { MatchRepository } from "../repositories/matchRepository";
+import { productionRewards } from "../services/productionRewards";
 import {
   MatchService,
   type MatchPersistence,
@@ -264,7 +265,12 @@ export class MatchLifecycle {
   }
 
   private getService(): MatchPersistence {
-    return (this.service ??= new MatchService(new MatchRepository(), this.logger, undefined, this.snapshots));
+    return (this.service ??= new MatchService(
+      new MatchRepository(),
+      this.logger,
+      undefined,
+      this.snapshots,
+    ).useRewards(productionRewards()));
   }
 
   startRetries(): void {

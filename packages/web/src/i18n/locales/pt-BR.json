@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "Um moderador restringiu seu chat.",
       "CHAT_REPORT_INVALID": "Esta mensagem não pode ser denunciada.",
       "CHAT_REPORT_LIMIT": "Denúncias demais. Tente mais tarde.",
-      "CHAT_BLOCK_INVALID": "Não é possível bloquear este jogador daqui."
+      "CHAT_BLOCK_INVALID": "Não é possível bloquear este jogador daqui.",
+      "CHAT_STICKER_LOCKED": "Esta figurinha é de um pacote que você não tem."
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "Você acabou de enviar isso.",
       "RATE_LIMITED": "Rápido demais: espere alguns segundos.",
       "SEND_FAILED": "A mensagem não foi enviada. Tente novamente.",
-      "CHAT_MUTED": "Um moderador restringiu seu chat."
+      "CHAT_MUTED": "Um moderador restringiu seu chat.",
+      "STICKER_NOT_OWNED": "Esta figurinha é de um pacote que você não tem."
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "Sem carga",
     "consumesAction": "Consome Ação",
     "consumesMove": "Consome Movimento",
-    "freeImpulse": "Grátis / Impulso"
+    "freeImpulse": "Grátis / Impulso",
+    "frameLivingGold": "Ouro vivo",
+    "frameMoonlitArch": "Arco enluarado"
+  },
+  "essence": {
+    "name": "Essência"
+  },
+  "regalia": {
+    "title": "Insígnias",
+    "subtitle": "Tudo o que você usa em batalha e no perfil. As mudanças são salvas na hora.",
+    "slots": "Espaços de insígnias",
+    "mirror": "Como os outros veem você",
+    "inBattle": "Em batalha",
+    "sealCaption": "Selo em um desafio ranqueado",
+    "diceCaption": "Os dados que você rola",
+    "frameCaption": "Moldura das suas figuras",
+    "guest": "Convidado"
+  },
+  "shop": {
+    "kicker": "Tesouro",
+    "title": "Loja",
+    "subtitle": "Tudo aqui é comprado com essência, ganha em partidas, tarefas diárias e conquistas.",
+    "yourEssence": "Sua essência",
+    "addEssence": "Adicionar essência",
+    "loading": "Abrindo a loja…",
+    "loadFailed": "Não foi possível carregar a loja.",
+    "retry": "Tentar novamente",
+    "relic": "Relíquia da semana",
+    "relicTurns": "Muda em",
+    "relicTag": "Animado · {{kind}}",
+    "relicNote": "Uma peça animada rara. Ela volta à loja só de vez em quando.",
+    "daily": "No balcão hoje",
+    "dailyTurns": "Novos itens em",
+    "daysAndClock": "{{days}} d {{clock}}",
+    "shelf": "Prateleira fixa",
+    "shelfNote": "Sempre à venda",
+    "filters": "Filtrar por tipo",
+    "all": "Tudo",
+    "hideOwned": "Ocultar comprados",
+    "shelfEmpty": "Não sobrou nada nesta prateleira.",
+    "owned": "Já é seu",
+    "wear": "Usar",
+    "signInToBuy": "Entre para comprar",
+    "short": "Faltam {{count}}",
+    "buy": "Comprar",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "Comprar: {{kind}}?",
+    "boughtTitle": "Agora é seu",
+    "keepsForever": "Será seu para sempre.",
+    "boughtBody": "Encontre em Insígnias e use quando quiser.",
+    "now": "Agora",
+    "price": "Preço",
+    "after": "Vai sobrar",
+    "cancel": "Cancelar",
+    "buyFor": "Comprar por {{price}}",
+    "close": "Fechar",
+    "wearInRegalia": "Usar em Insígnias",
+    "errorShort": "Você não tem essência suficiente.",
+    "errorUnavailable": "O balcão mudou; este item não está à venda agora.",
+    "errorOwned": "Você já tem este item.",
+    "errorFailed": "A compra não foi concluída. Nada foi cobrado; tente de novo.",
+    "packsTitle": "Adicionar essência",
+    "packsBody": "Tudo na loja pode ser ganho jogando. Pacotes só encurtam o caminho; os preços são iguais para todos.",
+    "packsSoon": "Pacotes de essência chegarão mais tarde.",
+    "onlyToday": "Só hoje",
+    "vitrine": "Vitrine",
+    "candlesOut": "as velas se apagam",
+    "packContents": "Figurinhas: {{count}}. As emoções de todos os pacotes, no jeito deste herói, e figurinhas que só ele tem.",
+    "look": "Ver"
+  },
+  "achievements": {
+    "kicker": "Perfil",
+    "title": "Conquistas",
+    "subtitle": "Feitos das suas partidas. Cada um paga essência uma vez; alguns, também um item.",
+    "backToProfile": "Voltar ao perfil",
+    "loading": "Abrindo o livro…",
+    "loadFailed": "Não foi possível carregar as conquistas.",
+    "categories": "Categorias de conquistas",
+    "all": "Todas",
+    "category": {
+      "victories": "Vitórias",
+      "bots": "Contra bots",
+      "heroes": "Heróis",
+      "ranks": "Ranques",
+      "secrets": "Segredos"
+    },
+    "earned": "Obtido",
+    "bookFilled": "O livro está {{percent}}% completo",
+    "ready": "Prontas para resgatar",
+    "readyHint": "Uma recompensa espera aqui",
+    "readyCount": "Para resgatar: {{count}}",
+    "claimAll": "Resgatar tudo",
+    "claimedNotice": "Resgatado: {{count}} de essência.",
+    "claimFailed": "Não foi possível resgatar a recompensa. Tente de novo.",
+    "ranksNote": "Pago na primeira vez que você alcança o ranque, em qualquer formato",
+    "toClaim": "resgatar",
+    "inProgress": "Em andamento",
+    "claimed": "Resgatadas",
+    "locked": "Ainda não iniciadas",
+    "complete": "Concluída",
+    "claimedOn": "✓ Resgatada em {{date}}",
+    "itemReward": "Recompensa: {{kind}} “{{name}}”.",
+    "open": "Abrir o livro",
+    "entry": {
+      "first-blood": {
+        "name": "Primeiro sangue",
+        "text": "Vença uma partida ranqueada."
+      },
+      "ten-victories": {
+        "name": "Dez vitórias",
+        "text": "Vitórias contra jogadores: {{count}}."
+      },
+      "hundred-duels": {
+        "name": "Cem duelos",
+        "text": "Partidas contra jogadores: {{count}}."
+      },
+      "fifty-rated-wins": {
+        "name": "Cinquenta vitórias ranqueadas",
+        "text": "Vitórias ranqueadas: {{count}}."
+      },
+      "draft-master": {
+        "name": "Mestre do draft",
+        "text": "Vitórias no draft: {{count}}."
+      },
+      "apprentice-bested": {
+        "name": "Aprendiz derrotado",
+        "text": "Vença o bot “Aprendiz”."
+      },
+      "sorcerer-bested": {
+        "name": "Feiticeiro derrotado",
+        "text": "Vença o bot “Feiticeiro”."
+      },
+      "archmage-shadow": {
+        "name": "Sombra do Arquimago",
+        "text": "Vença o bot “Arquimago”."
+      },
+      "dragon-hunter": {
+        "name": "Caçador de dragões",
+        "text": "Vitórias contra o Arquimago: {{count}}."
+      },
+      "squad-scholar": {
+        "name": "Estudioso do esquadrão",
+        "text": "Heróis diferentes com que você venceu: {{count}}."
+      },
+      "squad-master": {
+        "name": "Mestre do esquadrão",
+        "text": "Heróis diferentes com que você venceu: {{count}}."
+      },
+      "rank-full": {
+        "name": "Lua cheia",
+        "text": "Alcance o ranque “Lua cheia” após a calibragem."
+      },
+      "rank-eclipse": {
+        "name": "Eclipse",
+        "text": "Alcance o ranque “Eclipse” após a calibragem."
+      },
+      "rank-black-moon": {
+        "name": "Lua negra",
+        "text": "Alcance o ranque “Lua negra” após a calibragem."
+      },
+      "rank-nova": {
+        "name": "Nova",
+        "text": "Alcance o ranque “Nova” após a calibragem."
+      },
+      "rank-destiny": {
+        "name": "Destino",
+        "text": "Alcance o ranque “Destino” após a calibragem."
+      },
+      "sigil-knock": {
+        "name": "Quem bateu",
+        "text": "Bata sete vezes seguidas no selo de FATE."
+      },
+      "hidden-scroll": {
+        "name": "A página que não existe",
+        "text": "Encontre a página que não está no livro de regras."
+      },
+      "insomnia": {
+        "name": "Insônia",
+        "text": "Entre no jogo na hora do lobo, entre três e quatro da madrugada."
+      },
+      "empty-pocket": {
+        "name": "Bolso vazio",
+        "text": "Gaste na loja até a última gota de essência."
+      },
+      "three-doubles": {
+        "name": "Destino duplo",
+        "text": "Tire três duplas em uma partida."
+      },
+      "silent-victory": {
+        "name": "Vitória silenciosa",
+        "text": "Vença um jogador sem uma palavra no chat."
+      },
+      "stalemate": {
+        "name": "Empate",
+        "text": "Empate uma partida em que os dois reis caem juntos."
+      },
+      "apprentice-triumphs": {
+        "name": "O aprendiz triunfa",
+        "text": "Perca para o Aprendiz."
+      },
+      "hero-devotee": {
+        "name": "Devoto",
+        "text": "Vença cinco vezes seguidas com o mesmo herói."
+      },
+      "good-loser": {
+        "name": "Bom perdedor",
+        "text": "Após uma derrota, envie o adesivo “Boa partida”."
+      }
+    },
+    "secretName": "Registro secreto",
+    "secretText": "A condição se revela quando você a conquistar.",
+    "secretHidden": "Oculta"
+  },
+  "daily": {
+    "title": "Tarefas diárias",
+    "resetsIn": "Novas tarefas em",
+    "loading": "Lendo as tarefas de hoje…",
+    "loadFailed": "Não foi possível carregar as tarefas diárias.",
+    "reroll": "Trocar tarefa",
+    "rerollLeft": "Ainda resta uma troca hoje",
+    "rerollUsed": "A troca de hoje já foi usada",
+    "rerollFailed": "Não foi possível trocar a tarefa. Tente de novo.",
+    "paid": "Recebido",
+    "swap": "trocar",
+    "task": {
+      "play-3": "Jogue partidas: {{count}}",
+      "beat-bot": "Vença qualquer bot",
+      "play-classic": "Jogue uma partida Clássica",
+      "win-1": "Vença uma partida",
+      "play-draft-2": "Jogue partidas de draft: {{count}}",
+      "play-rated": "Jogue uma partida ranqueada",
+      "win-2": "Vença partidas: {{count}}",
+      "win-rated": "Vença uma partida ranqueada",
+      "beat-sorcerer": "Vença o Feiticeiro ou o Arquimago"
+    }
+  },
+  "payout": {
+    "title": "Essência obtida",
+    "ratingPeak": "Novo pico de pontuação",
+    "ratingPeakNote": "Por cada degrau de classificação alcançado pela primeira vez; após a calibração, tudo abaixo de uma vez",
+    "win": "Vitória contra um jogador",
+    "winNote": "+20 por cada uma das cinco primeiras vitórias do dia",
+    "daily": "Tarefa diária concluída",
+    "achievementsReady": "Conquistas esperando no livro: {{count}}",
+    "openBook": "Abrir",
+    "total": "Total"
+  },
+  "secrets": {
+    "foundTitle": "Um registro secreto foi encontrado",
+    "foundBody": "Ele espera por você no livro de conquistas.",
+    "openBook": "Abrir",
+    "scrollRune": "Uma runa tênue na margem",
+    "scrollTitle": "A página que não existe",
+    "scrollP1": "Dizem que a primeira partida de FATE foi jogada por dois que não se lembravam dos próprios nomes. Os dados rolaram a noite toda, e nenhuma peça caiu.",
+    "scrollP2": "Ao amanhecer, entenderam: o destino não escolhe o vencedor. Só espera quem primeiro acreditar que é possível vencê-lo.",
+    "scrollSign": "— das margens de um velho grimório"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "Uma biblioteca noturna iluminada apenas pela chama trêmula das velas.",
+    "moonBeyondTheClouds": "Uma lua imensa sobre ruínas, com nuvens pesadas passando por ela.",
+    "awakenedRunes": "Uma laje antiga cujos sinais acendem devagar em ouro carmesim.",
+    "livingGold": "Um arco dourado por onde rastejam brasas e voam faíscas.",
+    "moonlitArch": "Um arco por cujas linhas desliza um brilho de luar.",
+    "crimsonVeins": "Obsidiana com luz carmesim pulsando em suas rachaduras.",
+    "archivistsGrimoire": "Um grimório aberto na mesa do arquivista, à espera da próxima página.",
+    "lilySanctuary": "Um santuário em ruínas de lírios e velas, onde uma santa de pedra derrama água num lago parado.",
+    "sunSanctuary": "Um santuário banhado pelo ouro baixo do sol poente."
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "Conquista",
+      "shop": "Loja",
+      "achievementHint": "Desbloqueado por uma conquista",
+      "shopHint": "Vendido na loja por essência"
+    },
+    "stickers": "Figurinhas",
+    "stickerPreview": "Figurinha",
+    "none": "Nenhum",
+    "signInHint": "Entre para que outros vejam sua escolha.",
+    "saveFailed": "Não foi possível salvar. Tente novamente.",
+    "cardUnavailable": "Não foi possível carregar o jogador.",
+    "ratedGames": "Partidas ranqueadas",
+    "tab": {
+      "dice": "Dados",
+      "backdrop": "Fundo",
+      "title": "Título",
+      "sticker": "Figurinhas"
+    },
+    "subtitle": {
+      "dice": "Os dados que você rola, como os dois jogadores os veem",
+      "backdrop": "A imagem atrás do seu perfil e do seu cartão de jogador",
+      "title": "O título sob o seu nome",
+      "sticker": "As figurinhas que você pode enviar no chat da partida e em mensagens privadas"
+    },
+    "dice": {
+      "bone": "Osso",
+      "obsidian": "Obsidiana",
+      "amber": "Âmbar",
+      "runestone": "Pedra rúnica",
+      "bloodIron": "Ferro de sangue",
+      "moonsilver": "Prata lunar",
+      "crimsonVeins": "Veias carmesins"
+    },
+    "backdrop": {
+      "grimoire": "Grimório",
+      "stainedGlass": "Vitral",
+      "nightLibrary": "Biblioteca noturna",
+      "emberForge": "Forja de brasas",
+      "moonSanctum": "Santuário lunar",
+      "serpentMarsh": "Pântano da serpente",
+      "candlelitArchive": "Velas do arquivista",
+      "moonBeyondTheClouds": "Lua além das nuvens",
+      "awakenedRunes": "Runas despertas",
+      "archivistsGrimoire": "Grimório do arquivista",
+      "lilySanctuary": "Santuário dos lírios",
+      "sunSanctuary": "Santuário do sol"
+    },
+    "title": {
+      "wanderer": "Andarilho",
+      "keeperOfTheNightPact": "Guardião do Pacto Noturno",
+      "dragonHunter": "Caçador de dragões",
+      "readerOfRunes": "Leitor de runas",
+      "ironOath": "Juramento de ferro",
+      "ashWalker": "Caminhante das cinzas",
+      "crownedInEmber": "Coroado em brasas",
+      "voiceOfTheArcane": "Voz do arcano",
+      "knockerAtTheSeal": "Quem bateu",
+      "nightWatch": "Vigia noturno"
+    },
+    "sticker": {
+      "greetings": "Olá",
+      "wellPlayed": "Bom jogo",
+      "wow": "Uau",
+      "oops": "Ops",
+      "thinking": "Hmm…",
+      "threat": "Cuidado",
+      "laugh": "Rá!",
+      "salute": "Saudação"
+    },
+    "emotion": {
+      "greetings": "Olá",
+      "thanks": "Valeu",
+      "wellPlayed": "Bom jogo",
+      "goodGame": "GG",
+      "oops": "Ops",
+      "laugh": "Rá!",
+      "thinking": "Hmm…",
+      "wow": "Uau",
+      "threat": "Cuidado",
+      "sad": "Triste",
+      "salute": "Saudação",
+      "waiting": "Sua vez?"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "Gungnir",
+        "huginn": "O sussurro de Huginn",
+        "muninn": "Muninn se lembra",
+        "sleipnir": "Sleipnir",
+        "oneEyedWink": "Piscadela caolha",
+        "runes": "Lendo runas",
+        "meadHorn": "Um chifre de hidromel",
+        "valhalla": "Para Valhala!",
+        "ragnarok": "Ragnarök"
+      },
+      "loki": {
+        "illusoryDouble": "Duplo ilusório",
+        "shapeshift": "Metamorfose",
+        "sneak": "De fininho",
+        "mischief": "Travessura",
+        "crocodileTears": "Lágrimas de crocodilo",
+        "salmon": "Fuga de salmão",
+        "wildfire": "Fogo selvagem",
+        "mistletoe": "Visco",
+        "loadedDice": "Dados viciados"
+      },
+      "vladTepes": {
+        "stake": "Estaca",
+        "intimidate": "Intimidação",
+        "stakeForest": "Floresta de estacas",
+        "commander": "Comandante",
+        "dragonOrder": "Ordem do Dragão",
+        "goblet": "É só suco",
+        "bat": "Morcego",
+        "coffinNap": "Soneca no caixão",
+        "sunlight": "Sol demais"
+      },
+      "genghisKhan": {
+        "mongolCharge": "Carga mongol",
+        "khansDecree": "Decreto do cã",
+        "parthianShot": "Tiro por cima do ombro",
+        "tough": "Duro como a estepe",
+        "steppeLegend": "Lenda das estepes",
+        "yurt": "Lar, doce iurta",
+        "kumis": "Kumis",
+        "goldenEagle": "Águia-real",
+        "mapOfTheWorld": "Tudo isso é meu"
+      },
+      "lechy": {
+        "lantern": "Siga a luz",
+        "signpost": "Caminho errado",
+        "storm": "Tempestade da floresta",
+        "giant": "Mais alto que os pinheiros",
+        "stumpDisguise": "Só um toco",
+        "mushroom": "Guarda-chuva de cogumelo",
+        "owl": "Amiga coruja",
+        "backwardLapti": "Alpercatas ao contrário",
+        "echo": "Eco da floresta"
+      },
+      "donKihote": {
+        "windmill": "Ataque ao moinho",
+        "sorrowfulCountenance": "Cavaleiro da Triste Figura",
+        "madness": "Gloriosa loucura",
+        "barberBasin": "Elmo de Mambrino",
+        "rocinante": "Rocinante",
+        "dulcinea": "Por Dulcineia",
+        "romances": "Romances demais",
+        "bandaged": "Todo enfaixado",
+        "knighting": "Eu te armo cavaleiro"
+      },
+      "artemida": {
+        "bullseye": "Na mosca",
+        "moonlight": "Luar",
+        "silverCrescent": "Crescente de prata",
+        "leap": "Pela mata",
+        "hidden": "Escondida",
+        "hind": "Corça de chifres dourados",
+        "hound": "Cão de caça",
+        "emptyQuiver": "Sem flechas",
+        "stargazing": "Olhando as estrelas"
+      }
+    },
+    "stickerPack": "Pacote de figurinhas",
+    "stickerPacks": "Pacotes de figurinhas",
+    "stickerFreeSet": "Conjunto grátis",
+    "stickerPackLocked": "{{pack}} — figurinhas: {{count}}. À venda na Loja.",
+    "stickerPackToShop": "Ir à Loja",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "Livro de regras",

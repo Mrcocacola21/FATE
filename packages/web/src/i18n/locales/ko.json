@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "모더레이터가 채팅을 제한했습니다.",
       "CHAT_REPORT_INVALID": "이 메시지는 신고할 수 없습니다.",
       "CHAT_REPORT_LIMIT": "신고가 너무 많습니다. 나중에 다시 시도하세요.",
-      "CHAT_BLOCK_INVALID": "여기서는 이 플레이어를 차단할 수 없습니다."
+      "CHAT_BLOCK_INVALID": "여기서는 이 플레이어를 차단할 수 없습니다.",
+      "CHAT_STICKER_LOCKED": "이 스티커는 보유하지 않은 팩에 들어 있습니다."
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "방금 보낸 메시지입니다.",
       "RATE_LIMITED": "너무 빠릅니다. 몇 초 기다려 주세요.",
       "SEND_FAILED": "메시지를 보내지 못했습니다. 다시 시도하세요.",
-      "CHAT_MUTED": "모더레이터가 채팅을 제한했습니다."
+      "CHAT_MUTED": "모더레이터가 채팅을 제한했습니다.",
+      "STICKER_NOT_OWNED": "이 스티커는 보유하지 않은 팩에 들어 있습니다."
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "충전 없음",
     "consumesAction": "행동 소모",
     "consumesMove": "이동 소모",
-    "freeImpulse": "무료 / 임펄스"
+    "freeImpulse": "무료 / 임펄스",
+    "frameLivingGold": "살아 있는 황금",
+    "frameMoonlitArch": "달빛 아치"
+  },
+  "essence": {
+    "name": "에센스"
+  },
+  "regalia": {
+    "title": "레갈리아",
+    "subtitle": "전투와 프로필에서 착용하는 모든 것. 변경 사항은 바로 저장됩니다.",
+    "slots": "레갈리아 슬롯",
+    "mirror": "다른 플레이어에게 보이는 모습",
+    "inBattle": "전투 중",
+    "sealCaption": "랭크 도전에 찍는 인장",
+    "diceCaption": "굴리는 주사위",
+    "frameCaption": "피규어 프레임",
+    "guest": "게스트"
+  },
+  "shop": {
+    "kicker": "보물고",
+    "title": "상점",
+    "subtitle": "이곳의 모든 것은 대전, 일일 과제, 업적으로 얻는 에센스로 구매합니다.",
+    "yourEssence": "보유 에센스",
+    "addEssence": "에센스 충전",
+    "loading": "상점을 여는 중…",
+    "loadFailed": "상점을 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "relic": "이번 주 성물",
+    "relicTurns": "교체까지",
+    "relicTag": "애니메이션 · {{kind}}",
+    "relicNote": "보기 드문 애니메이션 아이템. 상점에 가끔씩만 돌아옵니다.",
+    "daily": "오늘의 진열대",
+    "dailyTurns": "새 상품까지",
+    "daysAndClock": "{{days}}일 {{clock}}",
+    "shelf": "상설 진열대",
+    "shelfNote": "항상 판매 중",
+    "filters": "종류별 필터",
+    "all": "전체",
+    "hideOwned": "보유 아이템 숨기기",
+    "shelfEmpty": "이 진열대에 남은 것이 없습니다.",
+    "owned": "이미 보유",
+    "wear": "착용",
+    "signInToBuy": "로그인 후 구매",
+    "short": "{{count}} 부족",
+    "buy": "구매",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "{{kind}}을(를) 구매할까요?",
+    "boughtTitle": "이제 당신의 것입니다",
+    "keepsForever": "영구히 보유합니다.",
+    "boughtBody": "레갈리아에서 언제든 착용할 수 있습니다.",
+    "now": "현재",
+    "price": "가격",
+    "after": "구매 후",
+    "cancel": "취소",
+    "buyFor": "{{price}}에 구매",
+    "close": "닫기",
+    "wearInRegalia": "레갈리아에서 착용",
+    "errorShort": "에센스가 부족합니다.",
+    "errorUnavailable": "진열대가 바뀌었습니다. 이 아이템은 지금 판매하지 않습니다.",
+    "errorOwned": "이미 보유한 아이템입니다.",
+    "errorFailed": "구매하지 못했습니다. 차감된 것은 없으니 다시 시도하세요.",
+    "packsTitle": "에센스 충전",
+    "packsBody": "상점의 모든 것은 플레이로 얻을 수 있습니다. 팩은 시간을 줄여 줄 뿐이며 가격은 모두에게 같습니다.",
+    "packsSoon": "에센스 팩은 나중에 추가됩니다.",
+    "onlyToday": "오늘만",
+    "vitrine": "진열장",
+    "candlesOut": "촛불이 꺼지기까지",
+    "packContents": "스티커: {{count}}. 모든 팩에 있는 감정을 이 영웅만의 방식으로 그린 것과 이 영웅만의 스티커.",
+    "look": "보기"
+  },
+  "achievements": {
+    "kicker": "프로필",
+    "title": "업적",
+    "subtitle": "대전에서 이룬 업적. 각각 한 번 에센스를 주며, 일부는 아이템도 줍니다.",
+    "backToProfile": "프로필로",
+    "loading": "책을 펼치는 중…",
+    "loadFailed": "업적을 불러오지 못했습니다.",
+    "categories": "업적 분류",
+    "all": "전체",
+    "category": {
+      "victories": "승리",
+      "bots": "봇 대전",
+      "heroes": "영웅",
+      "ranks": "랭크",
+      "secrets": "비밀"
+    },
+    "earned": "획득",
+    "bookFilled": "책이 {{percent}}% 채워졌습니다",
+    "ready": "받을 수 있음",
+    "readyHint": "보상이 기다립니다",
+    "readyCount": "받을 보상: {{count}}",
+    "claimAll": "모두 받기",
+    "claimedNotice": "에센스 {{count}}을(를) 받았습니다.",
+    "claimFailed": "보상을 받지 못했습니다. 다시 시도하세요.",
+    "ranksNote": "어느 형식이든 처음 랭크에 도달하면 지급",
+    "toClaim": "받기",
+    "inProgress": "진행 중",
+    "claimed": "받음",
+    "locked": "아직 시작 전",
+    "complete": "완료",
+    "claimedOn": "✓ {{date}} 받음",
+    "itemReward": "보상: {{kind}} '{{name}}'.",
+    "open": "책 펼치기",
+    "entry": {
+      "first-blood": {
+        "name": "첫 승리",
+        "text": "랭크 대전에서 승리하세요."
+      },
+      "ten-victories": {
+        "name": "10승",
+        "text": "플레이어 상대 승리: {{count}}."
+      },
+      "hundred-duels": {
+        "name": "백 번의 결투",
+        "text": "플레이어와의 대전: {{count}}."
+      },
+      "fifty-rated-wins": {
+        "name": "랭크 50승",
+        "text": "랭크 승리: {{count}}."
+      },
+      "draft-master": {
+        "name": "드래프트 마스터",
+        "text": "드래프트 승리: {{count}}."
+      },
+      "apprentice-bested": {
+        "name": "견습생 격파",
+        "text": "봇 '견습생'을(를) 이기세요."
+      },
+      "sorcerer-bested": {
+        "name": "마법사 격파",
+        "text": "봇 '마법사'을(를) 이기세요."
+      },
+      "archmage-shadow": {
+        "name": "대마법사의 그림자",
+        "text": "봇 '대마법사'을(를) 이기세요."
+      },
+      "dragon-hunter": {
+        "name": "용 사냥꾼",
+        "text": "대마법사 상대 승리: {{count}}."
+      },
+      "squad-scholar": {
+        "name": "부대 연구자",
+        "text": "승리한 서로 다른 영웅: {{count}}."
+      },
+      "squad-master": {
+        "name": "부대의 달인",
+        "text": "승리한 서로 다른 영웅: {{count}}."
+      },
+      "rank-full": {
+        "name": "보름달",
+        "text": "배치 후 '보름달' 랭크에 도달하세요."
+      },
+      "rank-eclipse": {
+        "name": "월식",
+        "text": "배치 후 '월식' 랭크에 도달하세요."
+      },
+      "rank-black-moon": {
+        "name": "검은 달",
+        "text": "배치 후 '검은 달' 랭크에 도달하세요."
+      },
+      "rank-nova": {
+        "name": "신성",
+        "text": "배치 후 '신성' 랭크에 도달하세요."
+      },
+      "rank-destiny": {
+        "name": "운명",
+        "text": "배치 후 '운명' 랭크에 도달하세요."
+      },
+      "sigil-knock": {
+        "name": "두드린 자",
+        "text": "FATE 인장을 연속으로 일곱 번 두드리세요."
+      },
+      "hidden-scroll": {
+        "name": "없는 페이지",
+        "text": "규칙서에 없는 페이지를 찾으세요."
+      },
+      "insomnia": {
+        "name": "불면",
+        "text": "늑대의 시간, 새벽 3시에서 4시 사이에 접속하세요."
+      },
+      "empty-pocket": {
+        "name": "빈 주머니",
+        "text": "상점에서 에센스를 마지막 한 방울까지 쓰세요."
+      },
+      "three-doubles": {
+        "name": "이중의 운명",
+        "text": "한 대전에서 더블을 세 번 굴리세요."
+      },
+      "silent-victory": {
+        "name": "침묵의 승리",
+        "text": "채팅 한 마디 없이 플레이어를 이기세요."
+      },
+      "stalemate": {
+        "name": "무승부",
+        "text": "두 왕이 함께 쓰러져 무승부로 끝내세요."
+      },
+      "apprentice-triumphs": {
+        "name": "견습생의 승리",
+        "text": "견습생에게 지세요."
+      },
+      "hero-devotee": {
+        "name": "추종자",
+        "text": "같은 영웅으로 다섯 번 연속 승리하세요."
+      },
+      "good-loser": {
+        "name": "품위 있는 패자",
+        "text": "패배 후 '좋은 게임' 스티커를 보내세요."
+      }
+    },
+    "secretName": "비밀 기록",
+    "secretText": "달성하면 조건이 드러납니다.",
+    "secretHidden": "숨겨짐"
+  },
+  "daily": {
+    "title": "일일 과제",
+    "resetsIn": "새 과제까지",
+    "loading": "오늘의 과제를 불러오는 중…",
+    "loadFailed": "일일 과제를 불러오지 못했습니다.",
+    "reroll": "과제 교체",
+    "rerollLeft": "오늘 교체 1회 남음",
+    "rerollUsed": "오늘 교체를 사용했습니다",
+    "rerollFailed": "과제를 교체하지 못했습니다. 다시 시도하세요.",
+    "paid": "지급됨",
+    "swap": "교체",
+    "task": {
+      "play-3": "대전하기: {{count}}",
+      "beat-bot": "아무 봇이나 이기기",
+      "play-classic": "클래식 대전하기",
+      "win-1": "대전에서 승리하기",
+      "play-draft-2": "드래프트 대전하기: {{count}}",
+      "play-rated": "랭크 대전하기",
+      "win-2": "대전 승리: {{count}}",
+      "win-rated": "랭크 대전에서 승리하기",
+      "beat-sorcerer": "마법사나 대마법사 이기기"
+    }
+  },
+  "payout": {
+    "title": "획득한 에센스",
+    "ratingPeak": "레이팅 최고점 갱신",
+    "ratingPeakNote": "처음 도달한 레이팅 단계마다 지급; 배치 완료 후에는 그 아래 전부를 한 번에",
+    "win": "플레이어에게 승리",
+    "winNote": "하루 첫 다섯 승리마다 +20",
+    "daily": "일일 과제 완료",
+    "achievementsReady": "책에서 기다리는 업적: {{count}}",
+    "openBook": "열기",
+    "total": "합계"
+  },
+  "secrets": {
+    "foundTitle": "비밀 기록을 발견했습니다",
+    "foundBody": "업적의 책에서 기다리고 있습니다.",
+    "openBook": "열기",
+    "scrollRune": "여백의 희미한 룬",
+    "scrollTitle": "없는 페이지",
+    "scrollP1": "FATE의 첫 대국은 자기 이름을 기억하지 못하는 두 사람이 두었다고 한다. 주사위는 밤새 굴렀지만, 말은 하나도 쓰러지지 않았다.",
+    "scrollP2": "새벽이 되어서야 둘은 깨달았다. 운명은 승자를 고르지 않는다. 운명을 이길 수 있다고 먼저 믿는 자를 기다릴 뿐이다.",
+    "scrollSign": "— 오래된 마도서의 여백에서"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "흔들리는 촛불만이 밝히는 밤의 서고.",
+    "moonBeyondTheClouds": "폐허 위 거대한 달 곁으로 무거운 구름이 흘러간다.",
+    "awakenedRunes": "오래된 석판의 문양이 천천히 진홍빛 금으로 타오른다.",
+    "livingGold": "불씨가 기어가고 불꽃이 튀어 오르는 황금 아치.",
+    "moonlitArch": "선을 따라 달빛이 미끄러지는 아치.",
+    "crimsonVeins": "갈라진 틈에서 진홍빛이 고동치는 흑요석.",
+    "archivistsGrimoire": "다음 장을 기다리며 기록관의 책상 위에 펼쳐진 마도서.",
+    "lilySanctuary": "백합과 촛불의 무너진 성소, 돌의 성녀가 고요한 연못에 물을 붓는다.",
+    "sunSanctuary": "지는 해의 낮은 금빛에 잠긴 성소."
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "업적",
+      "shop": "상점",
+      "achievementHint": "업적으로 해금됩니다",
+      "shopHint": "상점에서 에센스로 구매할 수 있습니다"
+    },
+    "stickers": "스티커",
+    "stickerPreview": "스티커",
+    "none": "없음",
+    "signInHint": "로그인하면 다른 사람도 선택을 볼 수 있습니다.",
+    "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+    "cardUnavailable": "플레이어를 불러오지 못했습니다.",
+    "ratedGames": "랭크 경기",
+    "tab": {
+      "dice": "주사위",
+      "backdrop": "배경",
+      "title": "칭호",
+      "sticker": "스티커"
+    },
+    "subtitle": {
+      "dice": "당신이 굴리는 주사위 (두 플레이어 모두에게 표시)",
+      "backdrop": "프로필과 플레이어 카드 뒤의 그림",
+      "title": "이름 아래 칭호",
+      "sticker": "대전 채팅과 개인 메시지에서 보낼 수 있는 스티커"
+    },
+    "dice": {
+      "bone": "뼈",
+      "obsidian": "흑요석",
+      "amber": "호박",
+      "runestone": "룬석",
+      "bloodIron": "피의 철",
+      "moonsilver": "달은",
+      "crimsonVeins": "진홍의 맥"
+    },
+    "backdrop": {
+      "grimoire": "마도서",
+      "stainedGlass": "스테인드글라스",
+      "nightLibrary": "밤의 도서관",
+      "emberForge": "불씨 대장간",
+      "moonSanctum": "달의 성소",
+      "serpentMarsh": "뱀의 늪",
+      "candlelitArchive": "기록관의 촛불",
+      "moonBeyondTheClouds": "구름 너머의 달",
+      "awakenedRunes": "깨어난 룬",
+      "archivistsGrimoire": "기록관의 마도서",
+      "lilySanctuary": "백합 성소",
+      "sunSanctuary": "태양 성소"
+    },
+    "title": {
+      "wanderer": "방랑자",
+      "keeperOfTheNightPact": "밤의 맹약 수호자",
+      "dragonHunter": "용 사냥꾼",
+      "readerOfRunes": "룬을 읽는 자",
+      "ironOath": "강철의 맹세",
+      "ashWalker": "재를 걷는 자",
+      "crownedInEmber": "불씨의 왕관",
+      "voiceOfTheArcane": "비전의 목소리",
+      "knockerAtTheSeal": "두드린 자",
+      "nightWatch": "밤의 파수꾼"
+    },
+    "sticker": {
+      "greetings": "안녕",
+      "wellPlayed": "잘했어",
+      "wow": "와!",
+      "oops": "이런",
+      "thinking": "흠…",
+      "threat": "조심해",
+      "laugh": "하하!",
+      "salute": "경례"
+    },
+    "emotion": {
+      "greetings": "안녕",
+      "thanks": "고마워",
+      "wellPlayed": "잘했어",
+      "goodGame": "GG",
+      "oops": "이런",
+      "laugh": "하하!",
+      "thinking": "흠…",
+      "wow": "와!",
+      "threat": "조심해",
+      "sad": "슬퍼",
+      "salute": "경례",
+      "waiting": "네 차례야?"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "궁니르",
+        "huginn": "후긴의 속삭임",
+        "muninn": "무닌은 기억한다",
+        "sleipnir": "슬레이프니르",
+        "oneEyedWink": "외눈 윙크",
+        "runes": "룬 읽기",
+        "meadHorn": "벌꿀술 뿔잔",
+        "valhalla": "발할라로!",
+        "ragnarok": "라그나로크"
+      },
+      "loki": {
+        "illusoryDouble": "환영 분신",
+        "shapeshift": "변신",
+        "sneak": "살금살금",
+        "mischief": "장난",
+        "crocodileTears": "악어의 눈물",
+        "salmon": "연어 탈출",
+        "wildfire": "들불",
+        "mistletoe": "겨우살이",
+        "loadedDice": "조작된 주사위"
+      },
+      "vladTepes": {
+        "stake": "말뚝",
+        "intimidate": "위협",
+        "stakeForest": "말뚝의 숲",
+        "commander": "지휘관",
+        "dragonOrder": "용의 기사단",
+        "goblet": "그냥 주스야",
+        "bat": "박쥐",
+        "coffinNap": "관 속 낮잠",
+        "sunlight": "너무 눈부셔"
+      },
+      "genghisKhan": {
+        "mongolCharge": "몽골 돌격",
+        "khansDecree": "칸의 칙령",
+        "parthianShot": "어깨 너머 사격",
+        "tough": "초원처럼 강인함",
+        "steppeLegend": "초원의 전설",
+        "yurt": "우리 집 게르",
+        "kumis": "마유주",
+        "goldenEagle": "검독수리",
+        "mapOfTheWorld": "이건 다 내 거야"
+      },
+      "lechy": {
+        "lantern": "불빛을 따라와",
+        "signpost": "길이 틀렸어",
+        "storm": "숲의 폭풍",
+        "giant": "소나무보다 큰",
+        "stumpDisguise": "그냥 그루터기",
+        "mushroom": "버섯 우산",
+        "owl": "올빼미 친구",
+        "backwardLapti": "거꾸로 신은 짚신",
+        "echo": "숲의 메아리"
+      },
+      "donKihote": {
+        "windmill": "풍차를 향해 돌격",
+        "sorrowfulCountenance": "슬픈 얼굴의 기사",
+        "madness": "영광스러운 광기",
+        "barberBasin": "맘브리노의 투구",
+        "rocinante": "로시난테",
+        "dulcinea": "둘시네아를 위하여",
+        "romances": "기사 소설 과다",
+        "bandaged": "붕대투성이",
+        "knighting": "그대를 기사로 임명하노라"
+      },
+      "artemida": {
+        "bullseye": "명중",
+        "moonlight": "달빛",
+        "silverCrescent": "은빛 초승달",
+        "leap": "숲을 가르며",
+        "hidden": "매복",
+        "hind": "황금뿔 암사슴",
+        "hound": "사냥개",
+        "emptyQuiver": "화살이 떨어졌다",
+        "stargazing": "별 보기"
+      }
+    },
+    "stickerPack": "스티커 팩",
+    "stickerPacks": "스티커 팩",
+    "stickerFreeSet": "무료 세트",
+    "stickerPackLocked": "{{pack}} — 스티커: {{count}}. 상점에서 판매 중.",
+    "stickerPackToShop": "상점으로",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "규칙서",

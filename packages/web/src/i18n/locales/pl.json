@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "Moderator ograniczył ci czat.",
       "CHAT_REPORT_INVALID": "Tej wiadomości nie można zgłosić.",
       "CHAT_REPORT_LIMIT": "Za dużo zgłoszeń. Spróbuj później.",
-      "CHAT_BLOCK_INVALID": "Tego gracza nie można stąd zablokować."
+      "CHAT_BLOCK_INVALID": "Tego gracza nie można stąd zablokować.",
+      "CHAT_STICKER_LOCKED": "Ta naklejka pochodzi z paczki, której nie masz."
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "Ta wiadomość właśnie została wysłana.",
       "RATE_LIMITED": "Za szybko: odczekaj kilka sekund.",
       "SEND_FAILED": "Nie wysłano wiadomości. Spróbuj ponownie.",
-      "CHAT_MUTED": "Moderator ograniczył ci czat."
+      "CHAT_MUTED": "Moderator ograniczył ci czat.",
+      "STICKER_NOT_OWNED": "Ta naklejka pochodzi z paczki, której nie masz."
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "Bez ładunku",
     "consumesAction": "Zużywa Działanie",
     "consumesMove": "Zużywa Ruch",
-    "freeImpulse": "Darmowe / Impuls"
+    "freeImpulse": "Darmowe / Impuls",
+    "frameLivingGold": "Żywe złoto",
+    "frameMoonlitArch": "Księżycowy łuk"
+  },
+  "essence": {
+    "name": "Esencja"
+  },
+  "regalia": {
+    "title": "Regalia",
+    "subtitle": "Wszystko, co nosisz w bitwie i na profilu. Zmiany zapisują się od razu.",
+    "slots": "Miejsca na regalia",
+    "mirror": "Tak widzą cię inni",
+    "inBattle": "W bitwie",
+    "sealCaption": "Pieczęć na wyzwaniu rankingowym",
+    "diceCaption": "Kości, którymi rzucasz",
+    "frameCaption": "Ramka twoich figur",
+    "guest": "Gość"
+  },
+  "shop": {
+    "kicker": "Skarbiec",
+    "title": "Sklep",
+    "subtitle": "Wszystko tutaj kupuje się za esencję zdobywaną w meczach, zadaniach dziennych i osiągnięciach.",
+    "yourEssence": "Twoja esencja",
+    "addEssence": "Doładuj esencję",
+    "loading": "Otwieramy sklep…",
+    "loadFailed": "Nie udało się wczytać sklepu.",
+    "retry": "Spróbuj ponownie",
+    "relic": "Relikwia tygodnia",
+    "relicTurns": "Zmiana za",
+    "relicTag": "Animowane · {{kind}}",
+    "relicNote": "Rzadki animowany przedmiot. Wraca do sklepu tylko od czasu do czasu.",
+    "daily": "Dziś na ladzie",
+    "dailyTurns": "Nowe oferty za",
+    "daysAndClock": "{{days}} d {{clock}}",
+    "shelf": "Stała półka",
+    "shelfNote": "Zawsze w sprzedaży",
+    "filters": "Filtruj według rodzaju",
+    "all": "Wszystko",
+    "hideOwned": "Ukryj kupione",
+    "shelfEmpty": "Na tej półce nic już nie zostało.",
+    "owned": "Już twoje",
+    "wear": "Załóż",
+    "signInToBuy": "Zaloguj się, by kupić",
+    "short": "Brakuje {{count}}",
+    "buy": "Kup",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "Kupić: {{kind}}?",
+    "boughtTitle": "Teraz to twoje",
+    "keepsForever": "Zostanie twoje na zawsze.",
+    "boughtBody": "Znajdziesz to w Regaliach i założysz, kiedy zechcesz.",
+    "now": "Teraz",
+    "price": "Cena",
+    "after": "Zostanie",
+    "cancel": "Anuluj",
+    "buyFor": "Kup za {{price}}",
+    "close": "Zamknij",
+    "wearInRegalia": "Załóż w Regaliach",
+    "errorShort": "Masz za mało esencji.",
+    "errorUnavailable": "Lada się zmieniła; ten przedmiot nie jest teraz w sprzedaży.",
+    "errorOwned": "Ten przedmiot już masz.",
+    "errorFailed": "Zakup się nie udał. Nic nie pobrano; spróbuj ponownie.",
+    "packsTitle": "Doładuj esencję",
+    "packsBody": "Wszystko w sklepie można zdobyć grą. Pakiety tylko skracają drogę; ceny są takie same dla wszystkich.",
+    "packsSoon": "Pakiety esencji pojawią się później.",
+    "onlyToday": "Tylko dziś",
+    "vitrine": "Witryna",
+    "candlesOut": "świece zgasną",
+    "packContents": "Naklejki: {{count}}. Emocje, które ma każda paczka, w stylu tego bohatera, i naklejki, które ma tylko on.",
+    "look": "Zobacz"
+  },
+  "achievements": {
+    "kicker": "Profil",
+    "title": "Osiągnięcia",
+    "subtitle": "Czyny twoich meczów. Każdy raz daje esencję, niektóre także przedmiot.",
+    "backToProfile": "Do profilu",
+    "loading": "Otwieramy księgę…",
+    "loadFailed": "Nie udało się wczytać osiągnięć.",
+    "categories": "Kategorie osiągnięć",
+    "all": "Wszystkie",
+    "category": {
+      "victories": "Zwycięstwa",
+      "bots": "Przeciw botom",
+      "heroes": "Bohaterowie",
+      "ranks": "Rangi",
+      "secrets": "Sekrety"
+    },
+    "earned": "Zdobyto",
+    "bookFilled": "Księga zapełniona w {{percent}}%",
+    "ready": "Do odebrania",
+    "readyHint": "Czeka tu nagroda",
+    "readyCount": "Do odebrania: {{count}}",
+    "claimAll": "Odbierz wszystko",
+    "claimedNotice": "Odebrano esencji: {{count}}.",
+    "claimFailed": "Nie udało się odebrać nagrody. Spróbuj ponownie.",
+    "ranksNote": "Za pierwsze osiągnięcie rangi, w dowolnym formacie",
+    "toClaim": "odbierz",
+    "inProgress": "W toku",
+    "claimed": "Odebrane",
+    "locked": "Jeszcze nierozpoczęte",
+    "complete": "Ukończone",
+    "claimedOn": "✓ Odebrano {{date}}",
+    "itemReward": "Nagroda: {{kind}} „{{name}}”.",
+    "open": "Otwórz księgę",
+    "entry": {
+      "first-blood": {
+        "name": "Pierwsza krew",
+        "text": "Wygraj mecz rankingowy."
+      },
+      "ten-victories": {
+        "name": "Dziesięć zwycięstw",
+        "text": "Zwycięstwa z graczami: {{count}}."
+      },
+      "hundred-duels": {
+        "name": "Sto pojedynków",
+        "text": "Mecze z graczami: {{count}}."
+      },
+      "fifty-rated-wins": {
+        "name": "Pięćdziesiąt rankingowych",
+        "text": "Zwycięstwa rankingowe: {{count}}."
+      },
+      "draft-master": {
+        "name": "Mistrz draftu",
+        "text": "Zwycięstwa w drafcie: {{count}}."
+      },
+      "apprentice-bested": {
+        "name": "Uczeń pokonany",
+        "text": "Pokonaj bota „Uczeń”."
+      },
+      "sorcerer-bested": {
+        "name": "Czarnoksiężnik pokonany",
+        "text": "Pokonaj bota „Czarnoksiężnik”."
+      },
+      "archmage-shadow": {
+        "name": "Cień Arcymaga",
+        "text": "Pokonaj bota „Arcymag”."
+      },
+      "dragon-hunter": {
+        "name": "Łowca smoków",
+        "text": "Zwycięstwa z Arcymagiem: {{count}}."
+      },
+      "squad-scholar": {
+        "name": "Znawca składu",
+        "text": "Różni bohaterowie, którymi wygrałeś: {{count}}."
+      },
+      "squad-master": {
+        "name": "Mistrz składu",
+        "text": "Różni bohaterowie, którymi wygrałeś: {{count}}."
+      },
+      "rank-full": {
+        "name": "Pełnia",
+        "text": "Osiągnij rangę „Pełnia” po kalibracji."
+      },
+      "rank-eclipse": {
+        "name": "Zaćmienie",
+        "text": "Osiągnij rangę „Zaćmienie” po kalibracji."
+      },
+      "rank-black-moon": {
+        "name": "Czarny Księżyc",
+        "text": "Osiągnij rangę „Czarny Księżyc” po kalibracji."
+      },
+      "rank-nova": {
+        "name": "Nowa",
+        "text": "Osiągnij rangę „Nowa” po kalibracji."
+      },
+      "rank-destiny": {
+        "name": "Przeznaczenie",
+        "text": "Osiągnij rangę „Przeznaczenie” po kalibracji."
+      },
+      "sigil-knock": {
+        "name": "Ten, który pukał",
+        "text": "Zapukaj siedem razy z rzędu w pieczęć FATE."
+      },
+      "hidden-scroll": {
+        "name": "Strona, której nie ma",
+        "text": "Znajdź stronę, której nie ma w księdze zasad."
+      },
+      "insomnia": {
+        "name": "Bezsenność",
+        "text": "Wejdź do gry w godzinie wilka, między trzecią a czwartą w nocy."
+      },
+      "empty-pocket": {
+        "name": "Pusta kieszeń",
+        "text": "Wydaj w sklepie esencję do ostatniej kropli."
+      },
+      "three-doubles": {
+        "name": "Podwójny los",
+        "text": "Wyrzuć trzy dublety w jednym meczu."
+      },
+      "silent-victory": {
+        "name": "Cicha wygrana",
+        "text": "Pokonaj gracza bez jednego słowa na czacie."
+      },
+      "stalemate": {
+        "name": "Pat",
+        "text": "Zremisuj mecz, w którym obaj królowie padają razem."
+      },
+      "apprentice-triumphs": {
+        "name": "Uczeń przerósł mistrza",
+        "text": "Przegraj z Uczniem."
+      },
+      "hero-devotee": {
+        "name": "Wierny fan",
+        "text": "Wygraj pięć razy z rzędu tym samym bohaterem."
+      },
+      "good-loser": {
+        "name": "Dobry przegrany",
+        "text": "Po porażce wyślij naklejkę „Dobra gra”."
+      }
+    },
+    "secretName": "Tajny wpis",
+    "secretText": "Warunek odkryje się, gdy go zdobędziesz.",
+    "secretHidden": "Ukryty"
+  },
+  "daily": {
+    "title": "Zadania dzienne",
+    "resetsIn": "Nowe zadania za",
+    "loading": "Wczytujemy dzisiejsze zadania…",
+    "loadFailed": "Nie udało się wczytać zadań dziennych.",
+    "reroll": "Zamień zadanie",
+    "rerollLeft": "Została jedna zamiana na dziś",
+    "rerollUsed": "Dzisiejsza zamiana wykorzystana",
+    "rerollFailed": "Nie udało się zamienić zadania. Spróbuj ponownie.",
+    "paid": "Otrzymano",
+    "swap": "zamień",
+    "task": {
+      "play-3": "Rozegraj mecze: {{count}}",
+      "beat-bot": "Pokonaj dowolnego bota",
+      "play-classic": "Rozegraj mecz Klasyczny",
+      "win-1": "Wygraj mecz",
+      "play-draft-2": "Rozegraj drafty: {{count}}",
+      "play-rated": "Rozegraj mecz rankingowy",
+      "win-2": "Wygraj mecze: {{count}}",
+      "win-rated": "Wygraj mecz rankingowy",
+      "beat-sorcerer": "Pokonaj Czarnoksiężnika lub Arcymaga"
+    }
+  },
+  "payout": {
+    "title": "Zdobyta esencja",
+    "ratingPeak": "Nowy szczyt rankingu",
+    "ratingPeakNote": "Za każdy próg rankingu osiągnięty po raz pierwszy; po kalibracji wszystko poniżej naraz",
+    "win": "Zwycięstwo nad graczem",
+    "winNote": "+20 za każde z pierwszych pięciu zwycięstw dnia",
+    "daily": "Zadanie dzienne wykonane",
+    "achievementsReady": "Osiągnięcia czekają w księdze: {{count}}",
+    "openBook": "Otwórz",
+    "total": "Razem"
+  },
+  "secrets": {
+    "foundTitle": "Znaleziono tajny wpis",
+    "foundBody": "Czeka na ciebie w księdze osiągnięć.",
+    "openBook": "Otwórz",
+    "scrollRune": "Blada runa na marginesie",
+    "scrollTitle": "Strona, której nie ma",
+    "scrollP1": "Mówią, że pierwszą partię FATE rozegrało dwoje, którzy nie pamiętali swoich imion. Kości toczyły się całą noc i żadna figura nie upadła.",
+    "scrollP2": "O świcie zrozumieli: los nie wybiera zwycięzcy. Czeka tylko, kto pierwszy uwierzy, że da się go przechytrzyć.",
+    "scrollSign": "— z marginesów starego grimuaru"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "Nocna biblioteka oświetlona tylko drżącym płomieniem świec.",
+    "moonBeyondTheClouds": "Ogromny księżyc nad ruinami, obok którego płyną ciężkie chmury.",
+    "awakenedRunes": "Pradawna płyta, której znaki powoli rozpalają się karmazynowym złotem.",
+    "livingGold": "Złoty łuk, po którym pełzną żarzące się węgle i strzelają iskry.",
+    "moonlitArch": "Łuk, po którego liniach ślizga się księżycowy blask.",
+    "crimsonVeins": "Obsydian, w którego pęknięciach pulsuje karmazynowe światło.",
+    "archivistsGrimoire": "Otwarty grimuar na biurku archiwisty, czekający na kolejną stronę.",
+    "lilySanctuary": "Zrujnowane sanktuarium lilii i świec, gdzie kamienna święta wlewa wodę do cichego stawu.",
+    "sunSanctuary": "Sanktuarium skąpane w niskim złocie zachodzącego słońca."
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "Osiągnięcie",
+      "shop": "Sklep",
+      "achievementHint": "Odblokowywane osiągnięciem",
+      "shopHint": "Do kupienia w sklepie za esencję"
+    },
+    "stickers": "Naklejki",
+    "stickerPreview": "Naklejka",
+    "none": "Brak",
+    "signInHint": "Zaloguj się, aby inni widzieli twój wybór.",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "cardUnavailable": "Nie udało się wczytać gracza.",
+    "ratedGames": "Mecze rankingowe",
+    "tab": {
+      "dice": "Kości",
+      "backdrop": "Tło",
+      "title": "Tytuł",
+      "sticker": "Naklejki"
+    },
+    "subtitle": {
+      "dice": "Kości, którymi rzucasz, widoczne dla obu graczy",
+      "backdrop": "Obraz za twoim profilem i kartą gracza",
+      "title": "Tytuł pod twoim imieniem",
+      "sticker": "Naklejki, które możesz wysyłać na czacie meczu i w wiadomościach prywatnych"
+    },
+    "dice": {
+      "bone": "Kość",
+      "obsidian": "Obsydian",
+      "amber": "Bursztyn",
+      "runestone": "Kamień runiczny",
+      "bloodIron": "Krwawe żelazo",
+      "moonsilver": "Księżycowe srebro",
+      "crimsonVeins": "Karmazynowe żyły"
+    },
+    "backdrop": {
+      "grimoire": "Grimuar",
+      "stainedGlass": "Witraż",
+      "nightLibrary": "Nocna biblioteka",
+      "emberForge": "Kuźnia żaru",
+      "moonSanctum": "Sanktuarium księżyca",
+      "serpentMarsh": "Wężowe bagno",
+      "candlelitArchive": "Świece archiwisty",
+      "moonBeyondTheClouds": "Księżyc za chmurami",
+      "awakenedRunes": "Przebudzone runy",
+      "archivistsGrimoire": "Grimuar archiwisty",
+      "lilySanctuary": "Sanktuarium lilii",
+      "sunSanctuary": "Sanktuarium słońca"
+    },
+    "title": {
+      "wanderer": "Wędrowiec",
+      "keeperOfTheNightPact": "Strażnik Nocnego Paktu",
+      "dragonHunter": "Łowca smoków",
+      "readerOfRunes": "Czytający runy",
+      "ironOath": "Żelazna przysięga",
+      "ashWalker": "Kroczący przez popiół",
+      "crownedInEmber": "Koronowany żarem",
+      "voiceOfTheArcane": "Głos arkanów",
+      "knockerAtTheSeal": "Ten, który pukał",
+      "nightWatch": "Nocna straż"
+    },
+    "sticker": {
+      "greetings": "Cześć",
+      "wellPlayed": "Dobra gra",
+      "wow": "Wow",
+      "oops": "Ups",
+      "thinking": "Hmm…",
+      "threat": "Strzeż się",
+      "laugh": "Ha!",
+      "salute": "Salut"
+    },
+    "emotion": {
+      "greetings": "Cześć",
+      "thanks": "Dzięki",
+      "wellPlayed": "Dobra gra",
+      "goodGame": "GG",
+      "oops": "Ups",
+      "laugh": "Ha!",
+      "thinking": "Hmm…",
+      "wow": "Wow",
+      "threat": "Strzeż się",
+      "sad": "Smutek",
+      "salute": "Salut",
+      "waiting": "Twój ruch?"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "Gungnir",
+        "huginn": "Szept Hugina",
+        "muninn": "Munin pamięta",
+        "sleipnir": "Sleipnir",
+        "oneEyedWink": "Mrugnięcie jednym okiem",
+        "runes": "Czytanie run",
+        "meadHorn": "Róg miodu",
+        "valhalla": "Do Walhalli!",
+        "ragnarok": "Ragnarök"
+      },
+      "loki": {
+        "illusoryDouble": "Iluzoryczny sobowtór",
+        "shapeshift": "Przemiana",
+        "sneak": "Skradanie",
+        "mischief": "Psota",
+        "crocodileTears": "Krokodyle łzy",
+        "salmon": "Ucieczka łososia",
+        "wildfire": "Dziki ogień",
+        "mistletoe": "Jemioła",
+        "loadedDice": "Obciążone kości"
+      },
+      "vladTepes": {
+        "stake": "Pal",
+        "intimidate": "Zastraszenie",
+        "stakeForest": "Las pali",
+        "commander": "Wódz",
+        "dragonOrder": "Zakon Smoka",
+        "goblet": "To tylko sok",
+        "bat": "Nietoperz",
+        "coffinNap": "Drzemka w trumnie",
+        "sunlight": "Za dużo słońca"
+      },
+      "genghisKhan": {
+        "mongolCharge": "Mongolska szarża",
+        "khansDecree": "Dekret chana",
+        "parthianShot": "Strzał przez ramię",
+        "tough": "Twardy jak step",
+        "steppeLegend": "Legenda stepów",
+        "yurt": "Domowa jurta",
+        "kumis": "Kumys",
+        "goldenEagle": "Orzeł przedni",
+        "mapOfTheWorld": "To wszystko moje"
+      },
+      "lechy": {
+        "lantern": "Za światełkiem",
+        "signpost": "Nie tędy",
+        "storm": "Leśna burza",
+        "giant": "Wyższy od sosen",
+        "stumpDisguise": "Tylko pieniek",
+        "mushroom": "Grzybowy parasol",
+        "owl": "Przyjaciel puszczyk",
+        "backwardLapti": "Łapcie na odwrót",
+        "echo": "Leśne echo"
+      },
+      "donKihote": {
+        "windmill": "Szarża na wiatrak",
+        "sorrowfulCountenance": "Rycerz Smętnego Oblicza",
+        "madness": "Wspaniałe szaleństwo",
+        "barberBasin": "Hełm Mambryna",
+        "rocinante": "Rosynant",
+        "dulcinea": "Dla Dulcynei",
+        "romances": "Za dużo romansów",
+        "bandaged": "Cały w bandażach",
+        "knighting": "Pasuję cię na rycerza"
+      },
+      "artemida": {
+        "bullseye": "W dziesiątkę",
+        "moonlight": "Blask księżyca",
+        "silverCrescent": "Srebrny sierp",
+        "leap": "Przez gąszcz",
+        "hidden": "Ukryta",
+        "hind": "Złotoroga łania",
+        "hound": "Pies myśliwski",
+        "emptyQuiver": "Koniec strzał",
+        "stargazing": "Patrząc w gwiazdy"
+      }
+    },
+    "stickerPack": "Paczka naklejek",
+    "stickerPacks": "Paczki naklejek",
+    "stickerFreeSet": "Darmowy zestaw",
+    "stickerPackLocked": "{{pack}} — naklejki: {{count}}. Do kupienia w Sklepie.",
+    "stickerPackToShop": "Do Sklepu",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "Zasady gry",

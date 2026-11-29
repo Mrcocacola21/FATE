@@ -13,6 +13,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import { useI18n } from "../i18n";
 import { ClassPatternGrid } from "./rules/ClassPatternGrid";
 import { FateSigil } from "../ui/FateSigil";
+import { HiddenScroll } from "../secrets/secrets";
 import { TacticalIcon } from "../ui/TacticalIcon";
 import { roman } from "../layout/GrimoireSheet";
 import { playUiSfx, scheduleUiSfx } from "../features/sfx/uiSfx";
@@ -357,7 +358,10 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
             <span className="rules-book__cover-title">{t("auth.brand")}</span>
             <span className="rules-book__cover-sub">{t("rules.rulebook")}</span>
           </div>
-          <div className="rules-book__cover-back">{titlePage(left)}</div>
+          <div className="rules-book__cover-back">
+            {titlePage(left)}
+            {!turn && left === chapters.length - 1 && <HiddenScroll />}
+          </div>
         </div>
 
         {/* The turning leaves, one per chapter passed (a few at most), each a moment after the

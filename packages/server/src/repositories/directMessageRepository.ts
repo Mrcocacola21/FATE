@@ -7,6 +7,7 @@ const messageSelect = {
   senderId: true,
   recipientId: true,
   body: true,
+  sticker: true,
   createdAt: true,
   readAt: true,
 } satisfies Prisma.DirectMessageSelect;
@@ -24,7 +25,7 @@ function visibleSender(readerId: string): Prisma.UserWhereInput {
 export class DirectMessageRepository {
   constructor(private readonly database: PrismaClient = getDatabaseClient()) {}
 
-  create(input: { senderId: string; recipientId: string; body: string }) {
+  create(input: { senderId: string; recipientId: string; body: string; sticker?: string | null }) {
     return this.database.directMessage.create({
       data: { ...input, ...sortedPair(input.senderId, input.recipientId) },
       select: messageSelect,
@@ -60,7 +61,7 @@ export class DirectMessageRepository {
     return this.database.$queryRaw<DirectMessageRow[]>(Prisma.sql`
       SELECT * FROM (
         SELECT DISTINCT ON ("userLowId", "userHighId")
-          "id", "senderId", "recipientId", "body", "createdAt", "readAt"
+          "id", "senderId", "recipientId", "body", "sticker", "createdAt", "readAt"
         FROM "DirectMessage"
         WHERE "userLowId" = ${userId}::uuid OR "userHighId" = ${userId}::uuid
         ORDER BY "userLowId", "userHighId", "createdAt" DESC, "id" DESC

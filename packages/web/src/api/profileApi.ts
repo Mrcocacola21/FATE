@@ -5,6 +5,7 @@ import type { OwnProfile, ProfileApi, PublicProfile } from "../profile/types";
 import { isLanguage } from "../i18n/registry";
 import { isFigureFrameId } from "../../../rules/src/cosmetics/figureFrames";
 import { isSealId } from "../../../rules/src/cosmetics/seals";
+import { isBackdropId, isDiceId, isTitleId } from "../../../rules/src/cosmetics/catalog";
 
 function publicProfile(value: unknown): PublicProfile {
   if (
@@ -23,6 +24,9 @@ function publicProfile(value: unknown): PublicProfile {
     createdAt: value.createdAt,
     displayName: value.displayName as string | null,
     avatarUrl: value.avatarUrl as string | null,
+    // Older servers do not send these, and a retired one reads as none.
+    backdrop: isBackdropId(value.backdrop) ? value.backdrop : null,
+    title: isTitleId(value.title) ? value.title : null,
   };
 }
 export function parsePublicProfile(value: unknown): PublicProfile {
@@ -61,6 +65,7 @@ export function parseOwnProfile(value: unknown): OwnProfile {
     figureFrame: isFigureFrameId(profile.figureFrame) ? profile.figureFrame : null,
     // Older servers do not send it, and a retired seal reads as the default.
     seal: isSealId(profile.seal) ? profile.seal : null,
+    dice: isDiceId(profile.dice) ? profile.dice : null,
   };
 }
 export function createProfileApi(client: ApiClient, authenticated: ApiClient): ProfileApi {

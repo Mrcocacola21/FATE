@@ -25,6 +25,10 @@ import type { NotificationService } from "../services/notificationService";
 import type { DirectMessageService } from "../services/directMessageService";
 import type { InviteService } from "../invites/inviteService";
 import type { ChatModerationService } from "../services/chatModerationService";
+import type { EssenceService } from "../services/essenceService";
+import type { CosmeticInventoryService } from "../services/cosmeticInventoryService";
+import type { ShopService } from "../services/shopService";
+import type { RewardService } from "../services/rewardService";
 
 export type CurrentUser = { user: ReturnType<typeof toAuthUserDto> };
 export type AuthCredentials = ReturnType<typeof toAccessCredentialsDto>;
@@ -32,6 +36,22 @@ export type AuthSessionCredentials = ReturnType<typeof toSessionCredentialsDto>;
 export type RatingRankTier = RankTier;
 export type OwnProfile = { profile: ReturnType<typeof toOwnProfileDto> };
 export type PublicProfile = { profile: ReturnType<typeof toPublicProfileDto> };
+export type EssenceWallet = { essence: Awaited<ReturnType<EssenceService["getWallet"]>> };
+export type CosmeticInventory = {
+  inventory: Awaited<ReturnType<CosmeticInventoryService["listOwned"]>>;
+};
+export type ShopOffer = { shop: ReturnType<ShopService["offer"]> };
+export type Achievements = {
+  achievements: Awaited<ReturnType<RewardService["achievements"]>>;
+};
+export type AchievementClaim = {
+  claim: Awaited<ReturnType<RewardService["claimAchievement"]>>;
+};
+export type SecretDiscovery = {
+  secret: Awaited<ReturnType<RewardService["discoverSecret"]>>;
+};
+export type DailyTasks = { daily: Awaited<ReturnType<RewardService["daily"]>> };
+export type ShopPurchase = { purchase: Awaited<ReturnType<ShopService["purchase"]>> };
 export type MatchDetails = Awaited<ReturnType<MatchService["getFinishedMatchDetails"]>>;
 export type MatchHistory = Awaited<ReturnType<MatchHistoryService["getUserMatchHistory"]>>;
 export type MatchActions = Awaited<
@@ -109,6 +129,14 @@ export interface ApiResponses {
   RankTier: RatingRankTier;
   OwnProfile: OwnProfile;
   PublicProfile: PublicProfile;
+  EssenceWallet: EssenceWallet;
+  CosmeticInventory: CosmeticInventory;
+  ShopOffer: ShopOffer;
+  ShopPurchase: ShopPurchase;
+  Achievements: Achievements;
+  AchievementClaim: AchievementClaim;
+  DailyTasks: DailyTasks;
+  SecretDiscovery: SecretDiscovery;
   MatchDetails: MatchDetails;
   MatchHistory: MatchHistory;
   MatchActions: MatchActions;

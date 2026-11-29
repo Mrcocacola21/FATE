@@ -1,0 +1,655 @@
+/* An amount of essence: the glyph in the arcane hue (never gold coins) and a tabular number. */
+.essence-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* The drop is taller than a letter; it stands a little above and below the line. */
+.essence-glyph {
+  flex: none;
+  width: auto;
+  height: 1.25em;
+  margin-block: -0.15em;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
+}
+
+/* A cosmetic drawn as a picture (CosmeticItem.tsx); the place that shows it sets the box. */
+.cosmetic-art {
+  display: grid;
+  /* Definite tracks, so the picture's percentages resolve against the box. */
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.cosmetic-art > img {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.4));
+}
+.cosmetic-art .cosmetic-art__backdrop {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  filter: none;
+}
+.cosmetic-art .cosmetic-art__frame {
+  width: auto;
+  height: 86%;
+  max-width: 90%;
+  margin: 0;
+}
+.cosmetic-art__die {
+  --die-size: 3.2rem;
+}
+/* A sticker pack: four of its stickers fanned like cards on the counter. */
+.cosmetic-art > .sticker-fallback {
+  width: 80%;
+  height: 80%;
+}
+.cosmetic-art__pack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92%;
+  height: 80%;
+  /* Sized by the box it sits in, never by its pictures, so a fan cannot widen a card. */
+  contain: strict;
+}
+.cosmetic-art__pack > * {
+  flex: 0 0 42%;
+  min-width: 0;
+  width: 42%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  margin-inline: -8%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.45));
+}
+.cosmetic-art__pack > :nth-child(1) {
+  transform: rotate(-12deg) translateY(6%);
+}
+.cosmetic-art__pack > :nth-child(2) {
+  z-index: 1;
+  transform: rotate(-4deg) translateY(-4%);
+}
+.cosmetic-art__pack > :nth-child(3) {
+  z-index: 1;
+  transform: rotate(4deg) translateY(-4%);
+}
+.cosmetic-art__pack > :nth-child(4) {
+  transform: rotate(12deg) translateY(6%);
+}
+/* The whole pack, laid out in the purchase dialog and on the Regalia sticker page. */
+.sticker-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.sticker-sheet > * {
+  aspect-ratio: 1;
+  width: 100%;
+}
+.sticker-sheet img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sticker-sheet[data-locked] > * {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.cosmetic-art__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  text-align: center;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgb(var(--fate-warm));
+}
+.cosmetic-art__title::before,
+.cosmetic-art__title::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: rgb(var(--fate-warm));
+  transform: rotate(45deg);
+}
+
+/* ---- The Shop ---- */
+.shop-page {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  /* Room below the last shelf for the floating messages button. */
+  padding-bottom: 3.5rem;
+}
+.shop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.shop-purse {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.7rem 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--fate-warm) / 0.45);
+  background: linear-gradient(180deg, rgb(var(--fate-raised)), rgb(var(--fate-inset) / 0.7));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 8px 18px -14px rgb(0 0 0 / 0.6);
+}
+.shop-purse__label {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.shop-purse__amount {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.shop-purse__add {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 7px;
+  border: 1px solid rgb(var(--fate-border) / 0.6);
+  background: rgb(var(--fate-raised));
+  color: rgb(var(--fate-muted));
+}
+.shop-purse__add:hover {
+  color: rgb(var(--fate-arcane));
+  border-color: rgb(var(--fate-arcane) / 0.6);
+}
+.shop-purse__add svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.shop-section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.shop-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.shop-rule__title {
+  margin: 0;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.shop-rule__line {
+  flex: 1;
+  min-width: 2rem;
+  height: 1px;
+  background: rgb(var(--fate-warm) / 0.25);
+}
+.shop-rule__aside {
+  font-size: 0.8rem;
+  color: rgb(var(--fate-muted));
+  font-variant-numeric: tabular-nums;
+}
+.shop-rule__aside b {
+  color: rgb(var(--fate-text));
+  font-weight: 600;
+}
+.shop-lots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+}
+.shop-lots--daily {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+.shop-lot {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid rgb(var(--fate-border) / 0.45);
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-raised) / 0.55);
+}
+.shop-lot__art {
+  height: 7rem;
+  border-bottom: 1px solid rgb(var(--fate-border) / 0.3);
+  background:
+    radial-gradient(ellipse at 50% 60%, rgb(var(--fate-warm) / 0.12), transparent 70%),
+    rgb(var(--fate-inset));
+}
+.shop-lots--daily .shop-lot__art {
+  height: 8rem;
+}
+.shop-lot__body {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  padding: 0.6rem 0.75rem 0.25rem;
+}
+.shop-lot__kind {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-muted));
+}
+.shop-lot__name {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.shop-lot__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.7rem;
+}
+.shop-lot__price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+.shop-lot__was {
+  font-size: 0.7rem;
+  color: rgb(var(--fate-muted));
+}
+.shop-lot__short {
+  font-size: 0.72rem;
+  color: rgb(var(--fate-danger));
+}
+.shop-lot__owned {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(var(--fate-success));
+}
+.shop-lot__owned::before {
+  content: "✓ ";
+}
+.shop-lot__discount {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgb(var(--fate-warm) / 0.4);
+  background: rgb(var(--fate-bg) / 0.75);
+  color: rgb(var(--fate-warm));
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+.shop-lot[data-state="owned"] .shop-lot__art {
+  opacity: 0.55;
+}
+.shop-lot[data-state="owned"] .shop-lot__name {
+  color: rgb(var(--fate-muted));
+}
+.shop-lot[data-state="short"] .essence-amount {
+  color: rgb(var(--fate-muted));
+}
+.shop-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.shop-chip {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--fate-border) / 0.5);
+  background: transparent;
+  color: rgb(var(--fate-muted));
+  font-size: 0.75rem;
+}
+.shop-chip[aria-pressed="true"] {
+  color: rgb(var(--fate-text));
+  border-color: rgb(var(--fate-warm) / 0.7);
+  background: rgb(var(--fate-raised));
+}
+.shop-chip--end {
+  margin-inline-start: auto;
+}
+
+/* The weekly relic: the page's one primary element, so it alone wears gilded corner brackets. */
+.shop-relic {
+  --relic-corner: rgb(var(--fate-warm) / 0.85);
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--fate-radius-control);
+  border: 1px solid rgb(var(--fate-warm) / 0.45);
+  background:
+    linear-gradient(var(--relic-corner), var(--relic-corner)) 4px 4px / 16px 1px no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) 4px 4px / 1px 16px no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) calc(100% - 4px) 4px / 16px 1px
+      no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) calc(100% - 4px) 4px / 1px 16px
+      no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) 4px calc(100% - 4px) / 16px 1px
+      no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) 4px calc(100% - 4px) / 1px 16px
+      no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) calc(100% - 4px) calc(100% - 4px) /
+      16px 1px no-repeat,
+    linear-gradient(var(--relic-corner), var(--relic-corner)) calc(100% - 4px) calc(100% - 4px) /
+      1px 16px no-repeat,
+    rgb(var(--fate-raised) / 0.6);
+}
+.shop-relic__stage {
+  height: 9rem;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgb(var(--fate-arcane) / 0.18), transparent 65%),
+    rgb(var(--fate-inset));
+  overflow: hidden;
+}
+.shop-relic__tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-arcane));
+}
+.shop-relic__name {
+  margin: 0.25rem 0;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.shop-relic__buy .shop-lot__foot {
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0;
+}
+.shop-relic__buy .essence-amount {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.75rem;
+}
+
+/* Purchase confirmation */
+.shop-dialog__item {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.875rem;
+}
+.shop-dialog__art {
+  height: 5.25rem;
+  overflow: hidden;
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-inset));
+}
+.shop-dialog__art .cosmetic-art__die {
+  --die-size: 2.6rem;
+}
+.shop-dialog__name {
+  margin: 0;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.shop-ledger {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.875rem 0 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-inset));
+  font-size: 0.85rem;
+}
+.shop-ledger > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.shop-ledger dt {
+  color: rgb(var(--fate-muted));
+}
+.shop-ledger dd {
+  margin: 0;
+}
+.shop-ledger__sum {
+  margin-top: 0.125rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgb(var(--fate-border) / 0.35);
+  font-weight: 600;
+}
+.shop-ledger__sum dt {
+  color: rgb(var(--fate-text));
+}
+.shop-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 720px) {
+  .shop-relic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-relic__buy .shop-lot__foot {
+    align-items: flex-start;
+  }
+  .shop-chip--end {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---- The vitrine: today's lots behind glass, each with a candle burning down to midnight ---- */
+.shop-vitrine {
+  --vitrine-gilt: rgb(var(--fate-gilt) / 0.7);
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--vitrine-gilt);
+  color: rgb(var(--fate-text));
+  /* Light: a glass case on parchment, a sheen across the glass, warm candlelight from above. */
+  background:
+    linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.55) 0%,
+      rgb(255 255 255 / 0) 28%,
+      rgb(255 255 255 / 0) 62%,
+      rgb(255 255 255 / 0.35) 70%,
+      rgb(255 255 255 / 0) 78%
+    ),
+    radial-gradient(ellipse at 50% -10%, rgb(240 170 90 / 0.22), transparent 55%),
+    linear-gradient(180deg, rgb(248 241 226), rgb(236 226 206));
+  box-shadow:
+    inset 0 0 0 5px rgb(250 245 234),
+    inset 0 0 0 6px rgb(var(--fate-gilt) / 0.45),
+    inset 0 18px 30px -24px rgb(120 80 30 / 0.45),
+    0 22px 40px -28px rgb(80 50 20 / 0.5);
+}
+html.dark .shop-vitrine {
+  color: rgb(239 228 210);
+  border-color: rgb(var(--fate-gilt) / 0.55);
+  background:
+    radial-gradient(ellipse at 50% -20%, rgb(var(--fate-gilt) / 0.22), transparent 55%),
+    linear-gradient(180deg, rgb(20 16 20), rgb(8 7 10));
+  box-shadow:
+    inset 0 0 0 5px rgb(8 7 10),
+    inset 0 0 0 6px rgb(var(--fate-gilt) / 0.25),
+    0 22px 40px -26px rgb(0 0 0 / 0.8);
+}
+.shop-vitrine__head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.shop-vitrine__title {
+  text-align: center;
+}
+.shop-vitrine__title h2 {
+  margin: 0;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.shop-vitrine__clock {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--fate-gilt) / 0.5);
+  background: rgb(255 255 255 / 0.6);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}
+html.dark .shop-vitrine__clock {
+  background: rgb(255 255 255 / 0.04);
+}
+.shop-vitrine__clock svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: rgb(196 120 40);
+  stroke-width: 1.4;
+}
+.shop-vitrine__clock b {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 0.95rem;
+}
+.shop-vitrine__clock small {
+  color: rgb(var(--fate-muted));
+}
+.shop-vitrine__panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+.shop-vitrine .shop-lot {
+  text-align: center;
+  border-color: rgb(var(--fate-gilt) / 0.45);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 252 244 / 0.45));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 10px 18px -16px rgb(80 50 20 / 0.55);
+}
+html.dark .shop-vitrine .shop-lot {
+  border-color: rgb(var(--fate-gilt) / 0.25);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  box-shadow: none;
+}
+.shop-vitrine .shop-lot__art {
+  height: 9.5rem;
+  border-bottom: 0;
+  background: radial-gradient(circle at 50% 62%, rgb(240 170 90 / 0.3), transparent 56%);
+}
+html.dark .shop-vitrine .shop-lot__art {
+  background: radial-gradient(circle at 50% 62%, rgb(var(--fate-gilt) / 0.28), transparent 55%);
+}
+.shop-vitrine .shop-lot__art .cosmetic-art > img {
+  filter: drop-shadow(0 0 16px rgb(240 170 90 / 0.35)) drop-shadow(0 10px 12px rgb(80 50 20 / 0.35));
+}
+.shop-vitrine .shop-lot__art .cosmetic-art__backdrop {
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+.shop-vitrine .shop-lot__body {
+  justify-items: center;
+}
+.shop-vitrine .shop-lot__kind {
+  color: rgb(var(--fate-warm));
+}
+.shop-vitrine .shop-lot__name {
+  font-size: 1.1rem;
+}
+html.dark .shop-vitrine .shop-lot__name {
+  color: rgb(239 228 210);
+}
+.shop-lot__candle {
+  display: block;
+  height: 4px;
+  margin: 0.6rem 1rem 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(var(--fate-inset));
+}
+html.dark .shop-lot__candle {
+  background: rgb(255 255 255 / 0.08);
+}
+.shop-lot__candle > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(240 163 92), rgb(var(--fate-gilt)));
+  box-shadow: 0 0 6px rgb(240 163 92 / 0.7);
+}
+.shop-vitrine .shop-lot__foot {
+  padding-top: 0.75rem;
+}
+.shop-vitrine .shop-lot__price .essence-amount {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.1rem;
+}
+.shop-vitrine .shop-lot__discount {
+  border: 0;
+  background: rgb(var(--fate-crimson));
+  color: #fff5ef;
+}
+@media (max-width: 720px) {
+  .shop-vitrine__head {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .shop-vitrine__head > span:first-child {
+    display: none;
+  }
+  .shop-vitrine__clock {
+    justify-self: center;
+  }
+}
+.shop-dialog__lore {
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-style: italic;
+  color: rgb(var(--fate-warm));
+}
+/* The relic is a moving piece: give it room to be seen. */
+.shop-relic__stage .cosmetic-art__die {
+  --die-size: 5rem;
+}
+.shop-dialog .sticker-sheet {
+  margin-top: 0.875rem;
+  max-height: 13.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

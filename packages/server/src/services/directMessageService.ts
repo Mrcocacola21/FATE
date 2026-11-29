@@ -1,4 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
+import { isStickerId, type StickerId } from "rules";
 import { AuthError } from "../auth/authErrors";
 import { ChatRateLimiter, chatTextLength, normalizeChatText } from "../chat/roomChat";
 import { AppError } from "../errors/appError";
@@ -13,6 +14,7 @@ import {
   type ChatModeration,
 } from "./chatModerationService";
 import { CHAT_REPORT_COMMENT_MAX, type ChatReportReasonId } from "../chat/roomChat";
+import { freeStickersOnly, type StickerOwnership } from "../chat/stickerOwnership";
 
 export const DIRECT_MESSAGE_MAX_LENGTH = 1000;
 export const DIRECT_MESSAGE_PAGE = 50;
@@ -24,6 +26,8 @@ export interface DirectMessageDto {
   from: string;
   to: string;
   text: string;
+  /** A sticker sent instead of words; text is then empty. */
+  sticker: StickerId | null;
   sentAt: string;
   readAt: string | null;
 }
@@ -42,6 +46,8 @@ export const directMessageErrors = {
   tooLong: () => new AppError("MESSAGE_TOO_LONG", 400, "The message is too long."),
   notAllowed: () => new AppError("MESSAGE_NOT_ALLOWED", 403, "You can only message your friends."),
   duplicate: () => new AppError("MESSAGE_DUPLICATE", 409, "You just sent this message."),
+  stickerLocked: () =>
+    new AppError("STICKER_NOT_OWNED", 403, "This sticker comes with a pack you do not own."),
 };
 
 export function toDirectMessageDto(row: DirectMessageRow): DirectMessageDto {
@@ -50,6 +56,7 @@ export function toDirectMessageDto(row: DirectMessageRow): DirectMessageDto {
     from: row.senderId,
     to: row.recipientId,
     text: row.body,
+    sticker: isStickerId(row.sticker) ? row.sticker : null,
     sentAt: row.createdAt.toISOString(),
     readAt: row.readAt ? row.readAt.toISOString() : null,
   };
@@ -69,6 +76,7 @@ export class DirectMessageService {
     private readonly now: () => Date = () => new Date(),
     private readonly log?: FastifyBaseLogger,
     private readonly moderation: Pick<ChatModeration, "mutedUntil" | "report"> = noChatModeration,
+    private readonly stickers: StickerOwnership = freeStickersOnly,
   ) {}
 
   private async relation(userId: string, targetId: string) {
@@ -84,18 +92,31 @@ export class DirectMessageService {
     return { target, blocked, canSend: !blocked && open && pair?.status === "ACCEPTED" };
   }
 
-  async send(userId: string, targetId: string, raw: string): Promise<DirectMessageDto> {
-    const text = normalizeChatText(raw);
-    if (!text) throw directMessageErrors.empty();
+  async send(
+    userId: string,
+    targetId: string,
+    raw: string,
+    /** A sticker instead of words: a fixed set, so it skips the text checks. */
+    sticker?: StickerId,
+  ): Promise<DirectMessageDto> {
+    const text = sticker ? "" : normalizeChatText(raw);
+    if (!sticker && !text) throw directMessageErrors.empty();
     if (chatTextLength(text) > DIRECT_MESSAGE_MAX_LENGTH) throw directMessageErrors.tooLong();
     const { canSend } = await this.relation(userId, targetId);
     if (!canSend) throw directMessageErrors.notAllowed();
     const mutedUntil = await this.moderation.mutedUntil(userId);
     if (mutedUntil) throw chatModerationErrors.muted(mutedUntil);
-    const limited = this.limiter.consume(userId, `${targetId}:${text}`);
+    if (sticker && !(await this.stickers.ownsSticker(userId, sticker)))
+      throw directMessageErrors.stickerLocked();
+    const limited = this.limiter.consume(userId, `${targetId}:${sticker ? `sticker:${sticker}` : text}`);
     if (limited?.code === "CHAT_DUPLICATE") throw directMessageErrors.duplicate();
     if (limited) throw new AuthError("RATE_LIMITED");
-    const message = toDirectMessageDto(await this.messages.create({ senderId: userId, recipientId: targetId, body: text }));
+    const message = toDirectMessageDto(await this.messages.create({
+        senderId: userId,
+        recipientId: targetId,
+        body: text,
+        sticker: sticker ?? null,
+      }));
     try {
       this.channel.send(userId, { type: "directMessage", message });
       if (this.channel.isOnline(targetId))

@@ -8,6 +8,7 @@ import { diceResultTiming } from "./diceResultTiming";
 import { useRollDockAnchor } from "./rollDock";
 import { useGameStore } from "../../store";
 import { getMinimalPlayerName } from "../components/MinimalBattleStatus";
+import { Die } from "../../cosmetics/Die";
 
 /** Displays only projected rollResolved evidence. Never guesses an outcome. */
 export function CombatRollFeedback({
@@ -86,15 +87,16 @@ export function CombatRollFeedback({
           </div>
           <div className="combat-roll-feedback__dice">
             {evidence.dice.map((value, index) => (
-              <span
+              <Die
                 key={index}
                 data-combat-die={value}
                 className="combat-roll-feedback__die"
                 role="img"
                 aria-label={t("diceResult.die", { index: index + 1, sides: evidence.sides, value })}
-              >
-                <span aria-hidden="true">{value}</span>
-              </span>
+                value={value}
+                sides={evidence.sides}
+                dice={roomMeta?.playerDice?.[evidence.rollerPlayerId]}
+              />
             ))}
           </div>
           <div className="combat-roll-feedback__result">
@@ -158,15 +160,16 @@ export function CombatRollFeedback({
             {tieBreak ? <p className="combat-roll-feedback__phase">{sideTitle}</p> : null}
             <div className="combat-roll-feedback__dice">
               {roll.dice.map((value, index) => (
-                <span
+                <Die
                   key={index}
                   data-combat-die={value}
                   className="combat-roll-feedback__die"
                   role="img"
                   aria-label={t("diceResult.die", { index: index + 1, sides: roll.sides, value })}
-                >
-                  <span aria-hidden="true">{value}</span>
-                </span>
+                  value={value}
+                  sides={roll.sides}
+                  dice={roomMeta?.playerDice?.[roll.rollerPlayerId]}
+                />
               ))}
             </div>
             <div className="combat-roll-feedback__result">

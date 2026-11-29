@@ -8,6 +8,7 @@ import { SettingsDrawer } from "../../ui/SettingsDrawer";
 import { TacticalIcon } from "../../ui/TacticalIcon";
 import { getMinimalPlayerName, getMinimalRoundLabel } from "./MinimalBattleStatus";
 import { WaitingStatusBadge } from "../gameshell-content/components/WaitingRoomStage";
+import { PlayerMini } from "../../cosmetics/PlayerMini";
 
 const RulesModal = lazy(() =>
   import("../../components/RulesModal").then((module) => ({ default: module.RulesModal })),
@@ -110,7 +111,9 @@ export const MinimalTopBar: FC<{ vm: GameShellViewModel }> = ({ vm }) => {
                   : playerName(owner)
               }
             >
-              {playerName(owner)}
+              <PlayerMini username={vm.roomMeta?.playerUsernames?.[owner]}>
+                {playerName(owner)}
+              </PlayerMini>
             </strong>
           </span>
         ))}

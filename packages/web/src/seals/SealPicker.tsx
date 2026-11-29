@@ -11,6 +11,12 @@ import {
   useSealChoice,
   type SealId,
 } from "./seals";
+import { useCosmeticAccess } from "../cosmetics/ownership";
+import {
+  CosmeticCardState,
+  lockedCardProps,
+  useLockHint,
+} from "../cosmetics/CosmeticCardState";
 
 /**
  * The Figure Set's seal tab: every wax seal the player may stamp to accept a rated match. A
@@ -21,6 +27,8 @@ export function SealPicker() {
   const chosen = useSealChoice();
   const signedIn = useAuthStore((state) => state.status === "authenticated");
   const [saveFailed, setSaveFailed] = useState(false);
+  const access = useCosmeticAccess();
+  const lockHint = useLockHint();
 
   // The profile is the source of truth; this browser's copy follows it.
   useEffect(() => {
@@ -70,6 +78,7 @@ export function SealPicker() {
       <div className="figure-hero-grid figure-frame-grid">
         {SEAL_IDS.map((seal) => {
           const selected = chosen === seal;
+          const itemAccess = access("seal", seal);
           return (
             <button
               type="button"
@@ -77,23 +86,17 @@ export function SealPicker() {
               className="figure-hero-card figure-frame-card"
               data-testid={`seal-${seal}`}
               aria-pressed={selected}
-              onClick={() => choose(seal)}
+              {...lockedCardProps(itemAccess, lockHint(itemAccess))}
+              onClick={() => {
+                if (itemAccess.owned) choose(seal);
+              }}
             >
               <span className="seal-preview" aria-hidden="true">
                 <img src={SEAL_ART[seal]} alt="" draggable={false} />
               </span>
               <span className="figure-hero-caption">
                 <span className="figure-hero-name">{t(SEAL_LABEL_KEYS[seal])}</span>
-                <span className="figure-card-state">
-                  {selected ? (
-                    <span className="figure-selected">
-                      <span aria-hidden="true">✓ </span>
-                      {t("common.selected")}
-                    </span>
-                  ) : (
-                    " "
-                  )}
-                </span>
+                <CosmeticCardState selected={selected} access={itemAccess} />
               </span>
             </button>
           );

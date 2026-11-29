@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "版主已限制你的聊天。",
       "CHAT_REPORT_INVALID": "无法举报这条消息。",
       "CHAT_REPORT_LIMIT": "举报次数过多，请稍后再试。",
-      "CHAT_BLOCK_INVALID": "无法在此屏蔽该玩家。"
+      "CHAT_BLOCK_INVALID": "无法在此屏蔽该玩家。",
+      "CHAT_STICKER_LOCKED": "这张贴纸属于你尚未拥有的贴纸包。"
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "你刚刚发送过这条消息。",
       "RATE_LIMITED": "太快了：请等几秒。",
       "SEND_FAILED": "消息未发送。请重试。",
-      "CHAT_MUTED": "版主已限制你的聊天。"
+      "CHAT_MUTED": "版主已限制你的聊天。",
+      "STICKER_NOT_OWNED": "这张贴纸属于你尚未拥有的贴纸包。"
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "无充能",
     "consumesAction": "消耗行动",
     "consumesMove": "消耗移动",
-    "freeImpulse": "免费 / 脉冲"
+    "freeImpulse": "免费 / 脉冲",
+    "frameLivingGold": "流金",
+    "frameMoonlitArch": "月光拱门"
+  },
+  "essence": {
+    "name": "精华"
+  },
+  "regalia": {
+    "title": "徽仪",
+    "subtitle": "你在对战和个人资料中佩戴的一切。更改会立即保存。",
+    "slots": "徽仪栏位",
+    "mirror": "别人眼中的你",
+    "inBattle": "对战中",
+    "sealCaption": "排位挑战上的印章",
+    "diceCaption": "你掷的骰子",
+    "frameCaption": "棋子的边框",
+    "guest": "访客"
+  },
+  "shop": {
+    "kicker": "宝库",
+    "title": "商店",
+    "subtitle": "这里的一切都用精华购买，精华来自对战、每日任务和成就。",
+    "yourEssence": "你的精华",
+    "addEssence": "补充精华",
+    "loading": "正在打开商店…",
+    "loadFailed": "无法加载商店。",
+    "retry": "重试",
+    "relic": "本周圣物",
+    "relicTurns": "距离更换",
+    "relicTag": "动态 · {{kind}}",
+    "relicNote": "稀有的动态物品，只会偶尔回到商店。",
+    "daily": "今日柜台",
+    "dailyTurns": "距离上新",
+    "daysAndClock": "{{days}}天 {{clock}}",
+    "shelf": "常驻货架",
+    "shelfNote": "一直在售",
+    "filters": "按类型筛选",
+    "all": "全部",
+    "hideOwned": "隐藏已拥有",
+    "shelfEmpty": "这个货架上已经空了。",
+    "owned": "已拥有",
+    "wear": "装备",
+    "signInToBuy": "登录后购买",
+    "short": "还差 {{count}}",
+    "buy": "购买",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "购买{{kind}}？",
+    "boughtTitle": "现在归你了",
+    "keepsForever": "将永久归你所有。",
+    "boughtBody": "可在徽仪中随时装备。",
+    "now": "当前",
+    "price": "价格",
+    "after": "购买后剩余",
+    "cancel": "取消",
+    "buyFor": "以 {{price}} 购买",
+    "close": "关闭",
+    "wearInRegalia": "在徽仪中装备",
+    "errorShort": "精华不足。",
+    "errorUnavailable": "柜台已更新，此物品目前不在售。",
+    "errorOwned": "你已拥有此物品。",
+    "errorFailed": "购买未完成，未扣除任何精华，请重试。",
+    "packsTitle": "补充精华",
+    "packsBody": "商店里的一切都能通过游戏获得。礼包只是缩短路程，价格对所有人都一样。",
+    "packsSoon": "精华礼包稍后推出。",
+    "onlyToday": "仅限今日",
+    "vitrine": "陈列柜",
+    "candlesOut": "烛火将熄",
+    "packContents": "贴纸：{{count}}。每个贴纸包都有的情绪，以这位英雄自己的方式呈现，外加只属于这位英雄的贴纸。",
+    "look": "查看"
+  },
+  "achievements": {
+    "kicker": "个人资料",
+    "title": "成就",
+    "subtitle": "你在对战中的功绩。每项奖励一次精华，部分还附带物品。",
+    "backToProfile": "返回个人资料",
+    "loading": "正在翻开书册…",
+    "loadFailed": "无法加载成就。",
+    "categories": "成就分类",
+    "all": "全部",
+    "category": {
+      "victories": "胜利",
+      "bots": "人机对战",
+      "heroes": "英雄",
+      "ranks": "段位",
+      "secrets": "秘密"
+    },
+    "earned": "已获得",
+    "bookFilled": "书册已完成 {{percent}}%",
+    "ready": "可领取",
+    "readyHint": "这里有奖励待领取",
+    "readyCount": "待领取：{{count}}",
+    "claimAll": "全部领取",
+    "claimedNotice": "已领取 {{count}} 精华。",
+    "claimFailed": "无法领取奖励，请重试。",
+    "ranksNote": "任一模式首次达到该段位时发放",
+    "toClaim": "领取",
+    "inProgress": "进行中",
+    "claimed": "已领取",
+    "locked": "尚未开始",
+    "complete": "已完成",
+    "claimedOn": "✓ 领取于 {{date}}",
+    "itemReward": "奖励：{{kind}}“{{name}}”。",
+    "open": "翻开书册",
+    "entry": {
+      "first-blood": {
+        "name": "首胜",
+        "text": "赢下一场排位赛。"
+      },
+      "ten-victories": {
+        "name": "十场胜利",
+        "text": "击败玩家：{{count}} 次。"
+      },
+      "hundred-duels": {
+        "name": "百场对决",
+        "text": "与玩家对战：{{count}} 场。"
+      },
+      "fifty-rated-wins": {
+        "name": "五十场排位胜利",
+        "text": "排位胜利：{{count}} 场。"
+      },
+      "draft-master": {
+        "name": "轮抽大师",
+        "text": "轮抽胜利：{{count}} 场。"
+      },
+      "apprentice-bested": {
+        "name": "学徒落败",
+        "text": "击败机器人“学徒”。"
+      },
+      "sorcerer-bested": {
+        "name": "术士落败",
+        "text": "击败机器人“术士”。"
+      },
+      "archmage-shadow": {
+        "name": "大法师之影",
+        "text": "击败机器人“大法师”。"
+      },
+      "dragon-hunter": {
+        "name": "屠龙者",
+        "text": "击败大法师：{{count}} 次。"
+      },
+      "squad-scholar": {
+        "name": "阵容学者",
+        "text": "用不同英雄获胜：{{count}} 位。"
+      },
+      "squad-master": {
+        "name": "阵容大师",
+        "text": "用不同英雄获胜：{{count}} 位。"
+      },
+      "rank-full": {
+        "name": "满月",
+        "text": "定级后达到“满月”段位。"
+      },
+      "rank-eclipse": {
+        "name": "月蚀",
+        "text": "定级后达到“月蚀”段位。"
+      },
+      "rank-black-moon": {
+        "name": "黑月",
+        "text": "定级后达到“黑月”段位。"
+      },
+      "rank-nova": {
+        "name": "新星",
+        "text": "定级后达到“新星”段位。"
+      },
+      "rank-destiny": {
+        "name": "命运",
+        "text": "定级后达到“命运”段位。"
+      },
+      "sigil-knock": {
+        "name": "叩门之人",
+        "text": "连续七次叩击 FATE 印记。"
+      },
+      "hidden-scroll": {
+        "name": "不存在的一页",
+        "text": "找到规则书中不存在的那一页。"
+      },
+      "insomnia": {
+        "name": "失眠",
+        "text": "在狼之时，凌晨三点到四点之间进入游戏。"
+      },
+      "empty-pocket": {
+        "name": "囊中空空",
+        "text": "在商店里花光最后一滴精华。"
+      },
+      "three-doubles": {
+        "name": "双重命运",
+        "text": "一场对战中掷出三次对子。"
+      },
+      "silent-victory": {
+        "name": "无声的胜利",
+        "text": "不在聊天中说一个字击败一名玩家。"
+      },
+      "stalemate": {
+        "name": "僵局",
+        "text": "在双王同时倒下时打成平局。"
+      },
+      "apprentice-triumphs": {
+        "name": "青出于蓝",
+        "text": "输给学徒。"
+      },
+      "hero-devotee": {
+        "name": "死忠",
+        "text": "用同一位英雄连胜五场。"
+      },
+      "good-loser": {
+        "name": "输得漂亮",
+        "text": "失败后发送“打得好”贴纸。"
+      }
+    },
+    "secretName": "秘密条目",
+    "secretText": "达成后才会显示条件。",
+    "secretHidden": "隐藏"
+  },
+  "daily": {
+    "title": "每日任务",
+    "resetsIn": "距离新任务",
+    "loading": "正在读取今日任务…",
+    "loadFailed": "无法加载每日任务。",
+    "reroll": "更换任务",
+    "rerollLeft": "今天还可更换一次",
+    "rerollUsed": "今日更换次数已用完",
+    "rerollFailed": "无法更换任务，请重试。",
+    "paid": "已发放",
+    "swap": "更换",
+    "task": {
+      "play-3": "进行对战：{{count}} 场",
+      "beat-bot": "击败任意机器人",
+      "play-classic": "进行一场经典对战",
+      "win-1": "赢下一场对战",
+      "play-draft-2": "进行轮抽对战：{{count}} 场",
+      "play-rated": "进行一场排位赛",
+      "win-2": "赢下对战：{{count}} 场",
+      "win-rated": "赢下一场排位赛",
+      "beat-sorcerer": "击败术士或大法师"
+    }
+  },
+  "payout": {
+    "title": "获得的精华",
+    "ratingPeak": "新的分数峰值",
+    "ratingPeakNote": "每首次达到一个积分台阶即发放；定级后一次性发放以下全部",
+    "win": "战胜玩家",
+    "winNote": "当天前五场胜利每场 +20",
+    "daily": "完成每日任务",
+    "achievementsReady": "书中待领取的成就：{{count}}",
+    "openBook": "打开",
+    "total": "合计"
+  },
+  "secrets": {
+    "foundTitle": "发现了秘密条目",
+    "foundBody": "它在成就之书中等你。",
+    "openBook": "打开",
+    "scrollRune": "页边一枚淡淡的符文",
+    "scrollTitle": "不存在的一页",
+    "scrollP1": "据说，第一局 FATE 是由两个记不起自己名字的人下的。骰子滚了一整夜，却没有一枚棋子倒下。",
+    "scrollP2": "黎明时他们明白了：命运并不挑选胜者，它只等待第一个相信自己能胜过它的人。",
+    "scrollSign": "—— 摘自一本古老魔典的页边"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "只有摇曳烛火照亮的夜间书库。",
+    "moonBeyondTheClouds": "废墟上空的巨月，厚重的云从它身旁飘过。",
+    "awakenedRunes": "一块古老石板，其上的符记缓缓燃起赤金之光。",
+    "livingGold": "余烬爬行、火星飞溅的金色拱门。",
+    "moonlitArch": "一道月光沿着线条滑过的拱门。",
+    "crimsonVeins": "裂缝中跳动着赤光的黑曜石。",
+    "archivistsGrimoire": "摊开在档案员案头、等待下一页的魔典。",
+    "lilySanctuary": "百合与烛火的残破圣所，石雕圣女向静池倾倒清水。",
+    "sunSanctuary": "沐浴在落日低垂金光中的圣所。"
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "成就",
+      "shop": "商店",
+      "achievementHint": "通过成就解锁",
+      "shopHint": "可在商店用精华购买"
+    },
+    "stickers": "贴纸",
+    "stickerPreview": "贴纸",
+    "none": "无",
+    "signInHint": "登录后，其他人才能看到你的选择。",
+    "saveFailed": "无法保存，请重试。",
+    "cardUnavailable": "无法加载该玩家。",
+    "ratedGames": "排位赛",
+    "tab": {
+      "dice": "骰子",
+      "backdrop": "背景",
+      "title": "称号",
+      "sticker": "贴纸"
+    },
+    "subtitle": {
+      "dice": "你投掷的骰子，双方都能看到",
+      "backdrop": "你的个人资料和玩家卡片后的图片",
+      "title": "你名字下方的称号",
+      "sticker": "可在对局聊天和私信中发送的贴纸"
+    },
+    "dice": {
+      "bone": "骨",
+      "obsidian": "黑曜石",
+      "amber": "琥珀",
+      "runestone": "符文石",
+      "bloodIron": "血铁",
+      "moonsilver": "月银",
+      "crimsonVeins": "赤脉"
+    },
+    "backdrop": {
+      "grimoire": "魔法书",
+      "stainedGlass": "彩绘玻璃",
+      "nightLibrary": "夜之图书馆",
+      "emberForge": "余烬熔炉",
+      "moonSanctum": "月之圣所",
+      "serpentMarsh": "蛇之沼泽",
+      "candlelitArchive": "档案员的烛火",
+      "moonBeyondTheClouds": "云后之月",
+      "awakenedRunes": "苏醒的符文",
+      "archivistsGrimoire": "档案员的魔典",
+      "lilySanctuary": "百合圣所",
+      "sunSanctuary": "太阳圣所"
+    },
+    "title": {
+      "wanderer": "流浪者",
+      "keeperOfTheNightPact": "夜之盟约守护者",
+      "dragonHunter": "屠龙者",
+      "readerOfRunes": "符文解读者",
+      "ironOath": "钢铁誓言",
+      "ashWalker": "行于灰烬者",
+      "crownedInEmber": "余烬加冕者",
+      "voiceOfTheArcane": "奥术之声",
+      "knockerAtTheSeal": "叩门之人",
+      "nightWatch": "守夜人"
+    },
+    "sticker": {
+      "greetings": "你好",
+      "wellPlayed": "打得好",
+      "wow": "哇",
+      "oops": "哎呀",
+      "thinking": "嗯…",
+      "threat": "小心",
+      "laugh": "哈！",
+      "salute": "敬礼"
+    },
+    "emotion": {
+      "greetings": "你好",
+      "thanks": "谢谢",
+      "wellPlayed": "打得好",
+      "goodGame": "GG",
+      "oops": "哎呀",
+      "laugh": "哈！",
+      "thinking": "嗯…",
+      "wow": "哇",
+      "threat": "小心",
+      "sad": "难过",
+      "salute": "敬礼",
+      "waiting": "该你了？"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "永恒之枪",
+        "huginn": "福金的低语",
+        "muninn": "穆宁记得",
+        "sleipnir": "斯雷普尼尔",
+        "oneEyedWink": "独眼眨眼",
+        "runes": "解读符文",
+        "meadHorn": "一角蜂蜜酒",
+        "valhalla": "前往英灵殿！",
+        "ragnarok": "诸神黄昏"
+      },
+      "loki": {
+        "illusoryDouble": "幻影分身",
+        "shapeshift": "变形",
+        "sneak": "蹑手蹑脚",
+        "mischief": "恶作剧",
+        "crocodileTears": "鳄鱼的眼泪",
+        "salmon": "化鲑而逃",
+        "wildfire": "野火",
+        "mistletoe": "槲寄生",
+        "loadedDice": "灌铅骰子"
+      },
+      "vladTepes": {
+        "stake": "木桩",
+        "intimidate": "威慑",
+        "stakeForest": "木桩之林",
+        "commander": "统帅",
+        "dragonOrder": "龙骑士团",
+        "goblet": "只是果汁",
+        "bat": "蝙蝠",
+        "coffinNap": "棺材小憩",
+        "sunlight": "阳光太刺眼"
+      },
+      "genghisKhan": {
+        "mongolCharge": "蒙古冲锋",
+        "khansDecree": "可汗诏令",
+        "parthianShot": "回身一箭",
+        "tough": "坚如草原",
+        "steppeLegend": "草原传奇",
+        "yurt": "温暖的蒙古包",
+        "kumis": "马奶酒",
+        "goldenEagle": "金雕",
+        "mapOfTheWorld": "这些全归我"
+      },
+      "lechy": {
+        "lantern": "跟着光走",
+        "signpost": "走错路了",
+        "storm": "林中风暴",
+        "giant": "比松树还高",
+        "stumpDisguise": "只是个树桩",
+        "mushroom": "蘑菇伞",
+        "owl": "猫头鹰朋友",
+        "backwardLapti": "反穿草鞋",
+        "echo": "林间回声"
+      },
+      "donKihote": {
+        "windmill": "冲向风车",
+        "sorrowfulCountenance": "愁容骑士",
+        "madness": "光荣的疯狂",
+        "barberBasin": "曼布里诺头盔",
+        "rocinante": "罗西南多",
+        "dulcinea": "为了杜尔西内娅",
+        "romances": "骑士小说看多了",
+        "bandaged": "浑身绷带",
+        "knighting": "我封你为骑士"
+      },
+      "artemida": {
+        "bullseye": "正中靶心",
+        "moonlight": "月光",
+        "silverCrescent": "银色新月",
+        "leap": "穿林而过",
+        "hidden": "潜伏",
+        "hind": "金角牝鹿",
+        "hound": "猎犬",
+        "emptyQuiver": "箭用完了",
+        "stargazing": "仰望星空"
+      }
+    },
+    "stickerPack": "贴纸包",
+    "stickerPacks": "贴纸包",
+    "stickerFreeSet": "免费套装",
+    "stickerPackLocked": "{{pack}} — 贴纸：{{count}}。商店有售。",
+    "stickerPackToShop": "前往商店",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "规则书",

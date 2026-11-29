@@ -1,5 +1,6 @@
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
+import { STICKER_IDS } from "rules";
 import type { FastifyInstance } from "fastify";
 import { AuthError } from "../auth/authErrors";
 import { accessTokenPreHandler } from "../auth/authMiddleware";
@@ -14,7 +15,10 @@ import { userIdParamsSchema } from "./friendRoutes";
 import { CHAT_REPORT_COMMENT_MAX, CHAT_REPORT_REASONS } from "../chat/roomChat";
 
 /** Length is checked after normalization; this bound only keeps junk out. */
-export const directMessageBodySchema = z.object({ text: z.string().max(4000) }).strict();
+/** Words, or a sticker instead of them (then text is left out or empty). */
+export const directMessageBodySchema = z
+  .object({ text: z.string().max(4000).optional(), sticker: z.enum(STICKER_IDS).optional() })
+  .strict();
 export const directMessageHistoryQuerySchema = z.object({ before: z.string().uuid().optional() }).strict();
 
 export const directMessageReportSchema = z
@@ -134,7 +138,7 @@ export async function messageRoutes(
             ...protectedErrors,
             ...notFound,
             400: ["VALIDATION_ERROR", "MESSAGE_SELF", "MESSAGE_EMPTY", "MESSAGE_TOO_LONG"],
-            403: ["ACCOUNT_BLOCKED", "MESSAGE_NOT_ALLOWED", "CHAT_MUTED"],
+            403: ["ACCOUNT_BLOCKED", "MESSAGE_NOT_ALLOWED", "CHAT_MUTED", "STICKER_NOT_OWNED"],
             409: ["MESSAGE_DUPLICATE"],
             429: ["RATE_LIMITED"],
           },
@@ -144,9 +148,9 @@ export async function messageRoutes(
     },
     async (request, reply) => {
       const { userId } = parseInput(userIdParamsSchema, request.params);
-      const { text } = parseInput(directMessageBodySchema, request.body);
+      const { text, sticker } = parseInput(directMessageBodySchema, request.body);
       reply.code(201);
-      return options.messages().send(me(request), userId, text);
+      return options.messages().send(me(request), userId, text ?? "", sticker);
     },
   );
 

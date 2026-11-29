@@ -21,6 +21,8 @@ import {
 import type { PublicProfile } from "./types";
 import { PresenceLine } from "../friends/PresenceLine";
 import { presenceApi } from "../friends/friendStore";
+import { titleLabelKey } from "../cosmetics/catalog";
+import { BackdropMotion, useBackdropStill } from "../cosmetics/motion";
 
 export function publicProfilePath(username: string) {
   return `/users/${encodeURIComponent(username)}`;
@@ -78,6 +80,7 @@ export function ProfileOverview({
   /** Shown after the recent matches, e.g. the private block. */
   children?: ReactNode;
 }) {
+  const backdropStill = useBackdropStill(profile.backdrop);
   const { t, language } = useI18n();
   const ranks = useProfileRanks(profile.id, revision);
   const histories = useProfileResource(profile.id, revision, loadRatingHistories);
@@ -98,7 +101,20 @@ export function ProfileOverview({
   const avatar = <Avatar {...profile} arch />;
   return (
     <div className="profile-overview">
-      <header className="profile-hero" data-testid="profile-hero">
+      {/* The player's chosen picture over the head of the page, fading into the leaf. */}
+      <header
+        className="profile-hero"
+        data-testid="profile-hero"
+        data-backdrop={profile.backdrop ?? undefined}
+        style={
+          profile.backdrop
+            ? ({
+                "--profile-backdrop": backdropStill,
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        <BackdropMotion backdrop={profile.backdrop} />
         <GrimoireHead
           portrait={
             onAvatarClick ? (
@@ -121,6 +137,11 @@ export function ProfileOverview({
           }
           name={<span dir="auto">{profile.displayName || profile.username}</span>}
         >
+          {profile.title ? (
+            <p className="profile-hero__title" data-testid="profile-title">
+              <span className="player-title">{t(titleLabelKey(profile.title))}</span>
+            </p>
+          ) : null}
           <div className="profile-hero__meta">
             <p dir="auto">@{profile.username}</p>
             <p>

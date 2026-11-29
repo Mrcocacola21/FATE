@@ -10,9 +10,20 @@ import { getGameModeName } from "../../../modes/modeLabels";
 import { getHeroDisplayName } from "../../../i18n/displayMetadata";
 import { FALLBACK_TOKEN, getTokenArchSrc } from "../../../catalog/tokens";
 import { useHeroes } from "../../../figures/useHeroes";
+import { PlayerMini } from "../../../cosmetics/PlayerMini";
+import { BACKDROP_ART, isBackdropId, useOwnCosmetics } from "../../../cosmetics/catalog";
+import { BackdropMotion } from "../../../cosmetics/motion";
 
 // The web bundle imports only types from "rules"; the class order is mirrored here.
-const ARMY_ORDER: UnitClass[] = ["knight", "spearman", "rider", "archer", "assassin", "trickster", "berserker"];
+const ARMY_ORDER: UnitClass[] = [
+  "knight",
+  "spearman",
+  "rider",
+  "archer",
+  "assassin",
+  "trickster",
+  "berserker",
+];
 
 function other(player: PlayerId): PlayerId {
   return player === "P1" ? "P2" : "P1";
@@ -46,6 +57,10 @@ export function LobbySeat({ vm, seat }: { vm: GameShellViewModel; seat: PlayerId
   // Ready is a seal pressed into the seat: the player's own as chosen here, the opponent's as the
   // room tells it. Pressing it raises a whirl of runes; taking it back lifts it off.
   const ownSeal = useSealChoice();
+  // The player's picture behind their seat; your own as chosen here, theirs as the room tells it.
+  const ownBackdrop = useOwnCosmetics().backdrop;
+  const backdropId = mine ? ownBackdrop : meta?.playerBackdrops?.[seat];
+  const backdrop = taken && isBackdropId(backdropId) ? backdropId : null;
   const seal = mine ? ownSeal : sealOrDefault(meta?.playerSeals?.[seat]);
   const wasReady = useRef(ready);
   useEffect(() => {
@@ -60,11 +75,21 @@ export function LobbySeat({ vm, seat }: { vm: GameShellViewModel; seat: PlayerId
     <div
       ref={root}
       className="lobby-seat"
+      data-backdrop={backdrop ?? undefined}
       data-taken={taken || undefined}
       data-mine={mine || undefined}
       data-ready={(taken && ready) || undefined}
       data-testid={`lobby-seat-${seat}`}
     >
+      {/* The player's picture is the seat itself: a plate at the picture's own 8:3 shape. */}
+      <span
+        className="lobby-seat__backdrop"
+        aria-hidden="true"
+        data-empty={!backdrop || undefined}
+        style={backdrop ? { backgroundImage: `url("${BACKDROP_ART[backdrop]}")` } : undefined}
+      >
+        <BackdropMotion backdrop={backdrop} />
+      </span>
       <span className="lobby-seat__arch" aria-hidden="true">
         {name ? (
           <Avatar
@@ -77,32 +102,36 @@ export function LobbySeat({ vm, seat }: { vm: GameShellViewModel; seat: PlayerId
           <span className="lobby-seat__empty">+</span>
         )}
       </span>
-      <span className="lobby-seat__kicker">
-        {seat}
-        {mine ? ` · ${t("competitive.you")}` : ""}
-        {vm.view?.hostPlayerId === seat ? ` · ${t("roles.host")}` : ""}
-      </span>
-      <strong className="lobby-seat__name" dir="auto">
-        {name ?? t("customLobby.emptySeat")}
-      </strong>
-      {rating != null && (
-        <span className="lobby-seat__rating">
-          {t("matchmaking.rating")} {Math.round(rating)}
+      <span className="lobby-seat__who">
+        <span className="lobby-seat__kicker">
+          {seat}
+          {mine ? ` · ${t("competitive.you")}` : ""}
+          {vm.view?.hostPlayerId === seat ? ` · ${t("roles.host")}` : ""}
         </span>
-      )}
-      {(taken || meta?.origin === "MATCHMAKING") && (
-        <span className="lobby-seat__readiness">
-          {/* A dashed place for the seal; being ready presses the player's seal into it. */}
-          <span
-            className="lobby-seat__seal"
-            aria-hidden="true"
-            data-testid={`lobby-seat-seal-${seat}`}
-          >
-            {taken ? <img src={SEAL_ART[seal]} alt="" draggable={false} /> : null}
+        <strong className="lobby-seat__name" dir="auto">
+          <PlayerMini username={meta?.playerUsernames?.[seat]}>
+            {name ?? t("customLobby.emptySeat")}
+          </PlayerMini>
+        </strong>
+        {rating != null && (
+          <span className="lobby-seat__rating">
+            {t("matchmaking.rating")} {Math.round(rating)}
           </span>
-          <span className="lobby-seat__state">{state}</span>
-        </span>
-      )}
+        )}
+        {(taken || meta?.origin === "MATCHMAKING") && (
+          <span className="lobby-seat__readiness">
+            {/* A dashed place for the seal; being ready presses the player's seal into it. */}
+            <span
+              className="lobby-seat__seal"
+              aria-hidden="true"
+              data-testid={`lobby-seat-seal-${seat}`}
+            >
+              {taken ? <img src={SEAL_ART[seal]} alt="" draggable={false} /> : null}
+            </span>
+            <span className="lobby-seat__state">{state}</span>
+          </span>
+        )}
+      </span>
     </div>
   );
 }
@@ -147,7 +176,13 @@ function useWaitingStatus(vm: GameShellViewModel) {
 }
 
 /** Whom the room waits for, as one badge; on the desktop it sits in the head of the match. */
-export function WaitingStatusBadge({ vm, className = "" }: { vm: GameShellViewModel; className?: string }) {
+export function WaitingStatusBadge({
+  vm,
+  className = "",
+}: {
+  vm: GameShellViewModel;
+  className?: string;
+}) {
   const { status, ready } = useWaitingStatus(vm);
   const opponent = vm.seat ? other(vm.seat) : null;
   return (
@@ -270,7 +305,11 @@ function ArmyStrip({ vm }: { vm: GameShellViewModel }) {
             <li key={unit.class} className="waiting-army__hero">
               <span className="waiting-army__arch" aria-hidden="true">
                 {/* Base figures have no portrait: the arch carries the name's initial. */}
-                {token === FALLBACK_TOKEN ? <span>{Array.from(name)[0]}</span> : <img src={token} alt="" />}
+                {token === FALLBACK_TOKEN ? (
+                  <span>{Array.from(name)[0]}</span>
+                ) : (
+                  <img src={token} alt="" />
+                )}
               </span>
               <span className="waiting-army__text">
                 <small>{t(`classes.${unit.class}`)}</small>
@@ -306,7 +345,12 @@ export function WaitingRoomStage({
     void writeWithRunes(stage.current?.querySelector(".waiting-stage__title"), { tone: "gold" });
   }, []);
   return (
-    <section ref={stage} className="waiting-stage" aria-labelledby="waiting-stage-title" data-testid="waiting-stage">
+    <section
+      ref={stage}
+      className="waiting-stage"
+      aria-labelledby="waiting-stage-title"
+      data-testid="waiting-stage"
+    >
       <div className="waiting-stage__duel-area">
         <header className="waiting-stage__head">
           <p className="waiting-stage__kicker">{t("game.stagingRoom")}</p>

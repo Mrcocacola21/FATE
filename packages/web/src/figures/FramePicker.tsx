@@ -4,7 +4,6 @@ import { profileApi } from "../api/profileApi";
 import { useAuthStore } from "../auth/authStore";
 import { useI18n } from "../i18n";
 import {
-  FRAME_ART,
   FRAME_IDS,
   FRAME_LABEL_KEYS,
   loadFrameChoice,
@@ -12,6 +11,13 @@ import {
   useFrameChoice,
   type FrameId,
 } from "./frames";
+import { useCosmeticAccess } from "../cosmetics/ownership";
+import { FrameArt } from "../cosmetics/motion";
+import {
+  CosmeticCardState,
+  lockedCardProps,
+  useLockHint,
+} from "../cosmetics/CosmeticCardState";
 
 /**
  * The Figure Set's frame tab: every frame previewed on one of the player's own figures. A signed-in
@@ -24,6 +30,8 @@ export function FramePicker({ previewHeroId }: { previewHeroId: string }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const art = getTokenArchSrc(previewHeroId);
   const options: Array<FrameId | null> = [null, ...FRAME_IDS];
+  const access = useCosmeticAccess();
+  const lockHint = useLockHint();
 
   // The profile is the source of truth; this browser's copy follows it.
   useEffect(() => {
@@ -74,6 +82,7 @@ export function FramePicker({ previewHeroId }: { previewHeroId: string }) {
         {options.map((frame) => {
           const selected = chosen === frame;
           const label = frame ? t(FRAME_LABEL_KEYS[frame]) : t("figureSet.frameNone");
+          const itemAccess = access("frame", frame);
           return (
             <button
               type="button"
@@ -81,28 +90,22 @@ export function FramePicker({ previewHeroId }: { previewHeroId: string }) {
               className="figure-hero-card figure-frame-card"
               data-testid={`frame-${frame ?? "none"}`}
               aria-pressed={selected}
-              onClick={() => choose(frame)}
+              {...lockedCardProps(itemAccess, lockHint(itemAccess))}
+              onClick={() => {
+                if (itemAccess.owned) choose(frame);
+              }}
             >
               <span
                 className="frame-preview"
-                data-framed={frame ? "true" : undefined}
+                data-framed={frame ?? undefined}
                 aria-hidden="true"
               >
                 <img className="frame-preview__art" src={art} alt="" />
-                {frame && <img className="frame-preview__frame" src={FRAME_ART[frame]} alt="" />}
+                {frame && <FrameArt frame={frame} className="frame-preview__frame" />}
               </span>
               <span className="figure-hero-caption">
                 <span className="figure-hero-name">{label}</span>
-                <span className="figure-card-state">
-                  {selected ? (
-                    <span className="figure-selected">
-                      <span aria-hidden="true">✓ </span>
-                      {t("common.selected")}
-                    </span>
-                  ) : (
-                    " "
-                  )}
-                </span>
+                <CosmeticCardState selected={selected} access={itemAccess} />
               </span>
             </button>
           );

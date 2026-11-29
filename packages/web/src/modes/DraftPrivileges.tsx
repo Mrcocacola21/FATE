@@ -3,6 +3,8 @@ import type { DraftPhase, DraftState, PlayerId, RuleDeclarationId } from "rules"
 import { useI18n, type Translate } from "../i18n";
 import { conjure, glow, magicCircle, streamRunes, writeWithRunes } from "../features/runes/runeMagic";
 import type { DraftClientChoice } from "../ws";
+import { Die as FateDie } from "../cosmetics/Die";
+import { useGameStore } from "../store";
 import {
   RULE_DECLARATION_IDS,
   RuleDeclarationChoiceView,
@@ -76,11 +78,17 @@ function ChoiceCards<T extends string>({
   );
 }
 
-function Die({ value }: { value: number | null }) {
+/** A privilege die in the roller's own material; before the roll it shows a question mark. */
+function Die({ value, dice }: { value: number | null; dice?: string | null }) {
   return (
-    <span className="draft-prep__die" data-empty={value === null || undefined}>
+    <FateDie
+      className="draft-prep__die"
+      data-empty={value === null || undefined}
+      value={value ?? null}
+      dice={dice}
+    >
       {value ?? "?"}
-    </span>
+    </FateDie>
   );
 }
 
@@ -102,6 +110,8 @@ export function DraftPrivileges({
   clientLog: string[];
   onChoice: (choice: DraftClientChoice) => void;
 }) {
+  // Each player's privilege dice are their own material, as in battle.
+  const roomDice = useGameStore((state) => state.roomMeta?.playerDice);
   const { t } = useI18n();
   const privileges = draft.privileges!;
   const [submission, setSubmission] = useState<{ history: number; log: number } | null>(null);
@@ -217,8 +227,8 @@ export function DraftPrivileges({
                   {names[player]}
                 </strong>
                 <span className="draft-prep__dice" aria-label={dice ? t("draftPrep.rolled", { value: dice[0] + dice[1] }) : t("draftPrep.notRolled")}>
-                  <Die value={dice?.[0] ?? null} />
-                  <Die value={dice?.[1] ?? null} />
+                  <Die value={dice?.[0] ?? null} dice={roomDice?.[player]} />
+                  <Die value={dice?.[1] ?? null} dice={roomDice?.[player]} />
                 </span>
                 <span className="draft-prep__sum">{dice ? dice[0] + dice[1] : "—"}</span>
               </div>

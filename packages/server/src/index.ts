@@ -23,6 +23,7 @@ import { isAllowedOrigin } from "./origin";
 import { disconnectDatabase } from "./db/client";
 import { authRoutes } from "./routes/authRoutes";
 import { profileRoutes } from "./routes/profileRoutes";
+import { economyRoutes } from "./routes/economyRoutes";
 import { friendRoutes } from "./routes/friendRoutes";
 import { notificationRoutes } from "./routes/notificationRoutes";
 import { NotificationRepository } from "./repositories/notificationRepository";
@@ -34,6 +35,9 @@ import { inviteRoutes } from "./routes/inviteRoutes";
 import { messageRoutes } from "./routes/messageRoutes";
 import { DirectMessageRepository } from "./repositories/directMessageRepository";
 import { DirectMessageService } from "./services/directMessageService";
+import { CosmeticInventoryService } from "./services/cosmeticInventoryService";
+import { CosmeticInventoryRepository } from "./repositories/cosmeticInventoryRepository";
+import { freeStickersOnly, type StickerOwnership } from "./chat/stickerOwnership";
 import { ChatModerationService, noChatModeration } from "./services/chatModerationService";
 import { ChatReportRepository } from "./repositories/chatReportRepository";
 import { matchRoutes } from "./routes/matchRoutes";
@@ -88,6 +92,7 @@ export async function buildServer(
     finishedRoom?: (roomId: string) => Promise<boolean>;
     chatBlocks?: ChatBlockLookup;
     chatModeration?: import("./services/chatModerationService").ChatModeration;
+    stickerOwnership?: StickerOwnership;
   } = {},
 ) {
   const observability = readObservabilityConfig();
@@ -153,6 +158,18 @@ export async function buildServer(
   let moderationService: ChatModerationService | undefined;
   const chatModeration = () =>
     (moderationService ??= new ChatModerationService(new ChatReportRepository(), connections, undefined, server.log));
+  // Who may send which sticker: the free ones are everyone's, a pack's need the pack.
+  let stickerInventory: CosmeticInventoryService | undefined;
+  const stickerOwnership: StickerOwnership =
+    options.stickerOwnership ??
+    (options.matchPersistence
+      ? freeStickersOnly
+      : {
+          ownsSticker: (userId, sticker) =>
+            (stickerInventory ??= new CosmeticInventoryService(
+              new CosmeticInventoryRepository(),
+            )).ownsSticker(userId, sticker),
+        });
   let directMessages: DirectMessageService | undefined;
   const directMessageService = () =>
     (directMessages ??= new DirectMessageService(
@@ -163,6 +180,7 @@ export async function buildServer(
       undefined,
       server.log,
       chatModeration(),
+      stickerOwnership,
     ));
   let notifications: NotificationService | undefined;
   const notificationService = () =>
@@ -272,6 +290,7 @@ export async function buildServer(
   await server.register(matchmakingRoutes, { prefix: "/api", identity, matchmaking });
   await server.register(botRoutes, { prefix: "/api", identity, matchmaking, lifecycle });
   await server.register(profileRoutes, { prefix: "/api" });
+  await server.register(economyRoutes, { prefix: "/api" });
   await server.register(friendRoutes, {
     prefix: "/api",
     presence: presence.presenceFor.bind(presence),
@@ -324,6 +343,7 @@ export async function buildServer(
       (options.matchPersistence
         ? noChatModeration
         : { mutedUntil: (userId) => chatModeration().mutedUntil(userId), report: (input) => chatModeration().report(input) }),
+    stickerOwnership,
   );
 
   return server;

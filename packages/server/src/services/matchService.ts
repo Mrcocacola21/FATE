@@ -3,6 +3,7 @@ import { matchTypeFromRated, type MatchType } from "../matches/matchType";
 import { isBotDifficulty, type BotDifficulty } from "../bot/types";
 import { isDeepStrictEqual } from "node:util";
 import { RatingService } from "./ratingService";
+import type { RewardService } from "./rewardService";
 import type { InitialMatchConfig } from "../replay/initialState";
 import { MatchActionRepository } from "../repositories/matchActionRepository";
 import type { AcceptedActionRecord } from "../persistence/acceptedAction";
@@ -101,6 +102,31 @@ export class MatchService {
     private ratings?: Pick<RatingService, "processRatedMatch">,
   ) {
     this.actions = actions;
+  }
+
+  private rewards?: Pick<RewardService, "settleAll">;
+
+  /** Daily tasks and rating peaks are paid once a match is final; production wires this in. */
+  useRewards(rewards: Pick<RewardService, "settleAll">): this {
+    this.rewards = rewards;
+    return this;
+  }
+
+  /**
+   * Pays what the finished match earned. A failure here never undoes the result: every payment
+   * is idempotent, and the player's next look at their daily tasks settles anything still owed.
+   */
+  private async settleRewards(matchId: string, participants: ReadonlyArray<{ userId: string | null }>) {
+    if (!this.rewards) return;
+    const userIds = participants.map((p) => p.userId).filter((id): id is string => id !== null);
+    try {
+      await this.rewards.settleAll(userIds);
+    } catch (error) {
+      this.logger.error(
+        { event: "match:rewards_failed", matchId, error: error instanceof Error ? error.message : String(error) },
+        "Could not settle match rewards",
+      );
+    }
   }
 
   appendAcceptedAction(record: AcceptedActionRecord): Promise<void> {
@@ -259,6 +285,7 @@ export class MatchService {
       });
       await this.ratings.processRatedMatch(matchId);
     }
+    await this.settleRewards(matchId, canonical.participants);
     return toMatchDetails(canonical);
   }
 

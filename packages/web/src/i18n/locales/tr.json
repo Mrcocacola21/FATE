@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "Bir moderatör sohbetini kısıtladı.",
       "CHAT_REPORT_INVALID": "Bu mesaj şikâyet edilemez.",
       "CHAT_REPORT_LIMIT": "Çok fazla şikâyet. Daha sonra tekrar dene.",
-      "CHAT_BLOCK_INVALID": "Bu oyuncu buradan engellenemez."
+      "CHAT_BLOCK_INVALID": "Bu oyuncu buradan engellenemez.",
+      "CHAT_STICKER_LOCKED": "Bu çıkartma sahip olmadığın bir paketten."
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "Bunu az önce gönderdin.",
       "RATE_LIMITED": "Çok hızlı: birkaç saniye bekle.",
       "SEND_FAILED": "Mesaj gönderilemedi. Tekrar dene.",
-      "CHAT_MUTED": "Bir moderatör sohbetini kısıtladı."
+      "CHAT_MUTED": "Bir moderatör sohbetini kısıtladı.",
+      "STICKER_NOT_OWNED": "Bu çıkartma sahip olmadığın bir paketten."
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "Yük yok",
     "consumesAction": "Eylem tüketir",
     "consumesMove": "Hareket tüketir",
-    "freeImpulse": "Ücretsiz / İmpuls"
+    "freeImpulse": "Ücretsiz / İmpuls",
+    "frameLivingGold": "Canlı Altın",
+    "frameMoonlitArch": "Ay Işığı Kemeri"
+  },
+  "essence": {
+    "name": "Öz"
+  },
+  "regalia": {
+    "title": "Nişanlar",
+    "subtitle": "Savaşta ve profilde taşıdığın her şey. Değişiklikler hemen kaydedilir.",
+    "slots": "Nişan yuvaları",
+    "mirror": "Başkaları seni böyle görür",
+    "inBattle": "Savaşta",
+    "sealCaption": "Dereceli meydan okumadaki mühür",
+    "diceCaption": "Attığın zarlar",
+    "frameCaption": "Figürlerinin çerçevesi",
+    "guest": "Misafir"
+  },
+  "shop": {
+    "kicker": "Hazine",
+    "title": "Dükkân",
+    "subtitle": "Buradaki her şey maçlarda, günlük görevlerde ve başarımlarda kazanılan özle alınır.",
+    "yourEssence": "Özün",
+    "addEssence": "Öz ekle",
+    "loading": "Dükkân açılıyor…",
+    "loadFailed": "Dükkân yüklenemedi.",
+    "retry": "Tekrar dene",
+    "relic": "Haftanın kalıntısı",
+    "relicTurns": "Değişmesine",
+    "relicTag": "Animasyonlu · {{kind}}",
+    "relicNote": "Nadir, animasyonlu bir parça. Dükkâna yalnızca arada bir döner.",
+    "daily": "Bugün tezgâhta",
+    "dailyTurns": "Yeni ürünlere",
+    "daysAndClock": "{{days}} g {{clock}}",
+    "shelf": "Sabit raf",
+    "shelfNote": "Her zaman satışta",
+    "filters": "Türe göre süz",
+    "all": "Tümü",
+    "hideOwned": "Alınanları gizle",
+    "shelfEmpty": "Bu rafta bir şey kalmadı.",
+    "owned": "Zaten senin",
+    "wear": "Kuşan",
+    "signInToBuy": "Satın almak için giriş yap",
+    "short": "{{count}} eksik",
+    "buy": "Satın al",
+    "discount": "−%{{percent}}",
+    "confirmTitle": "Satın al: {{kind}}?",
+    "boughtTitle": "Artık senin",
+    "keepsForever": "Sonsuza dek senin kalır.",
+    "boughtBody": "Nişanlar'da bul ve istediğin zaman kuşan.",
+    "now": "Şimdi",
+    "price": "Fiyat",
+    "after": "Kalacak",
+    "cancel": "Vazgeç",
+    "buyFor": "{{price}} karşılığında al",
+    "close": "Kapat",
+    "wearInRegalia": "Nişanlar'da kuşan",
+    "errorShort": "Yeterli özün yok.",
+    "errorUnavailable": "Tezgâh değişti; bu ürün şu an satışta değil.",
+    "errorOwned": "Bu ürün zaten sende.",
+    "errorFailed": "Satın alma tamamlanmadı. Hiçbir şey düşülmedi; tekrar dene.",
+    "packsTitle": "Öz ekle",
+    "packsBody": "Dükkândaki her şey oynayarak kazanılabilir. Paketler yalnızca yolu kısaltır; fiyatlar herkes için aynıdır.",
+    "packsSoon": "Öz paketleri daha sonra gelecek.",
+    "onlyToday": "Yalnızca bugün",
+    "vitrine": "Vitrin",
+    "candlesOut": "mumlar sönecek",
+    "packContents": "Çıkartma: {{count}}. Her pakette olan duygular bu kahramanın kendi tarzında, ayrıca yalnızca ona ait çıkartmalar.",
+    "look": "Göz at"
+  },
+  "achievements": {
+    "kicker": "Profil",
+    "title": "Başarımlar",
+    "subtitle": "Maçlarındaki başarılar. Her biri bir kez öz verir, bazıları bir eşya da.",
+    "backToProfile": "Profile dön",
+    "loading": "Kitap açılıyor…",
+    "loadFailed": "Başarımlar yüklenemedi.",
+    "categories": "Başarım kategorileri",
+    "all": "Tümü",
+    "category": {
+      "victories": "Zaferler",
+      "bots": "Botlara karşı",
+      "heroes": "Kahramanlar",
+      "ranks": "Rütbeler",
+      "secrets": "Sırlar"
+    },
+    "earned": "Kazanılan",
+    "bookFilled": "Kitap %{{percent}} dolu",
+    "ready": "Almaya hazır",
+    "readyHint": "Burada bir ödül bekliyor",
+    "readyCount": "Alınacak: {{count}}",
+    "claimAll": "Hepsini al",
+    "claimedNotice": "Alınan öz: {{count}}.",
+    "claimFailed": "Ödül alınamadı. Tekrar dene.",
+    "ranksNote": "Herhangi bir biçimde rütbeye ilk ulaştığında verilir",
+    "toClaim": "al",
+    "inProgress": "Devam ediyor",
+    "claimed": "Alındı",
+    "locked": "Henüz başlanmadı",
+    "complete": "Tamamlandı",
+    "claimedOn": "✓ {{date}} tarihinde alındı",
+    "itemReward": "Ödül: {{kind}} “{{name}}”.",
+    "open": "Kitabı aç",
+    "entry": {
+      "first-blood": {
+        "name": "İlk Kan",
+        "text": "Dereceli bir maç kazan."
+      },
+      "ten-victories": {
+        "name": "On Zafer",
+        "text": "Oyunculara karşı galibiyet: {{count}}."
+      },
+      "hundred-duels": {
+        "name": "Yüz Düello",
+        "text": "Oyunculara karşı maç: {{count}}."
+      },
+      "fifty-rated-wins": {
+        "name": "Elli Dereceli Galibiyet",
+        "text": "Dereceli galibiyet: {{count}}."
+      },
+      "draft-master": {
+        "name": "Draft Ustası",
+        "text": "Draft galibiyeti: {{count}}."
+      },
+      "apprentice-bested": {
+        "name": "Çırak Yenildi",
+        "text": "“Çırak” botunu yen."
+      },
+      "sorcerer-bested": {
+        "name": "Büyücü Yenildi",
+        "text": "“Büyücü” botunu yen."
+      },
+      "archmage-shadow": {
+        "name": "Başbüyücünün Gölgesi",
+        "text": "“Başbüyücü” botunu yen."
+      },
+      "dragon-hunter": {
+        "name": "Ejderha Avcısı",
+        "text": "Başbüyücüye karşı galibiyet: {{count}}."
+      },
+      "squad-scholar": {
+        "name": "Kadro Bilgini",
+        "text": "Kazandığın farklı kahraman: {{count}}."
+      },
+      "squad-master": {
+        "name": "Kadro Ustası",
+        "text": "Kazandığın farklı kahraman: {{count}}."
+      },
+      "rank-full": {
+        "name": "Dolunay",
+        "text": "Kalibrasyondan sonra “Dolunay” rütbesine ulaş."
+      },
+      "rank-eclipse": {
+        "name": "Tutulma",
+        "text": "Kalibrasyondan sonra “Tutulma” rütbesine ulaş."
+      },
+      "rank-black-moon": {
+        "name": "Kara Ay",
+        "text": "Kalibrasyondan sonra “Kara Ay” rütbesine ulaş."
+      },
+      "rank-nova": {
+        "name": "Nova",
+        "text": "Kalibrasyondan sonra “Nova” rütbesine ulaş."
+      },
+      "rank-destiny": {
+        "name": "Kader",
+        "text": "Kalibrasyondan sonra “Kader” rütbesine ulaş."
+      },
+      "sigil-knock": {
+        "name": "Kapıyı Çalan",
+        "text": "FATE mührüne art arda yedi kez vur."
+      },
+      "hidden-scroll": {
+        "name": "Olmayan Sayfa",
+        "text": "Kural kitabında olmayan sayfayı bul."
+      },
+      "insomnia": {
+        "name": "Uykusuzluk",
+        "text": "Kurt saatinde, gece üç ile dört arasında oyuna gir."
+      },
+      "empty-pocket": {
+        "name": "Boş Cep",
+        "text": "Dükkânda özünü son damlasına kadar harca."
+      },
+      "three-doubles": {
+        "name": "Çifte Kader",
+        "text": "Bir maçta üç kez çift at."
+      },
+      "silent-victory": {
+        "name": "Sessiz Zafer",
+        "text": "Sohbette tek kelime etmeden bir oyuncuyu yen."
+      },
+      "stalemate": {
+        "name": "Pat",
+        "text": "İki kralın birlikte düştüğü bir maçı berabere bitir."
+      },
+      "apprentice-triumphs": {
+        "name": "Çırak Ustayı Geçti",
+        "text": "Çırağa yenil."
+      },
+      "hero-devotee": {
+        "name": "Sadık",
+        "text": "Aynı kahramanla art arda beş kez kazan."
+      },
+      "good-loser": {
+        "name": "İyi Kaybeden",
+        "text": "Bir yenilgiden sonra “İyi oyundu” çıkartmasını gönder."
+      }
+    },
+    "secretName": "Gizli Kayıt",
+    "secretText": "Koşul, onu kazandığında açılır.",
+    "secretHidden": "Gizli"
+  },
+  "daily": {
+    "title": "Günlük görevler",
+    "resetsIn": "Yeni görevlere",
+    "loading": "Bugünün görevleri okunuyor…",
+    "loadFailed": "Günlük görevler yüklenemedi.",
+    "reroll": "Görevi değiştir",
+    "rerollLeft": "Bugün bir değiştirme hakkın kaldı",
+    "rerollUsed": "Bugünün değiştirme hakkı kullanıldı",
+    "rerollFailed": "Görev değiştirilemedi. Tekrar dene.",
+    "paid": "Alındı",
+    "swap": "değiştir",
+    "task": {
+      "play-3": "Maç oyna: {{count}}",
+      "beat-bot": "Herhangi bir botu yen",
+      "play-classic": "Bir Klasik maç oyna",
+      "win-1": "Bir maç kazan",
+      "play-draft-2": "Draft maçı oyna: {{count}}",
+      "play-rated": "Bir dereceli maç oyna",
+      "win-2": "Maç kazan: {{count}}",
+      "win-rated": "Bir dereceli maç kazan",
+      "beat-sorcerer": "Büyücüyü ya da Başbüyücüyü yen"
+    }
+  },
+  "payout": {
+    "title": "Kazanılan öz",
+    "ratingPeak": "Yeni puan zirvesi",
+    "ratingPeakNote": "İlk kez ulaştığın her derece basamağı için; kalibrasyondan sonra altındakilerin hepsi bir kerede",
+    "win": "Bir oyuncuya karşı zafer",
+    "winNote": "Günün ilk beş zaferinin her biri için +20",
+    "daily": "Günlük görev tamamlandı",
+    "achievementsReady": "Kitapta bekleyen başarımlar: {{count}}",
+    "openBook": "Aç",
+    "total": "Toplam"
+  },
+  "secrets": {
+    "foundTitle": "Gizli bir kayıt bulundu",
+    "foundBody": "Başarımlar kitabında seni bekliyor.",
+    "openBook": "Aç",
+    "scrollRune": "Kenarda soluk bir rün",
+    "scrollTitle": "Olmayan Sayfa",
+    "scrollP1": "Derler ki ilk FATE oyununu adlarını hatırlamayan iki kişi oynamış. Zarlar bütün gece yuvarlanmış ve tek bir figür bile düşmemiş.",
+    "scrollP2": "Şafakta anladılar: kader kazananı seçmez. Yalnızca onu alt edebileceğine ilk inanacak olanı bekler.",
+    "scrollSign": "— eski bir büyü kitabının kenarından"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "Yalnızca titreyen mum alevleriyle aydınlanan gece kütüphanesi.",
+    "moonBeyondTheClouds": "Yıkıntıların üzerinde dev bir ay, önünden ağır bulutlar geçiyor.",
+    "awakenedRunes": "İşaretleri yavaşça kızıl altınla tutuşan kadim bir taş levha.",
+    "livingGold": "Üzerinde korların süründüğü, kıvılcımların uçuştuğu altın kemer.",
+    "moonlitArch": "Çizgileri boyunca ay ışığının kaydığı bir kemer.",
+    "crimsonVeins": "Çatlaklarında kızıl ışığın attığı obsidyen.",
+    "archivistsGrimoire": "Arşivcinin masasında açık duran, bir sonraki sayfasını bekleyen büyü kitabı.",
+    "lilySanctuary": "Zambakların ve mumların harap tapınağı; taştan bir aziz durgun havuza su döküyor.",
+    "sunSanctuary": "Batan güneşin alçak altınıyla yıkanmış bir tapınak."
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "Başarım",
+      "shop": "Dükkân",
+      "achievementHint": "Bir başarımla açılır",
+      "shopHint": "Dükkânda öz karşılığında satılır"
+    },
+    "stickers": "Çıkartmalar",
+    "stickerPreview": "Çıkartma",
+    "none": "Yok",
+    "signInHint": "Seçimini başkalarının görmesi için giriş yap.",
+    "saveFailed": "Kaydedilemedi. Tekrar dene.",
+    "cardUnavailable": "Oyuncu yüklenemedi.",
+    "ratedGames": "Dereceli maç",
+    "tab": {
+      "dice": "Zarlar",
+      "backdrop": "Arka plan",
+      "title": "Unvan",
+      "sticker": "Çıkartmalar"
+    },
+    "subtitle": {
+      "dice": "Attığın zarlar, iki oyuncunun da gördüğü gibi",
+      "backdrop": "Profilinin ve oyuncu kartının arkasındaki resim",
+      "title": "Adının altındaki unvan",
+      "sticker": "Maç sohbetinde ve özel mesajlarda gönderebileceğin çıkartmalar"
+    },
+    "dice": {
+      "bone": "Kemik",
+      "obsidian": "Obsidyen",
+      "amber": "Kehribar",
+      "runestone": "Rün taşı",
+      "bloodIron": "Kan demiri",
+      "moonsilver": "Ay gümüşü",
+      "crimsonVeins": "Kızıl Damarlar"
+    },
+    "backdrop": {
+      "grimoire": "Grimuar",
+      "stainedGlass": "Vitray",
+      "nightLibrary": "Gece kütüphanesi",
+      "emberForge": "Kor demirhanesi",
+      "moonSanctum": "Ay tapınağı",
+      "serpentMarsh": "Yılan bataklığı",
+      "candlelitArchive": "Arşivcinin Mumları",
+      "moonBeyondTheClouds": "Bulutların Ardındaki Ay",
+      "awakenedRunes": "Uyanan Rünler",
+      "archivistsGrimoire": "Arşivcinin Büyü Kitabı",
+      "lilySanctuary": "Zambak Tapınağı",
+      "sunSanctuary": "Güneş Tapınağı"
+    },
+    "title": {
+      "wanderer": "Gezgin",
+      "keeperOfTheNightPact": "Gece Antlaşması Bekçisi",
+      "dragonHunter": "Ejderha Avcısı",
+      "readerOfRunes": "Rün Okuyucu",
+      "ironOath": "Demir Yemin",
+      "ashWalker": "Külde Yürüyen",
+      "crownedInEmber": "Korla Taçlanan",
+      "voiceOfTheArcane": "Arkanın Sesi",
+      "knockerAtTheSeal": "Kapıyı Çalan",
+      "nightWatch": "Gece Nöbetçisi"
+    },
+    "sticker": {
+      "greetings": "Selam",
+      "wellPlayed": "İyi oyundu",
+      "wow": "Vay",
+      "oops": "Hay aksi",
+      "thinking": "Hmm…",
+      "threat": "Dikkat et",
+      "laugh": "Haha!",
+      "salute": "Selam dur"
+    },
+    "emotion": {
+      "greetings": "Selam",
+      "thanks": "Teşekkürler",
+      "wellPlayed": "İyi oyundu",
+      "goodGame": "GG",
+      "oops": "Hay aksi",
+      "laugh": "Haha!",
+      "thinking": "Hmm…",
+      "wow": "Vay",
+      "threat": "Dikkat et",
+      "sad": "Üzgün",
+      "salute": "Selam dur",
+      "waiting": "Sıra sende?"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "Gungnir",
+        "huginn": "Huginn’in fısıltısı",
+        "muninn": "Muninn hatırlıyor",
+        "sleipnir": "Sleipnir",
+        "oneEyedWink": "Tek gözle göz kırpma",
+        "runes": "Rün okuma",
+        "meadHorn": "Bir boynuz bal şarabı",
+        "valhalla": "Valhalla’ya!",
+        "ragnarok": "Ragnarök"
+      },
+      "loki": {
+        "illusoryDouble": "Hayali ikiz",
+        "shapeshift": "Biçim değiştirme",
+        "sneak": "Gizlice",
+        "mischief": "Haylazlık",
+        "crocodileTears": "Timsah gözyaşları",
+        "salmon": "Somon kaçışı",
+        "wildfire": "Orman yangını",
+        "mistletoe": "Ökseotu",
+        "loadedDice": "Hileli zar"
+      },
+      "vladTepes": {
+        "stake": "Kazık",
+        "intimidate": "Gözdağı",
+        "stakeForest": "Kazık ormanı",
+        "commander": "Komutan",
+        "dragonOrder": "Ejder Nişanı",
+        "goblet": "Sadece meyve suyu",
+        "bat": "Yarasa",
+        "coffinNap": "Tabut şekerlemesi",
+        "sunlight": "Fazla güneşli"
+      },
+      "genghisKhan": {
+        "mongolCharge": "Moğol hücumu",
+        "khansDecree": "Han fermanı",
+        "parthianShot": "Omuz üstü atış",
+        "tough": "Bozkır gibi sert",
+        "steppeLegend": "Bozkırların efsanesi",
+        "yurt": "Yuva gibi yurt",
+        "kumis": "Kımız",
+        "goldenEagle": "Altın kartal",
+        "mapOfTheWorld": "Bunların hepsi benim"
+      },
+      "lechy": {
+        "lantern": "Işığı izle",
+        "signpost": "Yanlış yol",
+        "storm": "Orman fırtınası",
+        "giant": "Çamlardan uzun",
+        "stumpDisguise": "Sadece bir kütük",
+        "mushroom": "Mantar şemsiye",
+        "owl": "Baykuş dostu",
+        "backwardLapti": "Ters giyilmiş çarık",
+        "echo": "Orman yankısı"
+      },
+      "donKihote": {
+        "windmill": "Yel değirmenine hücum",
+        "sorrowfulCountenance": "Mahzun Yüzlü Şövalye",
+        "madness": "Görkemli delilik",
+        "barberBasin": "Mambrino’nun miğferi",
+        "rocinante": "Rosinante",
+        "dulcinea": "Dulcinea için",
+        "romances": "Fazla şövalye romanı",
+        "bandaged": "Sargılar içinde",
+        "knighting": "Seni şövalye ilan ediyorum"
+      },
+      "artemida": {
+        "bullseye": "Tam isabet",
+        "moonlight": "Ay ışığı",
+        "silverCrescent": "Gümüş hilal",
+        "leap": "Ormanın içinden",
+        "hidden": "Saklı",
+        "hind": "Altın boynuzlu geyik",
+        "hound": "Av köpeği",
+        "emptyQuiver": "Ok kalmadı",
+        "stargazing": "Yıldızları izlemek"
+      }
+    },
+    "stickerPack": "Çıkartma paketi",
+    "stickerPacks": "Çıkartma paketleri",
+    "stickerFreeSet": "Ücretsiz set",
+    "stickerPackLocked": "{{pack}} — çıkartma: {{count}}. Dükkânda satılıyor.",
+    "stickerPackToShop": "Dükkâna git",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "Kural Kitabı",

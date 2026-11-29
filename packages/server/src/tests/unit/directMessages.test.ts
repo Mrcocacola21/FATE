@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ChatRateLimiter } from "../../chat/roomChat";
-import type { DirectMessageRepository, DirectMessageRow } from "../../repositories/directMessageRepository";
+import type {
+  DirectMessageRepository,
+  DirectMessageRow,
+} from "../../repositories/directMessageRepository";
 import type { UserEvent } from "../../realtime/userEvents";
-import { DIRECT_MESSAGE_RETENTION_DAYS, DirectMessageService } from "../../services/directMessageService";
+import {
+  DIRECT_MESSAGE_RETENTION_DAYS,
+  DirectMessageService,
+} from "../../services/directMessageService";
 
 const ann = "00000000-0000-4000-8000-00000000000a";
 const bob = "00000000-0000-4000-8000-00000000000b";
 const cid = "00000000-0000-4000-8000-00000000000c";
-const profile = (userId: string) => ({ userId, username: userId.slice(-1), displayName: null, avatarUrl: null });
+const profile = (userId: string) => ({
+  userId,
+  username: userId.slice(-1),
+  displayName: null,
+  avatarUrl: null,
+});
 
 function setup() {
   let clock = new Date("2026-11-17T12:00:00Z");
@@ -18,11 +29,23 @@ function setup() {
   const sent: Array<[string, UserEvent]> = [];
   const online = new Set([ann, bob, cid]);
   const isFriend = (a: string, b: string) => friends.has(`${a}|${b}`) || friends.has(`${b}|${a}`);
-  const isBlocked = (a: string, b: string) => blocks.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const isBlocked = (a: string, b: string) =>
+    blocks.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   let next = 0;
   const repo = {
-    async create(input: { senderId: string; recipientId: string; body: string }) {
-      const row = { id: `m${++next}`, ...input, createdAt: new Date(clock.getTime() + next), readAt: null };
+    async create(input: {
+      senderId: string;
+      recipientId: string;
+      body: string;
+      sticker?: string | null;
+    }) {
+      const row = {
+        id: `m${++next}`,
+        ...input,
+        sticker: input.sticker ?? null,
+        createdAt: new Date(clock.getTime() + next),
+        readAt: null,
+      };
       rows.push(row);
       return row;
     },
@@ -33,7 +56,9 @@ function setup() {
         .sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime())
         .slice(0, limit);
     },
-    async findById(id: string) { return rows.find((r) => r.id === id) ?? null; },
+    async findById(id: string) {
+      return rows.find((r) => r.id === id) ?? null;
+    },
     async latestPerConversation(userId: string) {
       const latest = new Map<string, DirectMessageRow>();
       for (const r of [...rows].sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime())) {
@@ -45,15 +70,20 @@ function setup() {
     },
     async unreadBySender(userId: string) {
       const counts = new Map<string, number>();
-      for (const r of rows) if (r.recipientId === userId && !r.readAt && !isBlocked(userId, r.senderId))
-        counts.set(r.senderId, (counts.get(r.senderId) ?? 0) + 1);
+      for (const r of rows)
+        if (r.recipientId === userId && !r.readAt && !isBlocked(userId, r.senderId))
+          counts.set(r.senderId, (counts.get(r.senderId) ?? 0) + 1);
       return counts;
     },
     async countUnread(userId: string) {
-      return rows.filter((r) => r.recipientId === userId && !r.readAt && !isBlocked(userId, r.senderId)).length;
+      return rows.filter(
+        (r) => r.recipientId === userId && !r.readAt && !isBlocked(userId, r.senderId),
+      ).length;
     },
     async markRead(readerId: string, senderId: string, at: Date) {
-      const unread = rows.filter((r) => r.recipientId === readerId && r.senderId === senderId && !r.readAt);
+      const unread = rows.filter(
+        (r) => r.recipientId === readerId && r.senderId === senderId && !r.readAt,
+      );
       for (const r of unread) r.readAt = at;
       return unread.length;
     },
@@ -71,7 +101,16 @@ function setup() {
     },
   } as unknown as DirectMessageRepository;
   const lookups = {
-    findPlayerById: async (id: string) => ([ann, bob, cid].includes(id) ? { ...profile(id), presenceVisibility: "EVERYONE", lastSeenAt: null, friendRequests: "EVERYONE", lobbyInvites: "EVERYONE" } : null),
+    findPlayerById: async (id: string) =>
+      [ann, bob, cid].includes(id)
+        ? {
+            ...profile(id),
+            presenceVisibility: "EVERYONE",
+            lastSeenAt: null,
+            friendRequests: "EVERYONE",
+            lobbyInvites: "EVERYONE",
+          }
+        : null,
     findPair: async (a: string, b: string) => (isFriend(a, b) ? { status: "ACCEPTED" } : null),
     blocksBetween: async (a: string, b: string) => ({
       iBlocked: blocks.some(([x, y]) => x === a && y === b),
@@ -82,14 +121,32 @@ function setup() {
   const service = new DirectMessageService(
     repo,
     lookups as never,
-    { send: (userId, event) => sent.push([userId, event]), isOnline: (userId) => online.has(userId) },
+    {
+      send: (userId, event) => sent.push([userId, event]),
+      isOnline: (userId) => online.has(userId),
+    },
     new ChatRateLimiter(() => now),
     () => clock,
+    undefined,
+    undefined,
+    // Ann bought Odin's sticker pack; nobody else owns a pack.
+    {
+      ownsSticker: async (userId, sticker) =>
+        !sticker.includes("/") || (userId === ann && sticker.startsWith("odin/")),
+    },
   );
   return {
-    service, rows, friends, blocks, sent,
-    tick: (ms: number) => { now += ms; },
-    setClock: (date: Date) => { clock = date; },
+    service,
+    rows,
+    friends,
+    blocks,
+    sent,
+    tick: (ms: number) => {
+      now += ms;
+    },
+    setClock: (date: Date) => {
+      clock = date;
+    },
   };
 }
 
@@ -99,29 +156,64 @@ test("a friend's message is stored, pushed to the recipient with their unread co
   assert.equal(message.text, "hi there");
   assert.equal(message.from, ann);
   assert.equal(message.readAt, null);
-  assert.deepEqual(sent.map(([to, event]) => [to, event.type]), [[ann, "directMessage"], [bob, "directMessage"]]);
+  assert.deepEqual(
+    sent.map(([to, event]) => [to, event.type]),
+    [
+      [ann, "directMessage"],
+      [bob, "directMessage"],
+    ],
+  );
   const pushed = sent[1][1];
   assert(pushed.type === "directMessage" && pushed.unread === 1);
-  assert(sent[0][1].type === "directMessage" && sent[0][1].unread === undefined, "the sender's own count is not the recipient's");
+  assert(
+    sent[0][1].type === "directMessage" && sent[0][1].unread === undefined,
+    "the sender's own count is not the recipient's",
+  );
+});
+
+test("a pack sticker is sent only by a player who owns the pack", async () => {
+  const { service, rows } = setup();
+  const free = await service.send(ann, bob, "", "laugh");
+  assert.equal(free.sticker, "laugh");
+  const owned = await service.send(ann, bob, "", "odin/gungnir");
+  assert.equal(owned.sticker, "odin/gungnir");
+  assert.equal(owned.text, "");
+  const stored = rows.length;
+  await assert.rejects(service.send(bob, ann, "", "odin/thanks"), { code: "STICKER_NOT_OWNED" });
+  await assert.rejects(service.send(ann, bob, "", "loki/thanks"), { code: "STICKER_NOT_OWNED" });
+  assert.equal(rows.length, stored, "a refused sticker is not stored");
 });
 
 test("only friends who have not blocked each other may write", async () => {
   const { service, blocks } = setup();
   await assert.rejects(service.send(ann, cid, "hello"), { code: "MESSAGE_NOT_ALLOWED" });
   await assert.rejects(service.send(ann, ann, "hello"), { code: "MESSAGE_SELF" });
-  await assert.rejects(service.send(ann, "00000000-0000-4000-8000-0000000000ff", "hello"), { code: "USER_NOT_FOUND" });
+  await assert.rejects(service.send(ann, "00000000-0000-4000-8000-0000000000ff", "hello"), {
+    code: "USER_NOT_FOUND",
+  });
   await assert.rejects(service.send(ann, bob, " \n‏ "), { code: "MESSAGE_EMPTY" });
   await assert.rejects(service.send(ann, bob, "x".repeat(1001)), { code: "MESSAGE_TOO_LONG" });
   blocks.push([bob, ann]);
-  await assert.rejects(service.send(ann, bob, "hello"), { code: "MESSAGE_NOT_ALLOWED" }, "the blocked player cannot write");
-  await assert.rejects(service.send(bob, ann, "hello"), { code: "MESSAGE_NOT_ALLOWED" }, "nor can the blocker");
+  await assert.rejects(
+    service.send(ann, bob, "hello"),
+    { code: "MESSAGE_NOT_ALLOWED" },
+    "the blocked player cannot write",
+  );
+  await assert.rejects(
+    service.send(bob, ann, "hello"),
+    { code: "MESSAGE_NOT_ALLOWED" },
+    "nor can the blocker",
+  );
 });
 
 test("a block hides the conversation from both sides, history and list alike", async () => {
   const { service, blocks } = setup();
   await service.send(ann, bob, "before the block");
   blocks.push([ann, bob]);
-  for (const [viewer, other] of [[ann, bob], [bob, ann]]) {
+  for (const [viewer, other] of [
+    [ann, bob],
+    [bob, ann],
+  ]) {
     const history = await service.history(viewer, other);
     assert.deepEqual(history.messages, []);
     assert.equal(history.canSend, false);
@@ -160,9 +252,18 @@ test("reading a conversation clears its unread and tells the sender", async () =
   const message = await service.send(bob, ann, "read me");
   sent.length = 0;
   assert.deepEqual(await service.markRead(ann, bob), { unread: 0 });
-  assert.deepEqual(sent.map(([to, event]) => [to, event.type]), [[ann, "directMessagesRead"], [bob, "directMessagesRead"]]);
+  assert.deepEqual(
+    sent.map(([to, event]) => [to, event.type]),
+    [
+      [ann, "directMessagesRead"],
+      [bob, "directMessagesRead"],
+    ],
+  );
   const history = await service.history(bob, ann);
-  assert.equal(history.messages.find((m) => m.id === message.id)?.readAt, "2026-11-17T12:00:00.000Z");
+  assert.equal(
+    history.messages.find((m) => m.id === message.id)?.readAt,
+    "2026-11-17T12:00:00.000Z",
+  );
   sent.length = 0;
   await service.markRead(ann, bob);
   assert.equal(sent.length, 0, "nothing new to read sends nothing");
@@ -170,21 +271,33 @@ test("reading a conversation clears its unread and tells the sender", async () =
 
 test("history pages run oldest first and continue before the oldest held message", async () => {
   const { service, tick } = setup();
-  for (let i = 0; i < 55; i++) { tick(10_000); await service.send(ann, bob, `m${i}`); }
+  for (let i = 0; i < 55; i++) {
+    tick(10_000);
+    await service.send(ann, bob, `m${i}`);
+  }
   const first = await service.history(bob, ann);
   assert.equal(first.messages.length, 50);
   assert.equal(first.hasMore, true);
   assert.equal(first.messages.at(-1)?.text, "m54");
   const older = await service.history(bob, ann, first.messages[0].id);
-  assert.deepEqual(older.messages.map((m) => m.text), ["m0", "m1", "m2", "m3", "m4"]);
+  assert.deepEqual(
+    older.messages.map((m) => m.text),
+    ["m0", "m1", "m2", "m3", "m4"],
+  );
   assert.equal(older.hasMore, false);
-  await assert.rejects(service.history(cid, ann, first.messages[0].id), { code: "MESSAGE_NOT_FOUND" }, "another conversation's id is not an anchor");
+  await assert.rejects(
+    service.history(cid, ann, first.messages[0].id),
+    { code: "MESSAGE_NOT_FOUND" },
+    "another conversation's id is not an anchor",
+  );
 });
 
 test(`messages older than ${DIRECT_MESSAGE_RETENTION_DAYS} days are deleted`, async () => {
   const { service, rows, setClock } = setup();
   await service.send(ann, bob, "old");
-  setClock(new Date(Date.parse("2026-11-17T12:00:00Z") + (DIRECT_MESSAGE_RETENTION_DAYS + 1) * 86_400_000));
+  setClock(
+    new Date(Date.parse("2026-11-17T12:00:00Z") + (DIRECT_MESSAGE_RETENTION_DAYS + 1) * 86_400_000),
+  );
   await service.prune();
   assert.equal(rows.length, 0);
 });

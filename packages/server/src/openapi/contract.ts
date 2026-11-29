@@ -20,6 +20,7 @@ export const apiTags = [
   "Friends",
   "Notifications",
   "Messages",
+  "Economy",
 ] as const;
 
 export interface ApiContract {

@@ -29,7 +29,8 @@ import { useBoardSfx } from "../features/sfx/useBoardSfx";
 import { usePresentationVisibility } from "../game/effects/presentationVisibility";
 import { UnitStatusVfx } from "../features/vfx/UnitStatusVfx";
 import { HiddenFigureMarker } from "../features/vfx/statusIcons";
-import { FRAME_ART, isFrameId, useFrameChoice, type FrameId } from "../figures/frames";
+import { isFrameId, useFrameChoice, type FrameId } from "../figures/frames";
+import { FrameArt } from "../cosmetics/motion";
 import { SelectedUnitVfx } from "../features/vfx/SelectedUnitVfx";
 import { basicExpansion } from "../features/vfx/expansionPresentation";
 import { UnitUiVfx } from "../features/vfx/UnitUiVfx";
@@ -732,9 +733,7 @@ export const Board: FC<BoardProps> = ({
                 draggable={false}
               />
             )}
-            {frame && (
-              <img className="unit-token__frame" src={FRAME_ART[frame]} alt="" draggable={false} />
-            )}
+            {frame && <FrameArt frame={frame} className="unit-token__frame" />}
             {marker && (
               <span
                 className="absolute -right-1 -top-1 rounded-full bg-white px-1 font-bold text-slate-700 shadow dark:bg-slate-200 dark:text-slate-900"

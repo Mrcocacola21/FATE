@@ -4,6 +4,8 @@ import { useDialogFocus } from "../../../ui/useDialogFocus";
 import { type GameOverResult, type PlayerId, type PlayerView, type UnitState } from "rules";
 import { useI18n } from "../../../i18n";
 import { getUnitFigureDisplayName } from "../../../i18n/displayMetadata";
+import { Essence } from "../../../cosmetics/Essence";
+import { MatchPayout, useMatchPayout } from "./MatchPayout";
 
 export type BattleEndPerspective = "winner" | "loser" | "spectator";
 export type BattleEndOverlayEvent = "resultArrived" | "viewBoard" | "results";
@@ -87,10 +89,13 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
     };
   }, [view, result]);
 
-  if (!view || view.phase !== "ended" || !result || !summary) return null;
-
   const viewer = (vm.seat ??
     (vm.role === "P1" || vm.role === "P2" ? vm.role : null)) as PlayerId | null;
+  // Only a player of the match is paid; hooks run before the early return below.
+  const payout = useMatchPayout(view?.phase === "ended" && hasResult && viewer !== null);
+
+  if (!view || view.phase !== "ended" || !result || !summary) return null;
+
   const perspective = getBattleEndPerspective(result, viewer);
   const names: Partial<Record<PlayerId, string | null>> = vm.roomMeta?.playerNames ?? {};
   const winnerName = names[result.winnerPlayerId] || t(`roles.${result.winnerPlayerId}`);
@@ -191,6 +196,8 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
                 <ResultUnitList title={t("game.battleEnd.defeated")} units={summary.defeated} />
               </div>
 
+              {perspective !== "spectator" && <MatchPayout payout={payout} />}
+
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 <button
                   type="button"
@@ -223,6 +230,12 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
         >
           <p className="min-w-0 truncate text-sm font-medium text-stone-200">
             {t("game.battleEnd.banner", { winner: winnerName })}
+            {perspective !== "spectator" && payout.total > 0 && (
+              <>
+                {" · "}
+                <Essence value={payout.total} sign className="battle-end-banner__essence" />
+              </>
+            )}
           </p>
           <button
             type="button"

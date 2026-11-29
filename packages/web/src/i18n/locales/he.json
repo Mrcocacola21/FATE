@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "מנהל הגביל את הצ׳אט שלכם.",
       "CHAT_REPORT_INVALID": "אי אפשר לדווח על ההודעה הזו.",
       "CHAT_REPORT_LIMIT": "יותר מדי דיווחים. נסו שוב מאוחר יותר.",
-      "CHAT_BLOCK_INVALID": "אי אפשר לחסום את השחקן הזה מכאן."
+      "CHAT_BLOCK_INVALID": "אי אפשר לחסום את השחקן הזה מכאן.",
+      "CHAT_STICKER_LOCKED": "המדבקה הזו שייכת לחבילה שאין לך."
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "הרגע שלחתם את זה.",
       "RATE_LIMITED": "מהר מדי: המתינו כמה שניות.",
       "SEND_FAILED": "ההודעה לא נשלחה. נסו שוב.",
-      "CHAT_MUTED": "מנהל הגביל את הצ׳אט שלכם."
+      "CHAT_MUTED": "מנהל הגביל את הצ׳אט שלכם.",
+      "STICKER_NOT_OWNED": "המדבקה הזו שייכת לחבילה שאין לך."
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "ללא מטען",
     "consumesAction": "מנצל פעולה",
     "consumesMove": "מנצל תנועה",
-    "freeImpulse": "חינם / אימפולס"
+    "freeImpulse": "חינם / אימפולס",
+    "frameLivingGold": "זהב חי",
+    "frameMoonlitArch": "קשת הירח"
+  },
+  "essence": {
+    "name": "תמצית"
+  },
+  "regalia": {
+    "title": "סמלי מלכות",
+    "subtitle": "כל מה שאתם עונדים בקרב ובפרופיל. השינויים נשמרים מיד.",
+    "slots": "משבצות סמלים",
+    "mirror": "כך אחרים רואים אתכם",
+    "inBattle": "בקרב",
+    "sealCaption": "חותם על אתגר מדורג",
+    "diceCaption": "הקוביות שאתם מטילים",
+    "frameCaption": "מסגרת הדמויות שלכם",
+    "guest": "אורח"
+  },
+  "shop": {
+    "kicker": "אוצר",
+    "title": "חנות",
+    "subtitle": "הכול כאן נקנה בתמצית, שמרוויחים במשחקים, במשימות יומיות ובהישגים.",
+    "yourEssence": "התמצית שלכם",
+    "addEssence": "הוספת תמצית",
+    "loading": "פותחים את החנות…",
+    "loadFailed": "לא ניתן היה לטעון את החנות.",
+    "retry": "לנסות שוב",
+    "relic": "שריד השבוע",
+    "relicTurns": "מתחלף בעוד",
+    "relicTag": "מונפש · {{kind}}",
+    "relicNote": "פריט מונפש נדיר. הוא חוזר לחנות רק מדי פעם.",
+    "daily": "היום על הדלפק",
+    "dailyTurns": "פריטים חדשים בעוד",
+    "daysAndClock": "{{days}} ימ׳ {{clock}}",
+    "shelf": "מדף קבוע",
+    "shelfNote": "תמיד במכירה",
+    "filters": "סינון לפי סוג",
+    "all": "הכול",
+    "hideOwned": "הסתרת מה שנקנה",
+    "shelfEmpty": "לא נשאר כלום על המדף הזה.",
+    "owned": "כבר שלכם",
+    "wear": "לענוד",
+    "signInToBuy": "התחברו כדי לקנות",
+    "short": "חסרים {{count}}",
+    "buy": "קנייה",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "לקנות: {{kind}}?",
+    "boughtTitle": "עכשיו זה שלכם",
+    "keepsForever": "זה יישאר שלכם לתמיד.",
+    "boughtBody": "תמצאו את זה בסמלי המלכות ותוכלו לענוד מתי שתרצו.",
+    "now": "עכשיו",
+    "price": "מחיר",
+    "after": "יישאר",
+    "cancel": "ביטול",
+    "buyFor": "קנייה ב־{{price}}",
+    "close": "סגירה",
+    "wearInRegalia": "לענוד בסמלי המלכות",
+    "errorShort": "אין לכם מספיק תמצית.",
+    "errorUnavailable": "הדלפק התחלף; הפריט אינו למכירה כרגע.",
+    "errorOwned": "הפריט כבר שלכם.",
+    "errorFailed": "הקנייה לא הצליחה. לא חויבתם; נסו שוב.",
+    "packsTitle": "הוספת תמצית",
+    "packsBody": "את כל מה שבחנות אפשר להרוויח במשחק. חבילות רק מקצרות את הדרך; המחירים זהים לכולם.",
+    "packsSoon": "חבילות תמצית יגיעו בהמשך.",
+    "onlyToday": "רק היום",
+    "vitrine": "ויטרינה",
+    "candlesOut": "הנרות ייכבו",
+    "packContents": "מדבקות: {{count}}. הרגשות שיש בכל חבילה, בסגנון של הגיבור הזה, ומדבקות שיש רק לו.",
+    "look": "צפייה"
+  },
+  "achievements": {
+    "kicker": "פרופיל",
+    "title": "הישגים",
+    "subtitle": "מעשי המשחקים שלכם. כל אחד משלם תמצית פעם אחת, וחלקם גם פריט.",
+    "backToProfile": "חזרה לפרופיל",
+    "loading": "פותחים את הספר…",
+    "loadFailed": "לא ניתן היה לטעון את ההישגים.",
+    "categories": "קטגוריות הישגים",
+    "all": "הכול",
+    "category": {
+      "victories": "ניצחונות",
+      "bots": "מול בוטים",
+      "heroes": "גיבורים",
+      "ranks": "דרגות",
+      "secrets": "סודות"
+    },
+    "earned": "הורווח",
+    "bookFilled": "הספר מלא ב־{{percent}}%",
+    "ready": "מוכנים לקבלה",
+    "readyHint": "פרס מחכה כאן",
+    "readyCount": "לקבלה: {{count}}",
+    "claimAll": "לקבל הכול",
+    "claimedNotice": "התקבלו {{count}} תמצית.",
+    "claimFailed": "לא ניתן היה לקבל את הפרס. נסו שוב.",
+    "ranksNote": "משולם בפעם הראשונה שהדירוג מגיע לדרגה, בכל פורמט",
+    "toClaim": "לקבל",
+    "inProgress": "בתהליך",
+    "claimed": "התקבלו",
+    "locked": "טרם התחילו",
+    "complete": "הושלם",
+    "claimedOn": "✓ התקבל ב־{{date}}",
+    "itemReward": "פרס: {{kind}} „{{name}}”.",
+    "open": "לפתוח את הספר",
+    "entry": {
+      "first-blood": {
+        "name": "דם ראשון",
+        "text": "נצחו במשחק מדורג."
+      },
+      "ten-victories": {
+        "name": "עשרה ניצחונות",
+        "text": "ניצחונות מול שחקנים: {{count}}."
+      },
+      "hundred-duels": {
+        "name": "מאה דו־קרבות",
+        "text": "משחקים מול שחקנים: {{count}}."
+      },
+      "fifty-rated-wins": {
+        "name": "חמישים ניצחונות מדורגים",
+        "text": "ניצחונות מדורגים: {{count}}."
+      },
+      "draft-master": {
+        "name": "אמן הדראפט",
+        "text": "ניצחונות בדראפט: {{count}}."
+      },
+      "apprentice-bested": {
+        "name": "השוליה הובס",
+        "text": "נצחו את הבוט „שוליה”."
+      },
+      "sorcerer-bested": {
+        "name": "המכשף הובס",
+        "text": "נצחו את הבוט „מכשף”."
+      },
+      "archmage-shadow": {
+        "name": "צל הארכימאג",
+        "text": "נצחו את הבוט „ארכימאג”."
+      },
+      "dragon-hunter": {
+        "name": "צייד דרקונים",
+        "text": "ניצחונות מול הארכימאג: {{count}}."
+      },
+      "squad-scholar": {
+        "name": "חוקר החוליה",
+        "text": "גיבורים שונים שניצחתם איתם: {{count}}."
+      },
+      "squad-master": {
+        "name": "אמן החוליה",
+        "text": "גיבורים שונים שניצחתם איתם: {{count}}."
+      },
+      "rank-full": {
+        "name": "ירח מלא",
+        "text": "הגיעו לדרגת „ירח מלא” אחרי הכיול."
+      },
+      "rank-eclipse": {
+        "name": "ליקוי",
+        "text": "הגיעו לדרגת „ליקוי” אחרי הכיול."
+      },
+      "rank-black-moon": {
+        "name": "ירח שחור",
+        "text": "הגיעו לדרגת „ירח שחור” אחרי הכיול."
+      },
+      "rank-nova": {
+        "name": "נובה",
+        "text": "הגיעו לדרגת „נובה” אחרי הכיול."
+      },
+      "rank-destiny": {
+        "name": "גורל",
+        "text": "הגיעו לדרגת „גורל” אחרי הכיול."
+      },
+      "sigil-knock": {
+        "name": "מי שדפק",
+        "text": "דפקו שבע פעמים ברצף על חותם FATE."
+      },
+      "hidden-scroll": {
+        "name": "הדף שאיננו",
+        "text": "מצאו את הדף שאינו בספר החוקים."
+      },
+      "insomnia": {
+        "name": "נדודי שינה",
+        "text": "היכנסו למשחק בשעת הזאב, בין שלוש לארבע בלילה."
+      },
+      "empty-pocket": {
+        "name": "כיס ריק",
+        "text": "בזבזו בחנות את התמצית עד הטיפה האחרונה."
+      },
+      "three-doubles": {
+        "name": "גורל כפול",
+        "text": "הטילו שלושה דאבלים במשחק אחד."
+      },
+      "silent-victory": {
+        "name": "ניצחון שקט",
+        "text": "נצחו שחקן בלי מילה אחת בצ׳אט."
+      },
+      "stalemate": {
+        "name": "פט",
+        "text": "סיימו בתיקו כששני המלכים נופלים יחד."
+      },
+      "apprentice-triumphs": {
+        "name": "השוליה ניצח",
+        "text": "הפסידו לשוליה."
+      },
+      "hero-devotee": {
+        "name": "מעריץ",
+        "text": "נצחו חמש פעמים ברצף עם אותו גיבור."
+      },
+      "good-loser": {
+        "name": "מפסיד בכבוד",
+        "text": "אחרי הפסד, שלחו את המדבקה „משחק טוב”."
+      }
+    },
+    "secretName": "רשומה סודית",
+    "secretText": "התנאי ייחשף כשתשיגו אותו.",
+    "secretHidden": "מוסתר"
+  },
+  "daily": {
+    "title": "משימות יומיות",
+    "resetsIn": "משימות חדשות בעוד",
+    "loading": "קוראים את משימות היום…",
+    "loadFailed": "לא ניתן היה לטעון את המשימות היומיות.",
+    "reroll": "החלפת המשימה",
+    "rerollLeft": "נותרה החלפה אחת להיום",
+    "rerollUsed": "ההחלפה של היום נוצלה",
+    "rerollFailed": "לא ניתן היה להחליף את המשימה. נסו שוב.",
+    "paid": "שולם",
+    "swap": "החלפה",
+    "task": {
+      "play-3": "שחקו משחקים: {{count}}",
+      "beat-bot": "נצחו בוט כלשהו",
+      "play-classic": "שחקו משחק קלאסי",
+      "win-1": "נצחו במשחק",
+      "play-draft-2": "שחקו משחקי דראפט: {{count}}",
+      "play-rated": "שחקו משחק מדורג",
+      "win-2": "נצחו במשחקים: {{count}}",
+      "win-rated": "נצחו במשחק מדורג",
+      "beat-sorcerer": "נצחו את המכשף או את הארכימאג"
+    }
+  },
+  "payout": {
+    "title": "תמצית שהורווחה",
+    "ratingPeak": "שיא דירוג חדש",
+    "ratingPeakNote": "על כל מדרגת דירוג שאתם מגיעים אליה לראשונה; אחרי הכיול – כל מה שמתחת בבת אחת",
+    "win": "ניצחון על שחקן",
+    "winNote": "‎+20 על כל אחד מחמשת הניצחונות הראשונים ביום",
+    "daily": "משימה יומית הושלמה",
+    "achievementsReady": "הישגים מחכים בספר: {{count}}",
+    "openBook": "פתיחה",
+    "total": "סה״כ"
+  },
+  "secrets": {
+    "foundTitle": "נמצאה רשומה סודית",
+    "foundBody": "היא מחכה לכם בספר ההישגים.",
+    "openBook": "פתיחה",
+    "scrollRune": "רונה חיוורת בשוליים",
+    "scrollTitle": "הדף שאיננו",
+    "scrollP1": "מספרים שאת המשחק הראשון של FATE שיחקו שניים שלא זכרו את שמותיהם. הקוביות התגלגלו כל הלילה, ואף דמות לא נפלה.",
+    "scrollP2": "עם שחר הם הבינו: הגורל אינו בוחר מנצח. הוא רק מחכה למי שיאמין ראשון שאפשר להערים עליו.",
+    "scrollSign": "— משולי גרימואר עתיק"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "ספרייה לילית המוארת רק בלהבות רועדות של נרות.",
+    "moonBeyondTheClouds": "ירח עצום מעל חורבות, ועננים כבדים חולפים על פניו.",
+    "awakenedRunes": "לוח עתיק שסימניו נדלקים לאט בזהב ארגמני.",
+    "livingGold": "קשת זהב שעליה זוחלות גחלים ומתעופפים ניצוצות.",
+    "moonlitArch": "קשת שלאורך קוויה מחליק ברק ירח.",
+    "crimsonVeins": "אובסידיאן שבסדקיו פועם אור ארגמני.",
+    "archivistsGrimoire": "גרימואר פתוח על שולחן הארכיבר, ממתין לדף הבא.",
+    "lilySanctuary": "מקדש הרוס של שושנים ונרות, שבו קדושה מאבן שופכת מים לבריכה שקטה.",
+    "sunSanctuary": "מקדש השטוף בזהב הנמוך של שמש שוקעת."
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "הישג",
+      "shop": "חנות",
+      "achievementHint": "נפתח באמצעות הישג",
+      "shopHint": "נמכר בחנות תמורת תמצית"
+    },
+    "stickers": "מדבקות",
+    "stickerPreview": "מדבקה",
+    "none": "ללא",
+    "signInHint": "התחברו כדי שאחרים יראו את הבחירה שלכם.",
+    "saveFailed": "לא ניתן לשמור. נסו שוב.",
+    "cardUnavailable": "לא ניתן לטעון את השחקן.",
+    "ratedGames": "משחקים מדורגים",
+    "tab": {
+      "dice": "קוביות",
+      "backdrop": "רקע",
+      "title": "תואר",
+      "sticker": "מדבקות"
+    },
+    "subtitle": {
+      "dice": "הקוביות שבהן אתם מטילים, כפי ששני השחקנים רואים אותן",
+      "backdrop": "התמונה מאחורי הפרופיל וכרטיס השחקן שלכם",
+      "title": "התואר מתחת לשמכם",
+      "sticker": "המדבקות שאפשר לשלוח בצ׳אט המשחק ובהודעות פרטיות"
+    },
+    "dice": {
+      "bone": "עצם",
+      "obsidian": "אובסידיאן",
+      "amber": "ענבר",
+      "runestone": "אבן רונות",
+      "bloodIron": "ברזל דם",
+      "moonsilver": "כסף ירח",
+      "crimsonVeins": "עורקי ארגמן"
+    },
+    "backdrop": {
+      "grimoire": "גרימואר",
+      "stainedGlass": "ויטראז׳",
+      "nightLibrary": "ספריית לילה",
+      "emberForge": "נפחיית גחלים",
+      "moonSanctum": "מקדש הירח",
+      "serpentMarsh": "ביצת הנחש",
+      "candlelitArchive": "נרות הארכיבר",
+      "moonBeyondTheClouds": "ירח מעבר לעננים",
+      "awakenedRunes": "רונות מתעוררות",
+      "archivistsGrimoire": "הגרימואר של הארכיבר",
+      "lilySanctuary": "מקדש השושנים",
+      "sunSanctuary": "מקדש השמש"
+    },
+    "title": {
+      "wanderer": "נודד",
+      "keeperOfTheNightPact": "שומר ברית הלילה",
+      "dragonHunter": "צייד דרקונים",
+      "readerOfRunes": "קורא רונות",
+      "ironOath": "שבועת ברזל",
+      "ashWalker": "ההולך באפר",
+      "crownedInEmber": "מוכתר בגחלים",
+      "voiceOfTheArcane": "קול הארקנה",
+      "knockerAtTheSeal": "מי שדפק",
+      "nightWatch": "שומר הלילה"
+    },
+    "sticker": {
+      "greetings": "שלום",
+      "wellPlayed": "משחק טוב",
+      "wow": "וואו",
+      "oops": "אופס",
+      "thinking": "הממ…",
+      "threat": "היזהר",
+      "laugh": "חה!",
+      "salute": "הצדעה"
+    },
+    "emotion": {
+      "greetings": "שלום",
+      "thanks": "תודה",
+      "wellPlayed": "משחק טוב",
+      "goodGame": "GG",
+      "oops": "אופס",
+      "laugh": "חה!",
+      "thinking": "הממ…",
+      "wow": "וואו",
+      "threat": "היזהר",
+      "sad": "עצוב",
+      "salute": "הצדעה",
+      "waiting": "תורך?"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "גונגניר",
+        "huginn": "הלחישה של הוגין",
+        "muninn": "מונין זוכר",
+        "sleipnir": "סלייפניר",
+        "oneEyedWink": "קריצה בעין אחת",
+        "runes": "קורא רונות",
+        "meadHorn": "קרן של מיד",
+        "valhalla": "לוולהאלה!",
+        "ragnarok": "רגנרוק"
+      },
+      "loki": {
+        "illusoryDouble": "כפיל אשלייתי",
+        "shapeshift": "שינוי צורה",
+        "sneak": "בהתגנבות",
+        "mischief": "תעלול",
+        "crocodileTears": "דמעות תנין",
+        "salmon": "בריחת הסלמון",
+        "wildfire": "אש פראית",
+        "mistletoe": "דבקון",
+        "loadedDice": "קוביות מזויפות"
+      },
+      "vladTepes": {
+        "stake": "יתד",
+        "intimidate": "הפחדה",
+        "stakeForest": "יער יתדות",
+        "commander": "מצביא",
+        "dragonOrder": "מסדר הדרקון",
+        "goblet": "זה רק מיץ",
+        "bat": "עטלף",
+        "coffinNap": "תנומה בארון",
+        "sunlight": "שמש מדי"
+      },
+      "genghisKhan": {
+        "mongolCharge": "הסתערות מונגולית",
+        "khansDecree": "צו החאן",
+        "parthianShot": "ירייה מעבר לכתף",
+        "tough": "קשוח כמו הערבה",
+        "steppeLegend": "אגדת הערבות",
+        "yurt": "היורט שלי",
+        "kumis": "קומיס",
+        "goldenEagle": "עיט זהוב",
+        "mapOfTheWorld": "כל זה שלי"
+      },
+      "lechy": {
+        "lantern": "לך אחרי האור",
+        "signpost": "דרך שגויה",
+        "storm": "סערת יער",
+        "giant": "גבוה מהאורנים",
+        "stumpDisguise": "סתם גדם",
+        "mushroom": "מטריית פטרייה",
+        "owl": "חבר ינשוף",
+        "backwardLapti": "סנדלי קש הפוכים",
+        "echo": "הד היער"
+      },
+      "donKihote": {
+        "windmill": "הסתערות על טחנת הרוח",
+        "sorrowfulCountenance": "אביר הפנים העצובות",
+        "madness": "שיגעון מפואר",
+        "barberBasin": "קסדת ממברינו",
+        "rocinante": "רוסיננטה",
+        "dulcinea": "למען דולסיניאה",
+        "romances": "יותר מדי רומנים",
+        "bandaged": "חבוש כולו",
+        "knighting": "אני מכתיר אותך לאביר"
+      },
+      "artemida": {
+        "bullseye": "בול",
+        "moonlight": "אור ירח",
+        "silverCrescent": "סהר כסוף",
+        "leap": "דרך היער",
+        "hidden": "מוסתרת",
+        "hind": "איילה בעלת קרני זהב",
+        "hound": "כלב ציד",
+        "emptyQuiver": "נגמרו החצים",
+        "stargazing": "מביטה בכוכבים"
+      }
+    },
+    "stickerPack": "חבילת מדבקות",
+    "stickerPacks": "חבילות מדבקות",
+    "stickerFreeSet": "הסט החינמי",
+    "stickerPackLocked": "{{pack}} — מדבקות: {{count}}. נמכר בחנות.",
+    "stickerPackToShop": "לחנות",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "ספר החוקים",

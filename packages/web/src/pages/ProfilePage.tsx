@@ -6,6 +6,7 @@ import { profileStore, useProfileStore } from "../profile/profileStore";
 import { profileErrorMessage } from "../profile/errorMessage";
 import { ProfileOverview, ShareProfileButton, publicProfilePath } from "../profile/ProfileOverview";
 import type { OwnProfile } from "../profile/types";
+import { AchievementsSummary } from "./AchievementsPage";
 
 /** Account details nobody else sees; settings open the same editor as "Edit profile". */
 function PrivateDetails({
@@ -107,6 +108,7 @@ export function ProfilePage() {
           }
           afterHeader={
             <>
+              <AchievementsSummary />
               {updated && (
                 <p role="status" className="profile-page__updated">
                   {t("profile.updated")}

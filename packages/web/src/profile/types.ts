@@ -1,5 +1,6 @@
 import type { FigureFrameId } from "../../../rules/src/cosmetics/figureFrames";
 import type { SealId } from "../../../rules/src/cosmetics/seals";
+import type { BackdropId, DiceId, TitleId } from "../../../rules/src/cosmetics/catalog";
 import type { Language } from "../i18n";
 import type { Theme } from "../theme";
 
@@ -8,6 +9,10 @@ export interface PublicProfile {
   username: string;
   displayName: string | null;
   avatarUrl: string | null;
+  /** The picture behind the profile and mini-profile; null shows none. */
+  backdrop?: BackdropId | null;
+  /** The title under the name; null shows none. */
+  title?: TitleId | null;
   createdAt: string;
 }
 export interface OwnProfile extends PublicProfile {
@@ -26,6 +31,8 @@ export interface OwnProfile extends PublicProfile {
   figureFrame: FigureFrameId | null;
   /** The wax seal this player stamps to accept a rated match; null stamps the default. */
   seal: SealId | null;
+  /** The dice this player rolls with; null rolls the default. */
+  dice?: DiceId | null;
   updatedAt: string;
 }
 export type ProfilePatch = Partial<
@@ -42,6 +49,9 @@ export type ProfilePatch = Partial<
     | "directMessages"
     | "figureFrame"
     | "seal"
+    | "dice"
+    | "backdrop"
+    | "title"
   >
 >;
 export interface ProfileApi {

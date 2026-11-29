@@ -5,6 +5,17 @@ import { testExpansionSignals } from "./core/expansionSignals.test";
 import { testHeroFeatureCorrections } from "./core/heroFeatureCorrections.test";
 import { testTeleportsIgnoreIntermediateHazardsAndForest, testTeleportsTriggerOnlyDestinationHazards, testAbilityTeleportProjectionPreservesRelocationWithoutRevealingCause } from "./core/teleportMovement.test";
 import { testActionModuleBoundaries } from "./core/boundaries.test";
+import {
+  testShopCatalogMatchesUnlocks,
+  testShopOfferIsStableWithinADayAndTurnsAtMidnightUtc,
+  testShopSellsRotatingItemsOnlyOnTheirDay,
+  testShopRelicChangesWeekly,
+} from "./core/shop.test";
+import {
+  testStickerPackCatalogIsConsistent,
+  testStickerPackCatalogRejectsBrokenPacks,
+  testStickersAreFreeOrComeWithTheirPack,
+} from "./core/stickerPacks.test";
 import { testReactionMovementRegressions } from "./heroes/reactionMovement.test";
 import {
   testBoatCanSelectDestinationEvenIfHiddenStakeIsOnPath,
@@ -542,6 +553,13 @@ import {
 import { testSafeProjectedEventSerialization } from "./core/projectedEvents.test";
 
 function main(): void {
+  testShopCatalogMatchesUnlocks();
+  testShopOfferIsStableWithinADayAndTurnsAtMidnightUtc();
+  testShopSellsRotatingItemsOnlyOnTheirDay();
+  testShopRelicChangesWeekly();
+  testStickerPackCatalogIsConsistent();
+  testStickerPackCatalogRejectsBrokenPacks();
+  testStickersAreFreeOrComeWithTheirPack();
   testAttackOutcomeFacts();
   testForfeitMatch();
   testExpansionSignals();

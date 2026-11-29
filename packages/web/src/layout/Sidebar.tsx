@@ -4,7 +4,8 @@ import { TacticalIcon } from "../ui/TacticalIcon";
 import { AccountMenu } from "./AccountMenu";
 import { useAuthStore } from "../auth/authStore";
 import { canAccessAdmin } from "../admin/policy";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { discoverSecret, useKnocks } from "../secrets/secrets";
 import { friendBadgeStore, useFriendBadge } from "../friends/friendStore";
 import { NotificationBell } from "../notifications/NotificationBell";
 import { useUnreadMessages } from "../messages/messageStore";
@@ -17,6 +18,8 @@ export const chapters = [
       { to: "/", label: "shell.play", icon: "actions" },
       { to: "/lobby", label: "customLobby.title", icon: "players" },
       { to: "/figures", label: "lobby.figureSet", icon: "unit" },
+      { to: "/regalia", label: "regalia.title", icon: "regalia" },
+      { to: "/shop", label: "shop.title", icon: "shop" },
       { to: "/matches", label: "matches.history", icon: "log" },
     ],
   },
@@ -73,6 +76,13 @@ export function Sidebar({
 }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
+  // Knock seven times on the sigil and it turns: a secret.
+  const [knocked, setKnocked] = useState(false);
+  const knock = useKnocks(7, 4000, () => {
+    setKnocked(true);
+    setTimeout(() => setKnocked(false), 1200);
+    discoverSecret("sigil-knock");
+  });
   const staff = useAuthStore(state => state.status === "authenticated" && canAccessAdmin(state.user?.role));
   const signedIn = useAuthStore((state) => state.status === "authenticated");
   const incomingRequests = useFriendBadge();
@@ -101,7 +111,16 @@ export function Sidebar({
       data-collapsed={folded || undefined}
     >
       <div className="shell-sidebar__head">
-        <Link to="/" className="shell-brand" onClick={onNavigate} aria-label={t("auth.brand")}>
+        <Link
+          to="/"
+          className="shell-brand"
+          data-knocked={knocked || undefined}
+          onClick={() => {
+            knock();
+            onNavigate();
+          }}
+          aria-label={t("auth.brand")}
+        >
           <img
             className="shell-brand-icon"
             src="/android-chrome-192x192.png"

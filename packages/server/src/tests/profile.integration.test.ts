@@ -62,10 +62,20 @@ async function run() {
         "directMessages",
         "figureFrame",
         "seal",
+        "dice",
+        "backdrop",
+        "title",
       ].sort(),
     );
     assert.equal(own.email, emails[0]);
     assert.equal(own.figureFrame, null, "a new player wears no frame");
+    // blood-iron is earned: refused until the player owns it.
+    const notOwned = await patch({ figureFrame: "blood-iron" });
+    assert.equal(notOwned.statusCode, 403, notOwned.body);
+    assert.equal(notOwned.json().error.code, "COSMETIC_NOT_OWNED");
+    await database.ownedCosmetic.create({
+      data: { userId: a.user.id, kind: "FRAME", itemId: "blood-iron", source: "GRANT" },
+    });
     const framed = await patch({ figureFrame: "blood-iron" });
     assert.equal(framed.statusCode, 200, framed.body);
     assert.equal(framed.json().profile.figureFrame, "blood-iron");
@@ -170,7 +180,7 @@ async function run() {
     assert.equal(publicResponse.statusCode, 200);
     assert.deepEqual(
       Object.keys(publicResponse.json().profile).sort(),
-      ["id", "username", "displayName", "avatarUrl", "createdAt"].sort(),
+      ["id", "username", "displayName", "avatarUrl", "createdAt", "backdrop", "title"].sort(),
     );
     const absent = await publicGet(`Unknown_${suffix}`);
     assert.equal(absent.statusCode, 404);

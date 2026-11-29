@@ -21,6 +21,10 @@ import { PlayPage } from "./pages/PlayPage";
 import { GamePage } from "./pages/GamePage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { FigureSetPage } from "./pages/FigureSetPage";
+import { RegaliaPage } from "./pages/RegaliaPage";
+import { ShopPage } from "./pages/ShopPage";
+import { AchievementsPage } from "./pages/AchievementsPage";
+import { InsomniaWatch, SecretToast } from "./secrets/secrets";
 import { useGameStore } from "./store";
 import { Heartbreak } from "./pages/Heartbreak";
 import { VfxPreviewPage } from "./pages/VfxPreviewPage";
@@ -85,6 +89,8 @@ export default function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/figures" element={<FigureSetPage />} />
+                <Route path="/regalia" element={<RegaliaPage />} />
+                <Route path="/shop" element={<ShopPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/heartbreak" element={<CapabilityHeartbreak />} />
                 <Route path="/users/:username" element={<PublicProfilePage />} />
@@ -116,6 +122,14 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="/achievements"
+                  element={
+                    <RequireAuth>
+                      <AchievementsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
                   path="/profile"
                   element={
                     <RequireAuth>
@@ -129,6 +143,8 @@ export default function App() {
           )}
         </AppShell>
         <MessageDock />
+        <SecretToast />
+        <InsomniaWatch />
       </CapabilitiesProvider>
     </ErrorBoundary>
   );
@@ -138,10 +154,12 @@ function ApplicationPage({ children, standalone }: { children: ReactNode; standa
   const location = useLocation();
   if (standalone) return <AuthLayout>{children}</AuthLayout>;
   if (/^\/admin(?:\/|$)/.test(location.pathname)) return <>{children}</>;
-  if (/^\/(profile|friends|users\/[^/]+)\/?$/.test(location.pathname))
+  if (/^\/(profile|achievements|friends|users\/[^/]+)\/?$/.test(location.pathname))
     return <div className="mx-auto w-full min-w-0 max-w-6xl">{children}</div>;
   if (
-    ["/figures", "/heartbreak", "/leaderboard"].includes(location.pathname.replace(/\/$/, "")) ||
+    ["/figures", "/regalia", "/shop", "/heartbreak", "/leaderboard"].includes(
+      location.pathname.replace(/\/$/, ""),
+    ) ||
     /^\/matches\/[^/]+\/replay\/?$/.test(location.pathname)
   )
     return <>{children}</>;

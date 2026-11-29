@@ -1,0 +1,602 @@
+/* Achievements, daily tasks and the match payout: ruled rows of the book, gilded only when done. */
+.achievement-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  border: 1px solid rgb(var(--fate-border) / 0.25);
+  background: rgb(var(--fate-inset));
+}
+.achievement-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(var(--fate-warm)), rgb(var(--fate-gilt)));
+}
+
+/* ---- The book of deeds ---- */
+.achievements-page {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.achievements-layout {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+.achievements-cats {
+  display: grid;
+  gap: 2px;
+  position: sticky;
+  top: 0.5rem;
+}
+.achievements-cat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.625rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgb(var(--fate-muted));
+  font-size: 0.85rem;
+  text-align: start;
+}
+.achievements-cat > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.achievements-cat b {
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.achievements-cat[aria-current="true"] {
+  background: rgb(var(--fate-raised));
+  color: rgb(var(--fate-text));
+}
+.achievements-cat__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--fate-crimson));
+}
+.achievements-tally {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  padding: 0.75rem 0.625rem 0;
+  border-top: 1px solid rgb(var(--fate-warm) / 0.25);
+  font-size: 0.75rem;
+  color: rgb(var(--fate-muted));
+}
+.achievements-tally__amount {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: rgb(var(--fate-text));
+}
+.achievements-rule {
+  margin: 1.25rem 0 0.5rem;
+}
+.achievements-notice {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: rgb(var(--fate-success));
+}
+.achievement-row {
+  display: grid;
+  grid-template-columns: 2.875rem minmax(0, 1fr) minmax(8rem, 12rem) 6.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.25rem;
+  border-bottom: 1px solid rgb(var(--fate-warm) / 0.14);
+}
+.achievement-medal {
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--fate-warm) / 0.55);
+  background: rgb(var(--fate-inset));
+  color: rgb(var(--fate-warm));
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.1rem;
+}
+.achievement-medal .cosmetic-art__die {
+  --die-size: 1.6rem;
+}
+.achievement-medal .cosmetic-art__title {
+  font-size: 0.5rem;
+}
+.achievement-medal .rank-emblem {
+  transform: scale(0.9);
+}
+.achievement-row__name {
+  display: block;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.achievement-row__text {
+  display: block;
+  font-size: 0.8rem;
+  color: rgb(var(--fate-muted));
+}
+.achievement-row__progress {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: rgb(var(--fate-muted));
+}
+.achievement-row__count {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.achievement-row__claimed {
+  color: rgb(var(--fate-success));
+}
+.achievement-reward {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.achievement-reward__thumb {
+  display: grid;
+  width: 2.125rem;
+  height: 2.125rem;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--fate-border) / 0.4);
+  background: rgb(var(--fate-inset));
+}
+.achievement-reward__thumb .cosmetic-art__die {
+  --die-size: 1.3rem;
+}
+.achievement-reward__thumb .cosmetic-art__title {
+  font-size: 0.45rem;
+  padding: 0;
+}
+.achievement-reward__thumb .cosmetic-art__title::before,
+.achievement-reward__thumb .cosmetic-art__title::after {
+  display: none;
+}
+.achievement-row[data-state="locked"] .achievement-medal {
+  border-style: dashed;
+  background: transparent;
+  color: rgb(var(--fate-muted));
+}
+.achievement-row[data-state="locked"] .achievement-medal > * {
+  filter: grayscale(1) brightness(0.6);
+  opacity: 0.55;
+}
+.achievement-row[data-state="locked"] .achievement-row__name {
+  color: rgb(var(--fate-muted));
+}
+.achievement-row[data-state="done"] {
+  background: linear-gradient(90deg, rgb(var(--fate-gilt) / 0.08), transparent 70%);
+}
+.achievement-row[data-state="done"] .achievement-medal {
+  border-color: rgb(var(--fate-gilt));
+  box-shadow: 0 0 0 3px rgb(var(--fate-gilt) / 0.15);
+}
+.achievement-row[data-state="claimed"] .achievement-medal {
+  border-color: rgb(var(--fate-success) / 0.7);
+}
+.achievement-row[data-state="claimed"] .achievement-reward {
+  opacity: 0.55;
+}
+.achievements-claim {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+.achievements-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.achievements-rung {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.achievements-rung__name {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.achievements-rung__check {
+  color: rgb(var(--fate-success));
+}
+.achievements-rung__reward {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  font-size: 0.72rem;
+  color: rgb(var(--fate-muted));
+}
+.achievements-rung__ready {
+  color: rgb(var(--fate-warm));
+  font-weight: 600;
+}
+.achievements-rung[data-state="locked"] .rank-emblem,
+.achievements-rung[data-state="progress"] .rank-emblem {
+  filter: grayscale(1) brightness(0.6);
+  opacity: 0.6;
+}
+.achievements-rung[data-state="locked"] .achievements-rung__name,
+.achievements-rung[data-state="progress"] .achievements-rung__name {
+  color: rgb(var(--fate-muted));
+}
+.achievements-rung[data-state="done"] .achievements-rung__name {
+  color: rgb(var(--fate-warm));
+}
+.achievements-summary {
+  display: grid;
+  grid-template-columns: auto auto minmax(4rem, 10rem) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid rgb(var(--fate-border) / 0.45);
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-raised) / 0.5);
+  color: rgb(var(--fate-text));
+  text-decoration: none;
+}
+.achievements-summary:hover {
+  border-color: rgb(var(--fate-warm));
+}
+.achievements-summary__title {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-weight: 700;
+}
+.achievements-summary__count,
+.achievements-summary__open {
+  font-size: 0.8rem;
+  color: rgb(var(--fate-muted));
+}
+.achievements-summary__ready {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(var(--fate-crimson));
+  color: #fff5ef;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ---- Daily tasks on the Play page: under the arch, below the search ---- */
+.daily-oaths {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgb(var(--fate-warm) / 0.22);
+  text-align: start;
+}
+.daily-oaths__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.daily-oaths__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.daily-oaths__title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: rgb(var(--fate-warm));
+}
+.daily-oaths__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.75rem;
+  color: rgb(var(--fate-muted));
+  font-variant-numeric: tabular-nums;
+}
+.daily-oaths__meta b,
+.daily-oaths__meta .essence-amount {
+  color: rgb(var(--fate-text));
+}
+.daily-oaths__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.daily-oath {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--fate-border) / 0.35);
+  background: rgb(var(--fate-surface));
+}
+.daily-oath[data-state="done"] {
+  border-color: rgb(var(--fate-success) / 0.5);
+  background:
+    linear-gradient(90deg, rgb(var(--fate-success) / 0.08), transparent 70%),
+    rgb(var(--fate-surface));
+}
+.daily-oath__ring {
+  position: relative;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.daily-oath__ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.daily-oath__ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.daily-oath__track {
+  stroke: rgb(var(--fate-inset));
+}
+.daily-oath__fill {
+  stroke: rgb(var(--fate-gilt));
+  stroke-linecap: round;
+}
+.daily-oath[data-state="done"] .daily-oath__fill {
+  stroke: rgb(var(--fate-success));
+}
+.daily-oath__rune {
+  position: absolute;
+  inset: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(var(--fate-inset));
+  color: rgb(var(--fate-warm));
+  font-size: 0.9rem;
+}
+.daily-oath[data-state="done"] .daily-oath__rune {
+  color: rgb(var(--fate-success));
+}
+.daily-oath__text {
+  display: block;
+  padding-inline-end: 1.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.daily-oath[data-state="done"] .daily-oath__text {
+  color: rgb(var(--fate-muted));
+}
+.daily-oath__sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: rgb(var(--fate-muted));
+  font-variant-numeric: tabular-nums;
+}
+.daily-oath__sub .essence-amount {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 0.9rem;
+  color: rgb(var(--fate-text));
+}
+.daily-oath__swap {
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--fate-border) / 0.5);
+  background: transparent;
+  color: rgb(var(--fate-muted));
+  font-size: 0.72rem;
+}
+.daily-oath__swap:hover:not(:disabled) {
+  color: rgb(var(--fate-warm));
+  border-color: rgb(var(--fate-warm));
+}
+.daily-oath__swap:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 900px) {
+  .daily-oaths__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- The essence a match paid, in the result dialog ---- */
+.match-payout {
+  margin-top: 0.75rem;
+}
+.match-payout__title {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.match-payout__ledger {
+  margin-top: 0.375rem;
+}
+.match-payout__ledger dt small {
+  display: block;
+  font-size: 0.7rem;
+  color: rgb(var(--fate-muted));
+}
+.match-payout__ledger a {
+  color: rgb(var(--fate-warm));
+}
+.battle-end-banner__essence {
+  color: rgb(var(--fate-text));
+}
+
+@media (max-width: 760px) {
+  .achievements-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .achievements-cats {
+    position: static;
+  }
+  .achievements-summary {
+    grid-template-columns: 1fr auto;
+  }
+  .achievements-summary .achievement-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A narrow book: the progress and the reward go under the entry's text. */
+@media (max-width: 1100px) {
+  .achievement-row {
+    grid-template-columns: 2.875rem minmax(0, 1fr) auto;
+    row-gap: 0.375rem;
+  }
+  .achievement-row__progress {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .achievement-reward {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* ---- Secrets ---- */
+.achievement-row[data-secret] .achievement-medal {
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.25rem;
+  color: rgb(var(--fate-muted));
+}
+.secret-toast {
+  position: fixed;
+  z-index: 90;
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(4.5rem, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.875rem;
+  border: 1px solid rgb(var(--fate-arcane) / 0.5);
+  border-radius: 10px;
+  background: rgb(var(--fate-surface));
+  box-shadow: var(--fate-shadow-overlay);
+  animation: secret-toast-in 420ms var(--fate-ease) both;
+}
+.secret-toast strong {
+  display: block;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1rem;
+}
+.secret-toast span > span {
+  display: block;
+  font-size: 0.8rem;
+  color: rgb(var(--fate-muted));
+}
+.secret-toast__seal {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--fate-arcane) / 0.25), transparent 70%);
+  color: rgb(var(--fate-arcane));
+  font-size: 1.1rem;
+}
+@keyframes secret-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* The sigil turns once when knocked seven times. */
+.shell-brand[data-knocked] .shell-brand-icon {
+  animation: sigil-knocked 1.1s var(--fate-ease);
+}
+@keyframes sigil-knocked {
+  40% {
+    transform: rotate(200deg) scale(1.15);
+    filter: drop-shadow(0 0 10px rgb(var(--fate-arcane)));
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* A faint rune in the margin of the rulebook's last title page. */
+.rules-book__margin-rune {
+  position: absolute;
+  inset-inline-end: 1.4rem;
+  bottom: 2.6rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--fate-warm) / 0.22);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: default;
+  transition: color var(--fate-panel) var(--fate-ease);
+}
+.rules-book__margin-rune:hover,
+.rules-book__margin-rune:focus-visible {
+  color: rgb(var(--fate-warm) / 0.7);
+}
+.hidden-scroll__text {
+  display: grid;
+  gap: 0.75rem;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.hidden-scroll__text p {
+  margin: 0;
+}
+.hidden-scroll__sign {
+  text-align: end;
+  font-style: italic;
+  color: rgb(var(--fate-warm));
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-brand[data-knocked] .shell-brand-icon,
+  .secret-toast {
+    animation: none;
+  }
+}

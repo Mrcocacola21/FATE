@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PlayerId } from "rules";
+import type { PlayerId, StickerId } from "rules";
 
 /**
  * Room chat: the two players' channel, which spectators read, and a spectators-only channel.
@@ -38,6 +38,7 @@ interface StoredChatMessage {
   sender: ChatSender;
   text?: string;
   phrase?: QuickPhraseId;
+  sticker?: StickerId;
 }
 
 /** What a client receives. The sender's account id stays on the server. */
@@ -50,6 +51,7 @@ export interface ChatMessageDto {
   own: boolean;
   text?: string;
   phrase?: QuickPhraseId;
+  sticker?: StickerId;
 }
 
 export interface ChatAccess {
@@ -78,7 +80,8 @@ export type ChatRejectionCode =
   | "CHAT_MUTED"
   | "CHAT_REPORT_INVALID"
   | "CHAT_REPORT_LIMIT"
-  | "CHAT_BLOCK_INVALID";
+  | "CHAT_BLOCK_INVALID"
+  | "CHAT_STICKER_LOCKED";
 
 /** Blocks in either direction among the given players, as `[blocker, blocked]` pairs. */
 export interface ChatBlockLookup {
@@ -175,6 +178,7 @@ export function toChatDto(message: StoredChatMessage, recipient: ChatParticipant
     own: recipient.userId === message.sender.userId,
     ...(message.text !== undefined ? { text: message.text } : {}),
     ...(message.phrase !== undefined ? { phrase: message.phrase } : {}),
+    ...(message.sticker !== undefined ? { sticker: message.sticker } : {}),
   };
 }
 
@@ -186,7 +190,13 @@ export class RoomChatLog {
 
   append(
     room: object,
-    input: { channel: ChatChannel; sender: ChatSender; text?: string; phrase?: QuickPhraseId },
+    input: {
+      channel: ChatChannel;
+      sender: ChatSender;
+      text?: string;
+      phrase?: QuickPhraseId;
+      sticker?: StickerId;
+    },
   ): StoredChatMessage {
     const message: StoredChatMessage = {
       id: randomUUID(),
@@ -195,6 +205,7 @@ export class RoomChatLog {
       sender: input.sender,
       ...(input.text !== undefined ? { text: input.text } : {}),
       ...(input.phrase !== undefined ? { phrase: input.phrase } : {}),
+      ...(input.sticker !== undefined ? { sticker: input.sticker } : {}),
     };
     const log = this.logs.get(room) ?? [];
     log.push(message);

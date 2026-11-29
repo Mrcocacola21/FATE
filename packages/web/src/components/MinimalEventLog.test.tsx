@@ -28,7 +28,7 @@ test("minimal log shows filters, newest first, and dice as tiles", () => {
   }
   assert.equal(markup.match(/class="minimal-log__item"/g)?.length, 2);
   assert.ok(markup.indexOf('data-tone="attacks"') < markup.indexOf('data-tone="turn"'));
-  assert.equal(markup.match(/class="minimal-log-die"/g)?.length, 4);
+  assert.equal(markup.match(/class="fate-die minimal-log-die"/g)?.length, 4);
   assert.match(markup, />Hit</);
 });
 

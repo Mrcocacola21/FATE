@@ -2,7 +2,19 @@ import { readAuthConfig } from "./config";
 import { TokenService } from "./tokens";
 import { UserRepository } from "../repositories/userRepository";
 import type { GameRoom } from "../store";
-import { isFigureFrameId, isSealId, type FigureFrameId, type PlayerId, type SealId } from "rules";
+import {
+  isBackdropId,
+  isDiceId,
+  isFigureFrameId,
+  isSealId,
+  isTitleId,
+  type BackdropId,
+  type DiceId,
+  type FigureFrameId,
+  type PlayerId,
+  type SealId,
+  type TitleId,
+} from "rules";
 import { assertActiveAccount } from "./accountAccess";
 import { AuthError } from "./authErrors";
 
@@ -16,6 +28,10 @@ export interface ConnectionIdentity {
   figureFrame?: FigureFrameId | null;
   /** The wax seal this player stamps to accept a rated match; null stamps the default. */
   seal?: SealId | null;
+  /** The dice this player rolls with, the title under their name and their profile picture. */
+  dice?: DiceId | null;
+  title?: TitleId | null;
+  backdrop?: BackdropId | null;
 }
 
 export class MultiplayerIdentityError extends Error {
@@ -52,6 +68,9 @@ export class ConnectionIdentityService {
         avatarUrl: user.profile.avatarUrl,
         figureFrame: isFigureFrameId(user.profile.figureFrame) ? user.profile.figureFrame : null,
         seal: isSealId(user.profile.seal) ? user.profile.seal : null,
+        dice: isDiceId(user.profile.dice) ? user.profile.dice : null,
+        title: isTitleId(user.profile.title) ? user.profile.title : null,
+        backdrop: isBackdropId(user.profile.backdrop) ? user.profile.backdrop : null,
       };
     } catch (error) {
       if (error instanceof AuthError && error.code === "ACCOUNT_BLOCKED")

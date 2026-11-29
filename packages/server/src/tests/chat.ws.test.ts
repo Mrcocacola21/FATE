@@ -69,6 +69,11 @@ before(async () => {
         return "created";
       },
     },
+    // Anika bought Loki's sticker pack; nobody else owns a pack.
+    stickerOwnership: {
+      ownsSticker: async (userId, sticker) =>
+        !sticker.includes("/") || (userId === users.anika && sticker.startsWith("loki/")),
+    },
   });
   url = (await server.listen({ port: 0, host: "127.0.0.1" })).replace("http:", "ws:") + "/ws";
   p1 = await client();
@@ -130,6 +135,23 @@ test("quick phrases go out as phrase ids for the reader's own language", async (
   assert.equal(message.message.text, undefined);
   assert.equal(message.message.sender.seat, "P2");
   await nextChat(blocked, "goodLuck");
+});
+
+test("a pack sticker goes out only from a player who owns its pack", async () => {
+  p1.messages.length = 0;
+  p2.messages.length = 0;
+  // Refused before the rate limit counts it, so Ragnar's window is untouched.
+  p2.send({ type: "chatSticker", channel: "match", sticker: "loki/thanks" });
+  assert.equal((await p2.wait("chatRejected")).code, "CHAT_STICKER_LOCKED");
+  await assertNoChat(p1, "a locked sticker is not delivered");
+  p1.send({ type: "chatSticker", channel: "match", sticker: "loki/illusory-double" });
+  const message = (await p2.waitFor(
+    (m) => m.type === "chatMessage" && m.message.sticker === "loki/illusory-double",
+    "Anika's pack sticker",
+  )) as ChatMessage;
+  assert.equal(message.message.sender.seat, "P1");
+  p1.send({ type: "chatSticker", channel: "match", sticker: "loki/not-a-sticker" });
+  assert.equal((await p1.wait("error")).code, "INVALID_PAYLOAD", "an unknown sticker is refused");
 });
 
 test("only players write the match channel, only signed-in spectators write theirs", async () => {

@@ -1,5 +1,11 @@
 {
   "responses": {
+    "AchievementClaim": {
+      "$ref": "#/definitions/AchievementClaim"
+    },
+    "Achievements": {
+      "$ref": "#/definitions/Achievements"
+    },
     "ActiveMatch": {
       "$ref": "#/definitions/ActiveMatch"
     },
@@ -60,6 +66,9 @@
     "Conversations": {
       "$ref": "#/definitions/Conversations"
     },
+    "CosmeticInventory": {
+      "$ref": "#/definitions/CosmeticInventory"
+    },
     "CreatedGame": {
       "$ref": "#/definitions/CreatedGame"
     },
@@ -69,6 +78,9 @@
     "CurrentUser": {
       "$ref": "#/definitions/CurrentUser"
     },
+    "DailyTasks": {
+      "$ref": "#/definitions/DailyTasks"
+    },
     "DirectMessage": {
       "$ref": "#/definitions/DirectMessage"
     },
@@ -77,6 +89,9 @@
     },
     "DirectMessageUnread": {
       "$ref": "#/definitions/DirectMessageUnread"
+    },
+    "EssenceWallet": {
+      "$ref": "#/definitions/EssenceWallet"
     },
     "Friend": {
       "$ref": "#/definitions/Friend"
@@ -168,8 +183,17 @@
     "Rooms": {
       "$ref": "#/definitions/Rooms"
     },
+    "SecretDiscovery": {
+      "$ref": "#/definitions/SecretDiscovery"
+    },
     "ServerInfo": {
       "$ref": "#/definitions/ServerInfo"
+    },
+    "ShopOffer": {
+      "$ref": "#/definitions/ShopOffer"
+    },
+    "ShopPurchase": {
+      "$ref": "#/definitions/ShopPurchase"
     }
   },
   "definitions": {
@@ -540,6 +564,188 @@
         "kind",
         "name",
         "slot"
+      ]
+    },
+    "AchievementClaim": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "$ref": "#/definitions/AchievementClaimClaim"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "claim"
+      ]
+    },
+    "AchievementClaimClaim": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "number"
+        },
+        "essence": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/AchievementClaimClaimItem"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "balance",
+        "essence",
+        "id",
+        "item"
+      ]
+    },
+    "AchievementClaimClaimItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "backdrop",
+            "dice",
+            "frame",
+            "pack",
+            "seal",
+            "sticker",
+            "title"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "Achievements": {
+      "type": "object",
+      "properties": {
+        "achievements": {
+          "$ref": "#/definitions/AchievementsAchievements"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "achievements"
+      ]
+    },
+    "AchievementsAchievements": {
+      "type": "object",
+      "properties": {
+        "earned": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AchievementsAchievementsItemsItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "earned",
+        "items"
+      ]
+    },
+    "AchievementsAchievementsItemsItem": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "bots",
+            "heroes",
+            "ranks",
+            "secrets",
+            "victories"
+          ]
+        },
+        "claimedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "reward": {
+          "$ref": "#/definitions/AchievementsAchievementsItemsItemReward"
+        },
+        "secret": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "claimed",
+            "done",
+            "locked",
+            "progress"
+          ]
+        },
+        "target": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "claimedAt",
+        "id",
+        "progress",
+        "reward",
+        "secret",
+        "state",
+        "target"
+      ]
+    },
+    "AchievementsAchievementsItemsItemReward": {
+      "type": "object",
+      "properties": {
+        "essence": {
+          "type": "number"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/AchievementClaimClaimItem"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "essence",
+        "item"
       ]
     },
     "ActiveMatch": {
@@ -2896,6 +3102,72 @@
       "required": [
         "col",
         "row"
+      ]
+    },
+    "CosmeticInventory": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "$ref": "#/definitions/CosmeticInventoryInventory"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "inventory"
+      ]
+    },
+    "CosmeticInventoryInventory": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CosmeticInventoryInventoryItemsItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ]
+    },
+    "CosmeticInventoryInventoryItemsItem": {
+      "type": "object",
+      "properties": {
+        "acquiredAt": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "backdrop",
+            "dice",
+            "frame",
+            "pack",
+            "seal",
+            "sticker",
+            "title"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ACHIEVEMENT",
+            "GRANDFATHERED",
+            "GRANT",
+            "SHOP"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "acquiredAt",
+        "itemId",
+        "kind",
+        "source"
       ]
     },
     "CourtAttackDamageStatus": {
@@ -10952,6 +11224,86 @@
         "user"
       ]
     },
+    "DailyTasks": {
+      "type": "object",
+      "properties": {
+        "daily": {
+          "$ref": "#/definitions/DailyTasksDaily"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "daily"
+      ]
+    },
+    "DailyTasksDaily": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string"
+        },
+        "endsAt": {
+          "type": "number"
+        },
+        "rerollUsed": {
+          "type": "boolean"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DailyTasksDailyTasksItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "endsAt",
+        "rerollUsed",
+        "tasks"
+      ]
+    },
+    "DailyTasksDailyTasksItem": {
+      "type": "object",
+      "properties": {
+        "done": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "rerolled": {
+          "type": "boolean"
+        },
+        "reward": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "hard",
+            "medium"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "done",
+        "id",
+        "progress",
+        "rerolled",
+        "reward",
+        "target",
+        "tier"
+      ]
+    },
     "DiceRoll": {
       "type": "object",
       "properties": {
@@ -10997,6 +11349,944 @@
         "sentAt": {
           "type": "string"
         },
+        "sticker": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/gungnir"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/huginn"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/muninn"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/sleipnir"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/one-eyed-wink"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/runes"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/mead-horn"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/valhalla"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "odin/ragnarok"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/illusory-double"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/shapeshift"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/sneak"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/mischief"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/crocodile-tears"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/salmon"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/wildfire"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/mistletoe"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "loki/loaded-dice"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/stake"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/intimidate"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/stake-forest"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/commander"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/dragon-order"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/goblet"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/bat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/coffin-nap"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "vladTepes/sunlight"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/mongol-charge"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/khans-decree"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/parthian-shot"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/tough"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/steppe-legend"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/yurt"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/kumis"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/golden-eagle"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "genghisKhan/map-of-the-world"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/lantern"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/signpost"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/storm"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/giant"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/stump-disguise"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/mushroom"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/owl"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/backward-lapti"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lechy/echo"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/windmill"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/sorrowful-countenance"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/madness"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/barber-basin"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/rocinante"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/dulcinea"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/romances"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/bandaged"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "donKihote/knighting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/oops"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/thanks"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/greetings"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/well-played"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/wow"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/thinking"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/threat"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/laugh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/salute"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/good-game"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/sad"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/waiting"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/hidden"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/bullseye"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/moonlight"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/silver-crescent"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/leap"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/hind"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/hound"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/empty-quiver"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "artemida/stargazing"
+              ]
+            }
+          ],
+          "description": "A sticker sent instead of words; text is then empty."
+        },
         "text": {
           "type": "string"
         },
@@ -11010,6 +12300,7 @@
         "id",
         "readAt",
         "sentAt",
+        "sticker",
         "text",
         "to"
       ]
@@ -11078,6 +12369,74 @@
       "required": [
         "from",
         "to"
+      ]
+    },
+    "EssenceWallet": {
+      "type": "object",
+      "properties": {
+        "essence": {
+          "$ref": "#/definitions/EssenceWalletEssence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "essence"
+      ]
+    },
+    "EssenceWalletEssence": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "number"
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EssenceWalletEssenceTransactionsItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "balance",
+        "transactions"
+      ]
+    },
+    "EssenceWalletEssenceTransactionsItem": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "balanceAfter": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ACHIEVEMENT",
+            "DAILY",
+            "GRANT",
+            "MATCH_WIN",
+            "PURCHASE",
+            "RATING_PEAK",
+            "SHOP_PURCHASE"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "balanceAfter",
+        "createdAt",
+        "id",
+        "reason"
       ]
     },
     "ForestMarker": {
@@ -12590,6 +13949,12 @@
             {
               "type": "string",
               "enum": [
+                "sovereign-sun"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
                 "crimson-eagle"
               ]
             },
@@ -12603,12 +13968,6 @@
               "type": "string",
               "enum": [
                 "serpent"
-              ]
-            },
-            {
-              "type": "string",
-              "enum": [
-                "sovereign-sun"
               ]
             },
             {
@@ -12867,8 +14226,137 @@
             }
           ]
         },
+        "backdrop": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "serpent-marsh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moon-sanctum"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "grimoire"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "stained-glass"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "night-library"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "ember-forge"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "archivists-grimoire"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lily-sanctuary"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "sun-sanctuary"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "candlelit-archive"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moon-beyond-the-clouds"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "awakened-runes"
+              ]
+            }
+          ],
+          "description": "The picture behind the profile; null shows none."
+        },
         "createdAt": {
           "type": "string"
+        },
+        "dice": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "blood-iron"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moonsilver"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "bone"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "obsidian"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "amber"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "runestone"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "crimson-veins"
+              ]
+            }
+          ]
         },
         "directMessages": {
           "type": "string",
@@ -12898,6 +14386,18 @@
             {
               "type": "string",
               "enum": [
+                "blood-iron"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "arcane"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
                 "moon-gold"
               ]
             },
@@ -12910,13 +14410,13 @@
             {
               "type": "string",
               "enum": [
-                "blood-iron"
+                "living-gold"
               ]
             },
             {
               "type": "string",
               "enum": [
-                "arcane"
+                "moonlit-arch"
               ]
             }
           ]
@@ -12985,6 +14485,12 @@
             {
               "type": "string",
               "enum": [
+                "sovereign-sun"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
                 "crimson-eagle"
               ]
             },
@@ -13003,16 +14509,78 @@
             {
               "type": "string",
               "enum": [
-                "sovereign-sun"
+                "arcane-eye"
+              ]
+            }
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "iron-oath"
               ]
             },
             {
               "type": "string",
               "enum": [
-                "arcane-eye"
+                "ash-walker"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "dragon-hunter"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "voice-of-the-arcane"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "knocker-at-the-seal"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "night-watch"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "wanderer"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "keeper-of-the-night-pact"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "reader-of-runes"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "crowned-in-ember"
               ]
             }
-          ]
+          ],
+          "description": "The title under the name; null shows none."
         },
         "updatedAt": {
           "type": "string"
@@ -13024,7 +14592,9 @@
       "additionalProperties": false,
       "required": [
         "avatarUrl",
+        "backdrop",
         "createdAt",
+        "dice",
         "directMessages",
         "displayName",
         "email",
@@ -13036,6 +14606,7 @@
         "preferredTheme",
         "presenceVisibility",
         "seal",
+        "title",
         "updatedAt",
         "username"
       ]
@@ -13878,6 +15449,86 @@
             }
           ]
         },
+        "backdrop": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "serpent-marsh"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moon-sanctum"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "grimoire"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "stained-glass"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "night-library"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "ember-forge"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "archivists-grimoire"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "lily-sanctuary"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "sun-sanctuary"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "candlelit-archive"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moon-beyond-the-clouds"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "awakened-runes"
+              ]
+            }
+          ],
+          "description": "The picture behind the profile; null shows none."
+        },
         "createdAt": {
           "type": "string"
         },
@@ -13894,6 +15545,74 @@
         "id": {
           "type": "string"
         },
+        "title": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "iron-oath"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "ash-walker"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "dragon-hunter"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "voice-of-the-arcane"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "knocker-at-the-seal"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "night-watch"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "wanderer"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "keeper-of-the-night-pact"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "reader-of-runes"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "crowned-in-ember"
+              ]
+            }
+          ],
+          "description": "The title under the name; null shows none."
+        },
         "username": {
           "type": "string"
         }
@@ -13901,9 +15620,11 @@
       "additionalProperties": false,
       "required": [
         "avatarUrl",
+        "backdrop",
         "createdAt",
         "displayName",
         "id",
+        "title",
         "username"
       ]
     },
@@ -14852,6 +16573,18 @@
             {
               "type": "string",
               "enum": [
+                "blood-iron"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "arcane"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
                 "moon-gold"
               ]
             },
@@ -14864,13 +16597,13 @@
             {
               "type": "string",
               "enum": [
-                "blood-iron"
+                "living-gold"
               ]
             },
             {
               "type": "string",
               "enum": [
-                "arcane"
+                "moonlit-arch"
               ]
             }
           ]
@@ -15523,6 +17256,34 @@
         "turnNumber"
       ]
     },
+    "SecretDiscovery": {
+      "type": "object",
+      "properties": {
+        "secret": {
+          "$ref": "#/definitions/SecretDiscoverySecret"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "secret"
+      ]
+    },
+    "SecretDiscoverySecret": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "isNew": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "isNew"
+      ]
+    },
     "ServerInfo": {
       "type": "object",
       "properties": {
@@ -15537,6 +17298,156 @@
       "required": [
         "name",
         "version"
+      ]
+    },
+    "ShopLot": {
+      "type": "object",
+      "properties": {
+        "basePrice": {
+          "type": "number",
+          "description": "The usual price; above `price` only for the discounted daily lot."
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "backdrop",
+            "dice",
+            "frame",
+            "pack",
+            "seal",
+            "sticker",
+            "title"
+          ]
+        },
+        "price": {
+          "type": "number",
+          "description": "What it costs now."
+        },
+        "shelf": {
+          "type": "string",
+          "enum": [
+            "permanent",
+            "relic",
+            "rotating"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "basePrice",
+        "itemId",
+        "kind",
+        "price",
+        "shelf"
+      ]
+    },
+    "ShopOffer": {
+      "type": "object",
+      "properties": {
+        "shop": {
+          "$ref": "#/definitions/ShopOffer2"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "shop"
+      ]
+    },
+    "ShopOffer2": {
+      "type": "object",
+      "properties": {
+        "daily": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ShopLot"
+          }
+        },
+        "day": {
+          "type": "string",
+          "description": "The UTC day this offer belongs to, `YYYY-MM-DD`."
+        },
+        "dayEndsAt": {
+          "type": "number",
+          "description": "When the daily counter turns over, epoch milliseconds."
+        },
+        "permanent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ShopLot"
+          }
+        },
+        "relic": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/ShopLot"
+            }
+          ],
+          "description": "Null while there is no premium item to offer."
+        },
+        "weekEndsAt": {
+          "type": "number",
+          "description": "When the weekly relic changes, epoch milliseconds."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "daily",
+        "day",
+        "dayEndsAt",
+        "permanent",
+        "relic",
+        "weekEndsAt"
+      ]
+    },
+    "ShopPurchase": {
+      "type": "object",
+      "properties": {
+        "purchase": {
+          "$ref": "#/definitions/ShopPurchase2"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "purchase"
+      ]
+    },
+    "ShopPurchase2": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "number"
+        },
+        "itemId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "backdrop",
+            "dice",
+            "frame",
+            "pack",
+            "seal",
+            "sticker",
+            "title"
+          ]
+        },
+        "price": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "balance",
+        "itemId",
+        "kind",
+        "price"
       ]
     },
     "StealthDurationState": {

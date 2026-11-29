@@ -31,3 +31,6 @@ export { linePath } from "./path";
 export * from "./path";
 export * from "./cosmetics/figureFrames";
 export * from "./cosmetics/seals";
+export * from "./cosmetics/catalog";
+export * from "./cosmetics/unlocks";
+export * from "./cosmetics/shop";

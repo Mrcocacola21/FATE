@@ -1,0 +1,118 @@
+/* Animated cosmetics (motion.tsx): a looping video laid exactly where the still is drawn. */
+
+/* Frames: the glow is filmed on black; screen drops the black and keeps the light on the frame. */
+.frame-motion {
+  mix-blend-mode: screen;
+  pointer-events: none;
+  object-fit: fill;
+  -webkit-mask: var(--frame-mask) center / 100% 100% no-repeat;
+  mask: var(--frame-mask) center / 100% 100% no-repeat;
+}
+/* A frame filmed whole (not a glow) replaces the still under it instead of lighting it. */
+.frame-motion[data-blend="replace"] {
+  mix-blend-mode: normal;
+}
+
+/* Animated frames are open around their arch, so the figure is cut to the frame's own opening
+   (a mask made from the frame) instead of the usual arch: nothing of it shows outside the frame. */
+:is(.unit-token, .figure-portrait-token):is([data-frame="living-gold"]),
+.frame-preview[data-framed="living-gold"] {
+  --frame-window: url("../assets/frames/living-gold-window.webp");
+}
+:is(.unit-token, .figure-portrait-token):is([data-frame="moonlit-arch"]),
+.frame-preview[data-framed="moonlit-arch"] {
+  --frame-window: url("../assets/frames/moonlit-arch-window.webp");
+}
+.unit-token--framed:is([data-frame="living-gold"], [data-frame="moonlit-arch"]) > .unit-token__art,
+.figure-portrait-token:is([data-frame="living-gold"], [data-frame="moonlit-arch"])
+  > img:first-child,
+.frame-preview:is([data-framed="living-gold"], [data-framed="moonlit-arch"]) .frame-preview__art {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  -webkit-mask: var(--frame-window) center / 100% 100% no-repeat;
+  mask: var(--frame-window) center / 100% 100% no-repeat;
+}
+
+.unit-token video.unit-token__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.figure-portrait-token video.figure-portrait__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Backdrops: the video fills its container under the content and under the container's shade. */
+.backdrop-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.player-backdrop[data-backdrop] > .backdrop-motion {
+  z-index: -2;
+  object-position: center 35%;
+}
+.profile-hero[data-backdrop] > .backdrop-motion {
+  inset: 0 0 auto;
+  z-index: -2;
+  height: 230px;
+  object-position: center 30%;
+}
+@media (max-width: 760px) {
+  .profile-hero[data-backdrop] > .backdrop-motion {
+    height: 170px;
+  }
+}
+.player-mini__banner,
+.cosmetic-preview--backdrop,
+.regalia-card__backdrop {
+  position: relative;
+  overflow: hidden;
+}
+.player-mini__banner > .backdrop-motion {
+  object-position: center 30%;
+}
+/* In a picture box (shop, regalia, achievements) the still and the video share one cell. */
+.cosmetic-art {
+  position: relative;
+}
+.cosmetic-art > * {
+  grid-area: 1 / 1;
+}
+
+/* Dice: the moving face is cut to the face's own shape. */
+.fate-die__face {
+  overflow: hidden;
+}
+.fate-die__motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-motion,
+  .backdrop-motion,
+  .fate-die__motion {
+    display: none;
+  }
+}

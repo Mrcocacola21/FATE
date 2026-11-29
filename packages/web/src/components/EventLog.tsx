@@ -3,6 +3,8 @@ import type { ProjectedGameEvent, PlayerView } from "rules";
 import { useI18n, type Translate } from "../i18n";
 import { localizeServerText } from "../i18n/displayMetadata";
 import { eventUnitName, formatDice, formatEventMessage } from "../i18n/eventMessages";
+import { Die } from "../cosmetics/Die";
+import { useGameStore } from "../store";
 
 function eventTone(event: ProjectedGameEvent): string {
   switch (event.type) {
@@ -265,13 +267,26 @@ function eventActorId(event: ProjectedGameEvent): string | null {
   return null;
 }
 
-function DiceRow({ dice, attacker }: { dice?: number[]; attacker?: boolean }) {
+function DiceRow({
+  dice,
+  attacker,
+  material,
+}: {
+  dice?: number[];
+  attacker?: boolean;
+  /** The rolling player's dice. */
+  material?: string | null;
+}) {
   return (
     <span className="inline-flex gap-0.5">
       {(dice ?? []).map((value, index) => (
-        <span key={index} className="minimal-log-die" data-attacker={attacker ? "true" : undefined}>
-          {value}
-        </span>
+        <Die
+          key={index}
+          className="minimal-log-die"
+          data-attacker={attacker ? "true" : undefined}
+          value={value}
+          dice={material}
+        />
       ))}
     </span>
   );
@@ -302,6 +317,12 @@ export const MinimalEventLog: FC<EventLogProps & { playerId?: string | null }> =
     .reverse();
   const clientItems = clientLog.slice(-8).reverse();
   const unitName = (unitId?: string | null) => eventUnitName(unitId, language, t, units);
+  // Each roll in the player's own dice: the owner of the figure that rolled.
+  const playerDice = useGameStore((state) => state.roomMeta?.playerDice);
+  const diceOf = (unitId?: string | null) => {
+    const owner = unitId ? units?.[unitId]?.owner : undefined;
+    return owner === "P1" || owner === "P2" ? playerDice?.[owner] : null;
+  };
   const filters: Array<{ value: LogFilter; label: string }> = [
     { value: "all", label: t("log.filterAll") },
     { value: "attacks", label: t("log.filterAttacks") },
@@ -350,9 +371,13 @@ export const MinimalEventLog: FC<EventLogProps & { playerId?: string | null }> =
                   })}
                 </span>
                 <span className="minimal-log__dice">
-                  <DiceRow dice={event.attackerRoll?.dice} attacker />
+                  <DiceRow
+                    dice={event.attackerRoll?.dice}
+                    attacker
+                    material={diceOf(event.attackerId)}
+                  />
                   <span className="text-muted">{t("game.versus")}</span>
-                  <DiceRow dice={event.defenderRoll?.dice} />
+                  <DiceRow dice={event.defenderRoll?.dice} material={diceOf(event.defenderId)} />
                   {event.tieBreakDice ? (
                     <span className="text-muted">
                       {t("log.reroll", {

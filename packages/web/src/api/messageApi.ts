@@ -1,6 +1,7 @@
 import { ApiError, isRecord, type ApiClient } from "./client";
 import { parsePlayer, type Player } from "./friendApi";
 import type { ChatReportReason } from "../ws";
+import { isStickerId, type StickerId } from "../../../rules/src/cosmetics/catalog";
 
 export const DIRECT_MESSAGE_MAX_LENGTH = 1000;
 
@@ -9,6 +10,8 @@ export interface DirectMessage {
   from: string;
   to: string;
   text: string;
+  /** A sticker sent instead of words; text is then empty. */
+  sticker?: StickerId | null;
   sentAt: string;
   readAt: string | null;
 }
@@ -49,6 +52,8 @@ export function parseDirectMessage(value: unknown): DirectMessage {
     from: text(value.from),
     to: text(value.to),
     text: value.text,
+    // Older servers do not send it, and a retired sticker reads as none.
+    ...(isStickerId(value.sticker) ? { sticker: value.sticker } : {}),
     sentAt: text(value.sentAt),
     readAt: value.readAt === null ? null : text(value.readAt),
   };
@@ -94,10 +99,10 @@ export function createMessageApi(authenticated: ApiClient) {
               }
             : fail(),
       ),
-    send: (userId: string, message: string) =>
+    send: (userId: string, message: string, sticker?: StickerId) =>
       authenticated.request(`/api/messages/${id(userId)}`, parseDirectMessage, {
         method: "POST",
-        body: JSON.stringify({ text: message }),
+        body: JSON.stringify(sticker ? { sticker } : { text: message }),
       }),
     report: (userId: string, messageId: string, reason: ChatReportReason, comment?: string) =>
       authenticated.request(`/api/messages/${id(userId)}/report`, () => undefined, {

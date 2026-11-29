@@ -1182,7 +1182,8 @@
       "CHAT_MUTED": "モデレーターによってチャットが制限されています。",
       "CHAT_REPORT_INVALID": "このメッセージは通報できません。",
       "CHAT_REPORT_LIMIT": "通報が多すぎます。後でもう一度お試しください。",
-      "CHAT_BLOCK_INVALID": "このプレイヤーはここからブロックできません。"
+      "CHAT_BLOCK_INVALID": "このプレイヤーはここからブロックできません。",
+      "CHAT_STICKER_LOCKED": "このスタンプは持っていないパックのものです。"
     }
   },
   "messages": {
@@ -1217,7 +1218,8 @@
       "MESSAGE_DUPLICATE": "今送ったばかりです。",
       "RATE_LIMITED": "速すぎます。数秒お待ちください。",
       "SEND_FAILED": "メッセージを送信できませんでした。もう一度お試しください。",
-      "CHAT_MUTED": "モデレーターによってチャットが制限されています。"
+      "CHAT_MUTED": "モデレーターによってチャットが制限されています。",
+      "STICKER_NOT_OWNED": "このスタンプは持っていないパックのものです。"
     }
   },
   "moderation": {
@@ -2666,7 +2668,444 @@
     "noCharge": "チャージなし",
     "consumesAction": "アクションを消費",
     "consumesMove": "移動を消費",
-    "freeImpulse": "無料 / インパルス"
+    "freeImpulse": "無料 / インパルス",
+    "frameLivingGold": "生きた黄金",
+    "frameMoonlitArch": "月光のアーチ"
+  },
+  "essence": {
+    "name": "エッセンス"
+  },
+  "regalia": {
+    "title": "レガリア",
+    "subtitle": "対戦とプロフィールで身につけるすべて。変更はすぐに保存されます。",
+    "slots": "レガリアの枠",
+    "mirror": "他のプレイヤーからの見え方",
+    "inBattle": "対戦中",
+    "sealCaption": "ランク戦の挑戦に押す印章",
+    "diceCaption": "振るダイス",
+    "frameCaption": "フィギュアの枠",
+    "guest": "ゲスト"
+  },
+  "shop": {
+    "kicker": "宝物庫",
+    "title": "ショップ",
+    "subtitle": "ここではすべてエッセンスで購入します。エッセンスは対戦、デイリー任務、実績で手に入ります。",
+    "yourEssence": "所持エッセンス",
+    "addEssence": "エッセンスを追加",
+    "loading": "ショップを開いています…",
+    "loadFailed": "ショップを読み込めませんでした。",
+    "retry": "再試行",
+    "relic": "今週の聖遺物",
+    "relicTurns": "入れ替えまで",
+    "relicTag": "アニメーション · {{kind}}",
+    "relicNote": "珍しいアニメーション付きの品。ショップに戻るのはたまにだけです。",
+    "daily": "本日の品",
+    "dailyTurns": "新しい品まで",
+    "daysAndClock": "{{days}}日 {{clock}}",
+    "shelf": "常設の棚",
+    "shelfNote": "いつでも販売中",
+    "filters": "種類で絞り込む",
+    "all": "すべて",
+    "hideOwned": "購入済みを隠す",
+    "shelfEmpty": "この棚にはもう何もありません。",
+    "owned": "所持済み",
+    "wear": "装備する",
+    "signInToBuy": "ログインして購入",
+    "short": "{{count}} 不足",
+    "buy": "購入",
+    "discount": "−{{percent}}%",
+    "confirmTitle": "{{kind}}を購入しますか？",
+    "boughtTitle": "あなたのものになりました",
+    "keepsForever": "ずっとあなたのものです。",
+    "boughtBody": "レガリアでいつでも装備できます。",
+    "now": "現在",
+    "price": "価格",
+    "after": "購入後",
+    "cancel": "キャンセル",
+    "buyFor": "{{price}}で購入",
+    "close": "閉じる",
+    "wearInRegalia": "レガリアで装備",
+    "errorShort": "エッセンスが足りません。",
+    "errorUnavailable": "品が入れ替わりました。このアイテムは現在販売していません。",
+    "errorOwned": "このアイテムはすでに持っています。",
+    "errorFailed": "購入できませんでした。何も引き落とされていません。もう一度お試しください。",
+    "packsTitle": "エッセンスを追加",
+    "packsBody": "ショップの品はすべてプレイで手に入ります。パックは近道にすぎず、価格は全員同じです。",
+    "packsSoon": "エッセンスパックは後日登場します。",
+    "onlyToday": "本日限り",
+    "vitrine": "ショーケース",
+    "candlesOut": "ろうそくが消えるまで",
+    "packContents": "スタンプ：{{count}}。どのパックにもある感情をこの英雄らしく描いたものと、この英雄だけのスタンプ。",
+    "look": "見る"
+  },
+  "achievements": {
+    "kicker": "プロフィール",
+    "title": "実績",
+    "subtitle": "対戦での功績。それぞれ一度だけエッセンスがもらえ、アイテム付きのものもあります。",
+    "backToProfile": "プロフィールへ",
+    "loading": "本を開いています…",
+    "loadFailed": "実績を読み込めませんでした。",
+    "categories": "実績のカテゴリー",
+    "all": "すべて",
+    "category": {
+      "victories": "勝利",
+      "bots": "ボット戦",
+      "heroes": "英雄",
+      "ranks": "ランク",
+      "secrets": "秘密"
+    },
+    "earned": "獲得",
+    "bookFilled": "本は{{percent}}%埋まっています",
+    "ready": "受け取り可能",
+    "readyHint": "報酬が待っています",
+    "readyCount": "受け取り可能：{{count}}",
+    "claimAll": "すべて受け取る",
+    "claimedNotice": "{{count}} エッセンスを受け取りました。",
+    "claimFailed": "報酬を受け取れませんでした。もう一度お試しください。",
+    "ranksNote": "どの形式でも、初めてそのランクに到達したときに付与",
+    "toClaim": "受け取る",
+    "inProgress": "進行中",
+    "claimed": "受け取り済み",
+    "locked": "未着手",
+    "complete": "達成",
+    "claimedOn": "✓ {{date}} に受け取り",
+    "itemReward": "報酬：{{kind}}「{{name}}」。",
+    "open": "本を開く",
+    "entry": {
+      "first-blood": {
+        "name": "初陣",
+        "text": "ランク戦に勝つ。"
+      },
+      "ten-victories": {
+        "name": "十勝",
+        "text": "プレイヤーへの勝利：{{count}}。"
+      },
+      "hundred-duels": {
+        "name": "百の決闘",
+        "text": "プレイヤーとの対戦：{{count}}。"
+      },
+      "fifty-rated-wins": {
+        "name": "ランク戦五十勝",
+        "text": "ランク戦の勝利：{{count}}。"
+      },
+      "draft-master": {
+        "name": "ドラフトの達人",
+        "text": "ドラフトでの勝利：{{count}}。"
+      },
+      "apprentice-bested": {
+        "name": "見習いを下す",
+        "text": "ボット「見習い」に勝つ。"
+      },
+      "sorcerer-bested": {
+        "name": "魔術師を下す",
+        "text": "ボット「魔術師」に勝つ。"
+      },
+      "archmage-shadow": {
+        "name": "大魔導師の影",
+        "text": "ボット「大魔導師」に勝つ。"
+      },
+      "dragon-hunter": {
+        "name": "竜狩り",
+        "text": "大魔導師への勝利：{{count}}。"
+      },
+      "squad-scholar": {
+        "name": "部隊の学徒",
+        "text": "勝利した異なる英雄：{{count}}。"
+      },
+      "squad-master": {
+        "name": "部隊の達人",
+        "text": "勝利した異なる英雄：{{count}}。"
+      },
+      "rank-full": {
+        "name": "満月",
+        "text": "キャリブレーション後にランク「満月」に到達する。"
+      },
+      "rank-eclipse": {
+        "name": "月食",
+        "text": "キャリブレーション後にランク「月食」に到達する。"
+      },
+      "rank-black-moon": {
+        "name": "黒月",
+        "text": "キャリブレーション後にランク「黒月」に到達する。"
+      },
+      "rank-nova": {
+        "name": "新星",
+        "text": "キャリブレーション後にランク「新星」に到達する。"
+      },
+      "rank-destiny": {
+        "name": "運命",
+        "text": "キャリブレーション後にランク「運命」に到達する。"
+      },
+      "sigil-knock": {
+        "name": "扉を叩く者",
+        "text": "FATEの紋章を7回続けて叩く。"
+      },
+      "hidden-scroll": {
+        "name": "存在しない頁",
+        "text": "ルールブックに無い頁を見つける。"
+      },
+      "insomnia": {
+        "name": "不眠",
+        "text": "狼の刻、夜の3時から4時の間にゲームに来る。"
+      },
+      "empty-pocket": {
+        "name": "空っぽの財布",
+        "text": "ショップでエッセンスを最後の一滴まで使う。"
+      },
+      "three-doubles": {
+        "name": "二重の運命",
+        "text": "1試合でゾロ目を3回出す。"
+      },
+      "silent-victory": {
+        "name": "沈黙の勝利",
+        "text": "チャットで一言も発さずにプレイヤーに勝つ。"
+      },
+      "stalemate": {
+        "name": "千日手",
+        "text": "両方の王が同時に倒れて引き分ける。"
+      },
+      "apprentice-triumphs": {
+        "name": "見習いの勝利",
+        "text": "見習いに負ける。"
+      },
+      "hero-devotee": {
+        "name": "信奉者",
+        "text": "同じ英雄で5連勝する。"
+      },
+      "good-loser": {
+        "name": "潔い敗者",
+        "text": "敗北後に「ナイスゲーム」スタンプを送る。"
+      }
+    },
+    "secretName": "秘密の記録",
+    "secretText": "達成すると条件が明かされます。",
+    "secretHidden": "非公開"
+  },
+  "daily": {
+    "title": "デイリー任務",
+    "resetsIn": "新しい任務まで",
+    "loading": "今日の任務を読み込み中…",
+    "loadFailed": "デイリー任務を読み込めませんでした。",
+    "reroll": "任務を入れ替える",
+    "rerollLeft": "今日はあと1回入れ替えられます",
+    "rerollUsed": "今日の入れ替えは使用済み",
+    "rerollFailed": "任務を入れ替えられませんでした。もう一度お試しください。",
+    "paid": "獲得済み",
+    "swap": "入れ替え",
+    "task": {
+      "play-3": "対戦する：{{count}}",
+      "beat-bot": "いずれかのボットに勝つ",
+      "play-classic": "クラシックで対戦する",
+      "win-1": "対戦に勝つ",
+      "play-draft-2": "ドラフトで対戦する：{{count}}",
+      "play-rated": "ランク戦で対戦する",
+      "win-2": "対戦に勝つ：{{count}}",
+      "win-rated": "ランク戦に勝つ",
+      "beat-sorcerer": "魔術師か大魔導師に勝つ"
+    }
+  },
+  "payout": {
+    "title": "獲得したエッセンス",
+    "ratingPeak": "レーティング最高値の更新",
+    "ratingPeakNote": "初めて到達したレーティングの段階ごとに。キャリブレーション後は、それ以下の分をまとめて",
+    "win": "プレイヤーに勝利",
+    "winNote": "その日の最初の5勝それぞれに+20",
+    "daily": "デイリー任務を達成",
+    "achievementsReady": "本で待っている実績：{{count}}",
+    "openBook": "開く",
+    "total": "合計"
+  },
+  "secrets": {
+    "foundTitle": "秘密の記録を発見",
+    "foundBody": "実績の本で待っています。",
+    "openBook": "開く",
+    "scrollRune": "余白のかすかなルーン",
+    "scrollTitle": "存在しない頁",
+    "scrollP1": "最初のFATEの対局は、自分の名を思い出せない二人によって指されたという。ダイスは一晩じゅう転がり、ひとつの駒も倒れなかった。",
+    "scrollP2": "夜明けに二人は悟った。運命は勝者を選ばない。ただ、運命を出し抜けると最初に信じる者を待っているだけなのだと。",
+    "scrollSign": "— 古い魔導書の余白より"
+  },
+  "cosmeticLore": {
+    "candlelitArchive": "揺らめく蝋燭の炎だけが照らす夜の図書館。",
+    "moonBeyondTheClouds": "廃墟の上の巨大な月、その前を重い雲が流れていく。",
+    "awakenedRunes": "古い石板の紋が、ゆっくりと真紅の金色に灯っていく。",
+    "livingGold": "熾火が這い、火花が舞い上がる黄金のアーチ。",
+    "moonlitArch": "その線を月明かりの輝きが滑っていくアーチ。",
+    "crimsonVeins": "ひび割れに真紅の光が脈打つ黒曜石。",
+    "archivistsGrimoire": "記録官の机に開かれ、次の頁を待つ魔導書。",
+    "lilySanctuary": "百合と蝋燭の崩れた聖域、石の聖女が静かな池へ水を注ぐ。",
+    "sunSanctuary": "沈みゆく太陽の低い金色に満たされた聖域。"
+  },
+  "cosmetics": {
+    "lock": {
+      "achievement": "実績",
+      "shop": "ショップ",
+      "achievementHint": "実績で解放されます",
+      "shopHint": "ショップでエッセンスと交換できます"
+    },
+    "stickers": "スタンプ",
+    "stickerPreview": "スタンプ",
+    "none": "なし",
+    "signInHint": "ログインすると他の人にも選択が表示されます。",
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "cardUnavailable": "プレイヤーを読み込めませんでした。",
+    "ratedGames": "ランク戦",
+    "tab": {
+      "dice": "ダイス",
+      "backdrop": "背景",
+      "title": "称号",
+      "sticker": "スタンプ"
+    },
+    "subtitle": {
+      "dice": "あなたが振るダイス（両プレイヤーに表示）",
+      "backdrop": "プロフィールとプレイヤーカードの背景",
+      "title": "名前の下に表示される称号",
+      "sticker": "対戦チャットと個人メッセージで送れるスタンプ"
+    },
+    "dice": {
+      "bone": "骨",
+      "obsidian": "黒曜石",
+      "amber": "琥珀",
+      "runestone": "ルーンストーン",
+      "bloodIron": "血鉄",
+      "moonsilver": "月銀",
+      "crimsonVeins": "真紅の脈"
+    },
+    "backdrop": {
+      "grimoire": "魔導書",
+      "stainedGlass": "ステンドグラス",
+      "nightLibrary": "夜の図書館",
+      "emberForge": "熾火の鍛冶場",
+      "moonSanctum": "月の聖域",
+      "serpentMarsh": "蛇の沼",
+      "candlelitArchive": "記録官の蝋燭",
+      "moonBeyondTheClouds": "雲の彼方の月",
+      "awakenedRunes": "目覚めたルーン",
+      "archivistsGrimoire": "記録官の魔導書",
+      "lilySanctuary": "百合の聖域",
+      "sunSanctuary": "太陽の聖域"
+    },
+    "title": {
+      "wanderer": "放浪者",
+      "keeperOfTheNightPact": "夜の盟約の守り手",
+      "dragonHunter": "竜狩り",
+      "readerOfRunes": "ルーンの読み手",
+      "ironOath": "鉄の誓い",
+      "ashWalker": "灰を歩む者",
+      "crownedInEmber": "熾火の戴冠者",
+      "voiceOfTheArcane": "秘術の声",
+      "knockerAtTheSeal": "扉を叩く者",
+      "nightWatch": "夜の番人"
+    },
+    "sticker": {
+      "greetings": "やあ",
+      "wellPlayed": "ナイスプレイ",
+      "wow": "すごい",
+      "oops": "おっと",
+      "thinking": "うーん…",
+      "threat": "覚悟しろ",
+      "laugh": "ハハ！",
+      "salute": "敬礼"
+    },
+    "emotion": {
+      "greetings": "やあ",
+      "thanks": "ありがとう",
+      "wellPlayed": "ナイスプレイ",
+      "goodGame": "GG",
+      "oops": "おっと",
+      "laugh": "ハハ！",
+      "thinking": "うーん…",
+      "wow": "すごい",
+      "threat": "覚悟しろ",
+      "sad": "しょんぼり",
+      "salute": "敬礼",
+      "waiting": "まだかな？"
+    },
+    "packSticker": {
+      "odin": {
+        "gungnir": "グングニル",
+        "huginn": "フギンのささやき",
+        "muninn": "ムニンは覚えている",
+        "sleipnir": "スレイプニル",
+        "oneEyedWink": "隻眼のウインク",
+        "runes": "ルーンを読む",
+        "meadHorn": "蜂蜜酒の角杯",
+        "valhalla": "ヴァルハラへ！",
+        "ragnarok": "ラグナロク"
+      },
+      "loki": {
+        "illusoryDouble": "幻影の分身",
+        "shapeshift": "変身",
+        "sneak": "こっそり",
+        "mischief": "いたずら",
+        "crocodileTears": "嘘泣き",
+        "salmon": "鮭に化けて逃走",
+        "wildfire": "野火",
+        "mistletoe": "ヤドリギ",
+        "loadedDice": "イカサマのサイコロ"
+      },
+      "vladTepes": {
+        "stake": "杭",
+        "intimidate": "威圧",
+        "stakeForest": "杭の森",
+        "commander": "将軍",
+        "dragonOrder": "ドラゴン騎士団",
+        "goblet": "ただのジュース",
+        "bat": "コウモリ",
+        "coffinNap": "棺桶で昼寝",
+        "sunlight": "まぶしすぎる"
+      },
+      "genghisKhan": {
+        "mongolCharge": "モンゴルの突撃",
+        "khansDecree": "ハーンの勅令",
+        "parthianShot": "振り向きざまの一矢",
+        "tough": "草原のように頑丈",
+        "steppeLegend": "草原の伝説",
+        "yurt": "我が家のゲル",
+        "kumis": "馬乳酒",
+        "goldenEagle": "イヌワシ",
+        "mapOfTheWorld": "全部わしのものだ"
+      },
+      "lechy": {
+        "lantern": "灯りについておいで",
+        "signpost": "道が違うよ",
+        "storm": "森の嵐",
+        "giant": "松より高い",
+        "stumpDisguise": "ただの切り株",
+        "mushroom": "キノコの傘",
+        "owl": "ふくろうの友だち",
+        "backwardLapti": "逆さまのわらじ",
+        "echo": "森のこだま"
+      },
+      "donKihote": {
+        "windmill": "風車へ突撃",
+        "sorrowfulCountenance": "憂い顔の騎士",
+        "madness": "栄光の狂気",
+        "barberBasin": "マンブリーノの兜",
+        "rocinante": "ロシナンテ",
+        "dulcinea": "ドゥルシネーアのために",
+        "romances": "騎士道物語の読みすぎ",
+        "bandaged": "包帯だらけ",
+        "knighting": "汝を騎士に任ず"
+      },
+      "artemida": {
+        "bullseye": "ど真ん中",
+        "moonlight": "月光",
+        "silverCrescent": "銀の三日月",
+        "leap": "森を駆け抜ける",
+        "hidden": "潜伏",
+        "hind": "金の角の牝鹿",
+        "hound": "猟犬",
+        "emptyQuiver": "矢が切れた",
+        "stargazing": "星を眺める"
+      }
+    },
+    "stickerPack": "スタンプパック",
+    "stickerPacks": "スタンプパック",
+    "stickerFreeSet": "無料セット",
+    "stickerPackLocked": "{{pack}} — スタンプ：{{count}}。ショップで販売中。",
+    "stickerPackToShop": "ショップへ",
+    "packStickerName": "{{pack}}: {{name}}"
   },
   "rules": {
     "rulebook": "ルールブック",

@@ -14,6 +14,7 @@ import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { SegmentTabs } from "../ui/SegmentTabs";
 import { getGameModeName } from "../modes/modeLabels";
 import { BotChallenge } from "../play/botMatch";
+import { DailyTasksPanel } from "../play/DailyTasksPanel";
 import {
   BOT_DIFFICULTIES,
   BotSigil,
@@ -373,6 +374,8 @@ export function PlayPage() {
             />
           )}
         </div>
+        {/* The day's tasks live under the arch, below the search. */}
+        {!searching && <DailyTasksPanel />}
       </RunePage>
     </RunePage>
   );

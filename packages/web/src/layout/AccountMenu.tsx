@@ -8,6 +8,11 @@ import { useI18n } from "../i18n";
 import { competitiveApi } from "../play/api";
 import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { TacticalIcon } from "../ui/TacticalIcon";
+import { useOwnCosmetics } from "../cosmetics/catalog";
+import { useSyncedCosmetics } from "../cosmetics/CosmeticPicker";
+import { useEssenceBalance } from "../cosmetics/ownership";
+import { BackdropMotion, useBackdropStill } from "../cosmetics/motion";
+import { EssenceGlyph } from "../cosmetics/Essence";
 
 /** The best rating among modes with rated games; null before the first rated game. */
 function useBestRating(userId: string | undefined) {
@@ -43,7 +48,11 @@ function useBestRating(userId: string | undefined) {
 }
 
 export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
-  const { t } = useI18n();
+  // The profile's choices (the picture behind the name) follow the account.
+  useSyncedCosmetics();
+  const ownCosmetics = useOwnCosmetics();
+  const backdropStill = useBackdropStill(ownCosmetics.backdrop);
+  const { t, language } = useI18n();
   const { pathname } = useLocation();
   const { status, user, logout, operation, error } = useAuthStore((state) => state);
   const [open, setOpen] = useState(false);
@@ -58,6 +67,7 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
     return () => document.removeEventListener("pointerdown", close);
   }, [open]);
   const rating = useBestRating(status === "authenticated" ? user?.id : undefined);
+  const essence = useEssenceBalance();
   if (status === "initializing" || status === "unavailable") return <SessionStatus />;
   if (!user || status !== "authenticated")
     return (
@@ -71,6 +81,7 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
       </div>
     );
   const name = user.displayName || user.username;
+  const backdrop = ownCosmetics.backdrop;
   const ownProfile =
     pathname.replace(/\/$/, "") === "/profile" ||
     (!!user.username && pathname.replace(/\/$/, "") === `/users/${encodeURIComponent(user.username)}`);
@@ -108,7 +119,17 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
           </button>
         </div>
       )}
-      <div className="shell-account__row">
+      {/* The player's own picture behind their name in the corner of the book. */}
+      <div
+        className="shell-account__row player-backdrop"
+        data-backdrop={backdrop ?? undefined}
+        style={
+          backdropStill
+            ? ({ "--player-backdrop": backdropStill } as React.CSSProperties)
+            : undefined
+        }
+      >
+        <BackdropMotion backdrop={backdrop} />
         <Link
           to="/profile"
           className="shell-account__identity"
@@ -135,6 +156,17 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
               {rating !== null && (
                 <span className="shell-account__rating" title={t("matchmaking.rating")}>
                   <bdi dir="ltr">{formatCompetitiveRating(rating)}</bdi>
+                </span>
+              )}
+              {essence !== null && (
+                <span
+                  className="shell-account__essence"
+                  data-testid="sidebar-essence"
+                  title={t("essence.name")}
+                >
+                  <EssenceGlyph />
+                  <span className="sr-only">{t("essence.name")}: </span>
+                  <bdi dir="ltr">{new Intl.NumberFormat(language).format(essence)}</bdi>
                 </span>
               )}
             </span>

@@ -8,6 +8,8 @@ import { useAuthStore } from "../auth/authStore";
 import { MoreMenu } from "../friends/PlayerRow";
 import { ReportDialog } from "../moderation/ReportDialog";
 import { MutedNotice, useActiveMute } from "../moderation/MutedNotice";
+import { StickerImage, StickerPicker } from "../cosmetics/StickerPicker";
+import { PlayerMini } from "../cosmetics/PlayerMini";
 
 function chatLength(text: string) {
   return [...text].length;
@@ -48,10 +50,27 @@ function ChatLine({
   ) : null;
   const tone = message.sender.seat === "P1" ? "p1" : message.sender.seat === "P2" ? "p2" : "spectator";
   const time = timeFormat.format(new Date(message.sentAt));
+  if (message.sticker) {
+    return (
+      <li className="room-chat__line room-chat__line--sticker" data-own={message.own || undefined}>
+        <div className="room-chat__meta">
+          <span className={`room-chat__name room-chat__name--${tone}`}>
+          <PlayerMini username={message.sender.username}>{message.sender.name}</PlayerMini>
+        </span>
+          {message.own ? <span className="room-chat__you">{t("chat.you")}</span> : null}
+          <time className="room-chat__time" dateTime={message.sentAt}>{time}</time>
+          {menu}
+        </div>
+        <StickerImage sticker={message.sticker} size={96} />
+      </li>
+    );
+  }
   if (message.phrase) {
     return (
       <li className="room-chat__line room-chat__line--phrase" data-own={message.own || undefined}>
-        <span className={`room-chat__name room-chat__name--${tone}`}>{message.sender.name}</span>
+        <span className={`room-chat__name room-chat__name--${tone}`}>
+          <PlayerMini username={message.sender.username}>{message.sender.name}</PlayerMini>
+        </span>
         {": "}
         <q>{t(`chat.phrases.${message.phrase}`)}</q>
         <time className="room-chat__time" dateTime={message.sentAt}>{time}</time>
@@ -62,7 +81,9 @@ function ChatLine({
   return (
     <li className="room-chat__line" data-own={message.own || undefined}>
       <div className="room-chat__meta">
-        <span className={`room-chat__name room-chat__name--${tone}`}>{message.sender.name}</span>
+        <span className={`room-chat__name room-chat__name--${tone}`}>
+          <PlayerMini username={message.sender.username}>{message.sender.name}</PlayerMini>
+        </span>
         {message.own ? <span className="room-chat__you">{t("chat.you")}</span> : null}
         <time className="room-chat__time" dateTime={message.sentAt}>{time}</time>
         {menu}
@@ -133,6 +154,11 @@ export function RoomChatPanel({ className = "" }: { className?: string }) {
       return;
     }
     setDraft("");
+  };
+  const sendSticker = (sticker: string) => {
+    if (blockedByWait) return;
+    if (!sendRoomChat({ type: "chatSticker", channel, sticker }))
+      roomChat.rejected("CHAT_UNAVAILABLE");
   };
   const sendPhrase = (phrase: (typeof QUICK_PHRASES)[number]) => {
     if (blockedByWait) return;
@@ -246,6 +272,7 @@ export function RoomChatPanel({ className = "" }: { className?: string }) {
               aria-describedby="room-chat-counter"
               data-testid="room-chat-input"
             />
+            <StickerPicker onPick={sendSticker} disabled={blockedByWait} />
             <button
               type="submit"
               className="btn btn-primary room-chat__send"
@@ -276,7 +303,10 @@ export function RoomChatPanel({ className = "" }: { className?: string }) {
       {reporting ? (
         <ReportDialog
           author={reporting.sender.name}
-          text={reporting.text ?? t(`chat.phrases.${reporting.phrase}`)}
+          text={
+            reporting.text ??
+            (reporting.phrase ? t(`chat.phrases.${reporting.phrase}`) : t("cosmetics.stickers"))
+          }
           onSubmit={(reason, comment) => roomChat.report(sendRoomChat, reporting.id, reason, comment)}
           onClose={() => setReporting(null)}
         />

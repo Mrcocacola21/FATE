@@ -66,7 +66,19 @@ test("OpenAPI validates, covers production routes, reuses Zod and has no private
       assert.equal(operation.operationId, route.contract.operationId);
       ids.push(operation.operationId!);
     }
-    assert.equal(ids.length, 78);
+    assert.equal(ids.length, 87);
+    for (const id of [
+      "getOwnEssence",
+      "getOwnInventory",
+      "getShop",
+      "purchaseShopItem",
+      "getOwnAchievements",
+      "claimAchievement",
+      "getOwnDailyTasks",
+      "rerollDailyTask",
+      "discoverSecret",
+    ])
+      assert(ids.includes(id), id);
     assert.equal(new Set(ids).size, ids.length);
     const find = (id: string) =>
       server.apiRouteInventory.find((r) => r.method !== "HEAD" && r.contract?.operationId === id)!
@@ -148,6 +160,7 @@ test("real auth handlers document separate session/access DTOs, cookies, errors 
     blockedReason: null,
     chatMutedUntil: null,
     chatMuteReason: null,
+    essence: 0,
     profile: null,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -352,6 +365,9 @@ test("real public match DTO, room creation and readiness responses conform", asy
     directMessages: "FRIENDS",
     figureFrame: null,
     seal: null,
+    dice: null,
+    backdrop: null,
+    title: null,
     lastSeenAt: null,
     createdAt: new Date(),
     updatedAt: new Date(),

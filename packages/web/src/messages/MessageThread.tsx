@@ -14,6 +14,7 @@ import { MoreMenu } from "../friends/PlayerRow";
 import { friendApi, friendBadgeStore } from "../friends/friendStore";
 import { ReportDialog } from "../moderation/ReportDialog";
 import { MutedNotice, useActiveMute } from "../moderation/MutedNotice";
+import { StickerImage, StickerPicker } from "../cosmetics/StickerPicker";
 
 const ERRORS: Record<string, string> = {
   MESSAGE_EMPTY: "messages.errors.MESSAGE_EMPTY",
@@ -22,6 +23,7 @@ const ERRORS: Record<string, string> = {
   MESSAGE_DUPLICATE: "messages.errors.MESSAGE_DUPLICATE",
   RATE_LIMITED: "messages.errors.RATE_LIMITED",
   CHAT_MUTED: "messages.errors.CHAT_MUTED",
+  STICKER_NOT_OWNED: "messages.errors.STICKER_NOT_OWNED",
 };
 
 const sameDay = (a: Date, b: Date) =>
@@ -75,7 +77,7 @@ export function ConversationList({
               {row.lastMessage ? (
                 <span className="dm-conversation__preview" dir="auto">
                   {row.lastMessage.from === me && <span>{t("messages.you")}: </span>}
-                  {row.lastMessage.text}
+                  {row.lastMessage.sticker ? t("cosmetics.stickerPreview") : row.lastMessage.text}
                 </span>
               ) : (
                 <span className="dm-conversation__preview dm-conversation__preview--new">{t("messages.noMessagesYet")}</span>
@@ -108,9 +110,13 @@ function Bubble({
   return (
     <li className="dm-message" data-own={own || undefined} data-testid="dm-message">
       <div className="dm-message__row">
-        <p className="dm-message__text" dir="auto">
-          {message.text}
-        </p>
+        {message.sticker ? (
+          <StickerImage sticker={message.sticker} size={96} />
+        ) : (
+          <p className="dm-message__text" dir="auto">
+            {message.text}
+          </p>
+        )}
         {onReport && (
           <span className="dm-message__menu">
             <MoreMenu items={[{ label: t("moderation.report"), danger: true, onSelect: onReport }]} />
@@ -325,6 +331,21 @@ export function MessageThread({
                 {t("messages.counter", { count: length, max: DIRECT_MESSAGE_MAX_LENGTH })}
               </span>
             )}
+            <StickerPicker
+              disabled={busy}
+              onPick={(sticker) => {
+                setBusy(true);
+                setError(null);
+                void messageStore
+                  .getState()
+                  .send(partnerId, "", sticker)
+                  .then((code) => {
+                    setBusy(false);
+                    if (code) setError(t(ERRORS[code] ?? "messages.errors.SEND_FAILED"));
+                    else pinned.current = true;
+                  });
+              }}
+            />
             <button
               type="submit"
               className="btn btn-primary btn-sm dm-composer__send"

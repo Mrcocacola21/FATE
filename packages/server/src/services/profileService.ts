@@ -6,9 +6,30 @@ import { profilePatchSchema, type ProfilePatch } from "../profile/schemas";
 import { parseAvatarImage } from "../profile/avatarImage";
 import { AppError } from "../errors/appError";
 import type { ProfileRepository } from "../repositories/profileRepository";
+import type { CosmeticOwnership, CosmeticRef } from "./cosmeticInventoryService";
+
+/** The profile fields that equip a cosmetic, and the catalog kind each one names. */
+const EQUIPPED_COSMETICS = [
+  ["figureFrame", "frame"],
+  ["seal", "seal"],
+  ["dice", "dice"],
+  ["backdrop", "backdrop"],
+  ["title", "title"],
+] as const;
+
+/** The cosmetics a patch equips; null (the default or none) is always allowed. */
+export function equippedCosmetics(patch: ProfilePatch): CosmeticRef[] {
+  return EQUIPPED_COSMETICS.flatMap(([field, kind]) => {
+    const id = patch[field];
+    return typeof id === "string" ? [{ kind, id }] : [];
+  });
+}
 
 export class ProfileService {
-  constructor(private readonly profiles: ProfileRepository) {}
+  constructor(
+    private readonly profiles: ProfileRepository,
+    private readonly cosmetics: CosmeticOwnership,
+  ) {}
 
   async getOwnProfile(userId: string) {
     const profile = await this.profiles.findByUserId(userId);
@@ -43,6 +64,8 @@ export class ProfileService {
   async updateOwnProfile(userId: string, input: ProfilePatch) {
     const parsed = parseInput(profilePatchSchema, input);
     if (Object.keys(parsed).length === 0) return this.getOwnProfile(userId);
+    // Only owned items may be equipped: free ones, or ones earned, bought or grandfathered.
+    await this.cosmetics.assertOwned(userId, equippedCosmetics(parsed));
     try {
       return toOwnProfileDto(await this.profiles.updateByUserId(userId, parsed));
     } catch (error) {
