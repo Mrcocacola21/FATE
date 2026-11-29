@@ -64,11 +64,13 @@ export function MatchDetailsPage() {
       )}
       {match && (
         <>
-          <div className="mt-4"><MatchTypeBadge matchType={match.matchType} /></div>
+          <div className="mt-4">
+            <MatchTypeBadge matchType={match.matchType} />
+          </div>
           <p className="mt-4 font-semibold">
             {t("matches.finished")} · {modeLabel(match.gameMode, t)}
           </p>
-          <div className="my-6 grid gap-4 sm:grid-cols-2">
+          <div className="my-6 grid gap-4 sm:grid-cols-2 lg:my-4">
             {[...match.participants]
               .sort((a, b) => a.seat.localeCompare(b.seat))
               .map((p) => (
@@ -98,7 +100,7 @@ export function MatchDetailsPage() {
                 </article>
               ))}
           </div>
-          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+          <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {[
               [t("matchTypes.label"), t(`matchTypes.${match.matchType}`)],
               [t("matches.date"), formatDate(matchDate(match), language, t)],

@@ -373,9 +373,9 @@ export function PlayPage() {
               matchType={path === "casual" ? "CASUAL" : "RATED"}
             />
           )}
+          {/* The day's tasks stand beside the rank, under the search: the altar fits one screen. */}
+          {!searching && <DailyTasksPanel />}
         </div>
-        {/* The day's tasks live under the arch, below the search. */}
-        {!searching && <DailyTasksPanel />}
       </RunePage>
     </RunePage>
   );

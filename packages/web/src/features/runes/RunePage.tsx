@@ -70,7 +70,7 @@ export class RunePage extends Component<RunePageProps> {
         key: part.dataset.runePart!,
         html: part.innerHTML,
         rect: part.getBoundingClientRect(),
-        ghost: part.cloneNode(true) as HTMLElement,
+        ghost: detachedCopy(part),
       })),
     };
   }
@@ -158,4 +158,29 @@ function resonate(
     const close = magicCircle(focus, { tone: tone ?? "gold", padding: 14 });
     window.setTimeout(close, 650);
   }, delay);
+}
+
+/** What a part inherits from the page around it, which a copy floating over the window loses. */
+const INHERITED = [
+  "textAlign",
+  "color",
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "fontStyle",
+  "lineHeight",
+  "letterSpacing",
+  "textTransform",
+  "direction",
+] as const;
+
+/**
+ * A copy of a part that keeps its look away from the page: the inherited text styles (above all
+ * its centring) are written onto it, so where it comes apart it is exactly where it stood.
+ */
+function detachedCopy(part: HTMLElement): HTMLElement {
+  const copy = part.cloneNode(true) as HTMLElement;
+  const style = getComputedStyle(part);
+  for (const key of INHERITED) copy.style[key] = style[key];
+  return copy;
 }

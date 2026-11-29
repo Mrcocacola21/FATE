@@ -13,6 +13,7 @@ import { Essence } from "../cosmetics/Essence";
 import { CosmeticArt, useCosmeticKindName, useCosmeticName } from "../cosmetics/CosmeticItem";
 import { refreshOwnership } from "../cosmetics/ownership";
 import { RankEmblem } from "../ranks/RankEmblem";
+import { FitPages } from "../ui/FitPages";
 
 /** The rank entries and the tier each one names. */
 const RANK_TIERS: Record<string, string> = {
@@ -156,7 +157,8 @@ export function AchievementsPage() {
               </span>
             </div>
           </nav>
-          <div className="min-w-0">
+          {/* The entries turn like leaves, as many rows to a leaf as the screen holds. */}
+          <FitPages className="achievements-pages" label={t("achievements.title")}>
             {notice && (
               <p className="achievements-notice" role="status">
                 {notice}
@@ -202,7 +204,7 @@ export function AchievementsPage() {
                 ))}
               </div>
             ))}
-          </div>
+          </FitPages>
         </div>
       )}
     </section>

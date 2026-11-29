@@ -281,6 +281,34 @@
   font-weight: 600;
 }
 
+/* In the altar's right column, under the search: one task per line, a small ring each. */
+.competitive-controls .daily-oaths {
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+}
+.competitive-controls .daily-oaths__row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.competitive-controls .daily-oath {
+  grid-template-columns: 2.35rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+}
+.competitive-controls .daily-oath__ring {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+.competitive-controls .daily-oath__rune {
+  inset: 6px;
+  font-size: 0.78rem;
+}
+.competitive-controls .daily-oath__sub {
+  margin-top: 0.1rem;
+}
+
 /* ---- Daily tasks on the Play page: under the arch, below the search ---- */
 .daily-oaths {
   grid-column: 1 / -1;
@@ -599,4 +627,36 @@
   .secret-toast {
     animation: none;
   }
+}
+
+/* A laptop or desktop screen: the book of deeds is one leaf; its entries turn in pages. */
+@media (min-width: 761px) and (min-height: 600px) {
+  .achievements-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 130px);
+    min-height: 0;
+  }
+  .achievements-page > .achievements-layout {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .achievements-page .achievements-cats {
+    align-content: start;
+  }
+  .achievements-pages .achievements-rule:first-child,
+  .achievements-pages > .fit-pages__viewport > .fit-pages__flow > :first-child .achievements-rule {
+    margin-top: 0;
+  }
+}
+.achievements-pages .achievement-row,
+.achievements-pages .achievements-ladder,
+.achievements-pages .achievements-claim,
+.achievements-pages .achievements-notice {
+  break-inside: avoid;
+}
+.achievements-pages .achievements-rule {
+  break-inside: avoid;
+  break-after: avoid;
 }

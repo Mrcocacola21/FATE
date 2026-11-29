@@ -23,6 +23,7 @@ import { Die } from "../cosmetics/Die";
 import { getTokenArchSrc } from "../assets/registry";
 import { Avatar } from "../profile/Avatar";
 import { BackdropMotion, FrameArt, useBackdropStill } from "../cosmetics/motion";
+import { FitPages } from "../ui/FitPages";
 
 const SLOTS = ["frame", "seal", "dice", "backdrop", "title", "sticker"] as const;
 type Slot = (typeof SLOTS)[number];
@@ -62,7 +63,7 @@ export function RegaliaPage() {
       </header>
       <div className="regalia-layout">
         <RegaliaMirror heroId={heroId} />
-        <div className="min-w-0">
+        <div className="regalia-slots min-w-0">
           <SegmentTabs
             className="figure-sections"
             value={slot}
@@ -81,16 +82,24 @@ export function RegaliaPage() {
             idPrefix="regalia-slot"
             controls="regalia-panel"
           />
-          <div id="regalia-panel" role="tabpanel" aria-labelledby={`regalia-slot-${slot}`}>
-            {slot === "frame" ? (
-              <FramePicker previewHeroId={heroId} />
-            ) : slot === "seal" ? (
-              <SealPicker />
-            ) : slot === "sticker" ? (
-              <StickerCollection />
-            ) : (
-              <CosmeticPicker kind={slot} />
-            )}
+          <div
+            id="regalia-panel"
+            className="regalia-panel"
+            role="tabpanel"
+            aria-labelledby={`regalia-slot-${slot}`}
+          >
+            {/* The slot's pieces turn in leaves when they are more than one screen holds. */}
+            <FitPages key={slot} className="regalia-pages" label={t("regalia.slots")}>
+              {slot === "frame" ? (
+                <FramePicker previewHeroId={heroId} />
+              ) : slot === "seal" ? (
+                <SealPicker />
+              ) : slot === "sticker" ? (
+                <StickerCollection />
+              ) : (
+                <CosmeticPicker kind={slot} />
+              )}
+            </FitPages>
           </div>
         </div>
       </div>

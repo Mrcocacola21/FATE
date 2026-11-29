@@ -444,6 +444,20 @@
     border-top: 0;
     border-inline-start: 1px solid rgb(var(--fate-warm) / 0.2);
   }
+  /* The arch falls away toward the sides: the right column starts below its curve, so the format
+     tabs never stand outside the altar. */
+  .competitive-hub[data-searching="false"] {
+    align-items: start;
+    padding-top: 56px;
+    border-radius: 50% 50% 18px 18px / 64px 64px 18px 18px;
+  }
+  /* The right column keeps clear of the arch's falling edge on its outer side. */
+  .competitive-hub[data-searching="false"] > .competitive-controls {
+    margin-inline-end: 14px;
+  }
+  .competitive-hub[data-searching="false"] > .competitive-identity {
+    align-self: center;
+  }
 }
 @media (min-width: 1024px) and (max-height: 960px) {
   .competitive-page .play-header {
@@ -472,7 +486,7 @@
     margin-top: 14px;
   }
   .competitive-hub[data-searching="false"] {
-    padding: 26px 32px 22px;
+    padding: 52px 32px 20px;
   }
   .competitive-identity .rank-emblem[data-size="hero"] {
     --rank-size: clamp(96px, 14vh, 140px);
@@ -487,7 +501,57 @@
     margin: 10px 0;
   }
 }
+/* 768 and 800 high: the medal is smaller and the day's tasks sit closer under the search. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .competitive-identity .rank-emblem[data-size="hero"] {
+    --rank-size: clamp(80px, 11vh, 112px);
+  }
+  .competitive-controls {
+    gap: 8px;
+  }
+  .competitive-controls .daily-oaths {
+    padding-top: 0.5rem;
+  }
+  .competitive-controls .daily-oath {
+    padding-block: 0.2rem;
+  }
+  .competitive-hub {
+    margin-top: 6px;
+  }
+  .competitive-hub[data-searching="false"] {
+    padding-top: 46px;
+    padding-bottom: 14px;
+  }
+  .play-bot__hero {
+    width: clamp(88px, 13vh, 116px);
+  }
+  /* The player's own name is in the sidebar already. */
+  .competitive-identity .competitive-player {
+    display: none;
+  }
+  /* The search button says it all; its caption waits for taller screens. */
+  .competitive-hub[data-searching="false"]
+    .competitive-controls
+    > .matchmaking-panel
+    > p:nth-child(2) {
+    display: none;
+  }
+}
 @media (min-width: 1024px) and (max-height: 740px) {
+  .competitive-page .play-header > p:last-child {
+    display: none;
+  }
+  .competitive-identity .competitive-rating {
+    font-size: 36px;
+  }
+  .competitive-identity .competitive-uncertainty {
+    display: none;
+  }
+  /* On the lowest screens the bot's one-line note gives way; its level names say enough. */
+  .competitive-hub .play-note,
+  .competitive-hub .play-caption {
+    display: none;
+  }
   .competitive-page .play-header > .section-kicker {
     display: none;
   }

@@ -662,6 +662,47 @@
     padding: 24px 12px;
   }
 }
+/* Laptop heights (768, 800, 720): the chapters sit tighter so the whole menu fits, unscrolled. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .shell-sidebar {
+    padding-top: 20px;
+  }
+  .shell-navigation {
+    gap: 10px;
+    margin: 18px 0 10px;
+  }
+  .shell-nav-chapter__title {
+    margin-bottom: 2px;
+  }
+  .shell-nav-item {
+    min-height: 34px;
+    padding-block: 6px;
+  }
+  .shell-nav-utility .shell-nav-item {
+    min-height: 32px;
+    padding-block: 5px;
+  }
+  .shell-sidebar__foot {
+    gap: 6px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 740px) {
+  .shell-navigation {
+    gap: 6px;
+    margin: 14px 0 8px;
+  }
+  .shell-nav-item {
+    min-height: 31px;
+    padding-block: 5px;
+  }
+  .shell-nav-utility .shell-nav-item {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+  .shell-account {
+    padding-top: 8px;
+  }
+}
 @media (max-height: 650px) {
   .shell-sidebar {
     padding-top: 16px;

@@ -1,0 +1,30 @@
+/* A laptop or desktop screen: each match is one line (who and how, the kind of match, then its
+   format, date and length), so a page of history is one screenful. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .history-list {
+    gap: 8px;
+  }
+  .history-list > .history-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(6rem, auto) minmax(0, 1.6fr);
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    padding: 8px 16px;
+  }
+  .history-list > .history-card > * {
+    margin-top: 0;
+  }
+  .history-list > .history-card dl {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+    gap: 12px;
+  }
+  .history-list > .history-card dd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .history-list > .history-card dt {
+    margin-bottom: 0;
+  }
+}

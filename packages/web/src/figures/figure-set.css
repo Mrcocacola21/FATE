@@ -331,8 +331,32 @@
   flex: 1;
   padding: 14px 18px 18px;
 }
-.figure-details-scroll > * + * {
+.figure-details-scroll > * + *,
+.figure-details-pages .fit-pages__flow > * + * {
   margin-top: 20px;
+}
+/* A laptop screen: the details turn in leaves, whole abilities to a leaf, never a scroll. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .figure-set-page .figure-details-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .figure-details-pages .grimoire-head,
+  .figure-details-pages .grimoire-lore,
+  .figure-details-pages .grimoire-ability,
+  .figure-details-pages .grimoire-section__title,
+  .figure-details-pages .grimoire-effects,
+  .figure-details-pages .grimoire-forms {
+    break-inside: avoid;
+  }
+  .figure-details-pages .grimoire-section__title {
+    break-after: avoid;
+  }
+  /* The portrait, name and health stand together on the first leaf. */
+  .figure-details .figure-details-pages .grimoire-head--stacked .grimoire-portrait {
+    width: min(100%, 15rem, calc(100dvh - 620px));
+  }
 }
 .figure-details-actions {
   display: grid;
@@ -641,5 +665,28 @@
 @media (min-width: 1101px) and (max-width: 1440px) {
   .figure-workspace {
     grid-template-columns: 136px minmax(0, 1fr) minmax(260px, 300px);
+  }
+}
+
+/* A squad slot narrower than its words: the token stands above them, and the class and the
+   hero's name each get the slot's whole width instead of being cut. */
+@media (min-width: 1101px) and (max-width: 1599px) {
+  .figure-loadout-slot {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .figure-loadout-slot > .min-w-0 {
+    width: 100%;
+  }
+  .figure-slot-class {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+  .figure-slot-name {
+    font-size: 12px;
   }
 }

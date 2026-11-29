@@ -182,3 +182,50 @@
   gap: 6px;
   margin-inline-start: auto;
 }
+
+/* A laptop or desktop screen: Regalia is one leaf. The mirror stands on the left, the slot's
+   pieces fill the right and turn in leaves when there are more than fit. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .regalia-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 130px);
+    min-height: 0;
+  }
+  .regalia-page > .regalia-layout {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .regalia-layout > .regalia-mirror {
+    align-self: start;
+  }
+  .regalia-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .regalia-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  /* The picker flows through the leaves: it must not clip or scroll on its own. */
+  .regalia-pages .figure-frames {
+    display: block;
+    overflow: visible;
+    /* Each leaf gets the panel's own edge and padding. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .regalia-pages .figure-frames > * + * {
+    margin-top: 14px;
+  }
+  .regalia-pages .figure-hero-card,
+  .regalia-pages .figure-pane-heading,
+  .regalia-pages .figure-import-error {
+    break-inside: avoid;
+  }
+}

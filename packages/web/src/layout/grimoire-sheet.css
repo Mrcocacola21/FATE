@@ -120,7 +120,8 @@
   position: absolute;
   top: 40px;
   left: 50%;
-  width: min(620px, 92%);
+  /* Never taller than the screen below it, so the watermark alone cannot make the page scroll. */
+  width: min(620px, 92%, calc(100dvh - 140px));
   aspect-ratio: 1;
   transform: translateX(-50%);
   background: rgb(var(--fate-arcane));

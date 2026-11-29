@@ -881,3 +881,241 @@
   text-transform: uppercase;
   color: rgb(var(--fate-warm));
 }
+
+/* A laptop or desktop screen: the whole profile is one leaf, no scroll. The header runs across
+   the top (with what only you see beside it); under it the three ranks stand in a row, the
+   achievements plate closing it; then the rating history beside the statistics, and the recent
+   matches beside the heroes. Lists show the rows that fit, whole. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .profile-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(16rem, 0.9fr);
+    grid-template-rows: auto auto minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hero hero hero priv"
+      "ranks ranks ranks ach"
+      "chart chart stats stats"
+      "matches matches heroes heroes";
+    gap: 12px;
+    height: calc(100dvh - 130px);
+    min-height: 0;
+  }
+  /* Someone else's profile: no private notes, no achievements plate. */
+  .profile-overview:not(:has(> .profile-private)) > .profile-hero {
+    grid-column: 1 / -1;
+  }
+  .profile-overview:not(:has(> .achievements-summary)) > .profile-ranks {
+    grid-column: 1 / -1;
+  }
+  .profile-overview > .profile-row {
+    display: contents;
+  }
+  .profile-overview > .profile-hero {
+    grid-area: hero;
+    padding: 14px 18px;
+  }
+  .profile-overview > .profile-private {
+    grid-area: priv;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 10px 14px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .profile-overview > .profile-private dl {
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .profile-overview > .profile-ranks {
+    grid-area: ranks;
+    min-width: 0;
+  }
+  .profile-overview .profile-ranks .grimoire-section__title {
+    display: none;
+  }
+  .profile-overview .profile-rank-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    height: 100%;
+    align-items: stretch;
+  }
+  .profile-overview .profile-rank-card {
+    gap: 4px;
+    padding: 8px 12px;
+  }
+  .profile-overview .profile-rank-card .rank-emblem {
+    --rank-size: 44px;
+  }
+  .profile-overview .profile-rank-card__name {
+    font-size: 16px;
+  }
+  .profile-overview .profile-rank-card__rating strong {
+    font-size: 21px;
+  }
+  .profile-overview .profile-rank-card__rating span {
+    display: none;
+  }
+  /* A slim card: the way to the next rank is only its thin bar, the words stay in the rank's
+     name and rating above say the rest. */
+  .profile-overview .profile-rank-card__head {
+    flex-wrap: nowrap;
+  }
+  .profile-overview .profile-rank-card__calibration {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-overview .profile-rank-card .rank-progress {
+    margin-top: 2px;
+  }
+  .profile-overview .profile-rank-card .rank-progress-labels,
+  .profile-overview .profile-rank-card .rank-progress > p {
+    display: none;
+  }
+  .profile-overview .profile-rank-card .rank-progress-track {
+    height: 4px;
+  }
+  /* The achievements plate fills the end of the ranks row: the title and the count, the bar,
+     then what waits to be claimed (or the way to the book) at the foot. */
+  .profile-overview > .achievements-summary {
+    grid-area: ach;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "title count"
+      "bar bar"
+      "foot foot";
+    align-content: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 14px;
+    overflow: hidden;
+  }
+  .profile-overview > .achievements-summary .achievements-summary__title {
+    grid-area: title;
+  }
+  .profile-overview > .achievements-summary .achievements-summary__count {
+    grid-area: count;
+    white-space: nowrap;
+  }
+  .profile-overview > .achievements-summary .achievement-bar {
+    grid-area: bar;
+    width: 100%;
+    min-width: 0;
+  }
+  .profile-overview > .achievements-summary .achievements-summary__ready,
+  .profile-overview > .achievements-summary .achievements-summary__open {
+    grid-area: foot;
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-overview
+    > .achievements-summary:has(.achievements-summary__ready)
+    .achievements-summary__open {
+    display: none;
+  }
+  .profile-overview .profile-chart {
+    grid-area: chart;
+  }
+  .profile-overview .profile-stats {
+    grid-area: stats;
+  }
+  .profile-overview .profile-matches {
+    grid-area: matches;
+  }
+  .profile-overview .profile-heroes {
+    grid-area: heroes;
+  }
+  .profile-overview .profile-panel {
+    gap: 10px;
+    min-height: 0;
+    padding: 12px 16px;
+    overflow: hidden;
+  }
+  .profile-hero .grimoire-portrait {
+    width: 84px;
+    height: 102px;
+    border-radius: 42px 42px 8px 8px;
+  }
+  .profile-hero .grimoire-portrait img,
+  .profile-hero .grimoire-portrait [role="img"],
+  .profile-hero__avatar-button {
+    border-radius: 40px 40px 6px 6px;
+  }
+  .profile-hero .grimoire-name {
+    font-size: 28px;
+  }
+  .profile-hero__actions {
+    margin-top: 6px;
+  }
+  /* The chart fills its panel. */
+  .profile-overview .profile-chart__body,
+  .profile-overview .profile-chart__body > *,
+  .profile-overview .profile-chart__plot {
+    min-height: 0;
+  }
+  .profile-overview .profile-chart__plot {
+    flex: 1;
+  }
+  .profile-overview .profile-chart__plot svg {
+    height: 100%;
+  }
+  .profile-overview .profile-chart__body > .profile-chart__legend {
+    flex: none;
+  }
+  /* Statistics: six tiles in three columns, beside the chart. */
+  .profile-overview .profile-tiles {
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .profile-overview .profile-tile {
+    justify-content: center;
+    min-height: 0;
+    padding: 6px 10px;
+    overflow: hidden;
+  }
+  .profile-overview .profile-tile__value {
+    font-size: 20px;
+  }
+  /* Lists keep only the rows that fit whole: an overflowing row wraps into a second column,
+     which lies outside the panel. */
+  .profile-overview .profile-match-list,
+  .profile-overview .profile-hero-list {
+    flex: 1;
+    flex-flow: column wrap;
+    align-content: flex-start;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .profile-overview .profile-match-list > *,
+  .profile-overview .profile-hero-list > * {
+    width: 100%;
+  }
+}
+@media (min-width: 1100px) and (min-height: 640px) and (max-height: 820px) {
+  .profile-overview {
+    gap: 10px;
+  }
+  .profile-hero .grimoire-portrait {
+    width: 68px;
+    height: 82px;
+  }
+  .profile-hero .grimoire-name {
+    font-size: 24px;
+  }
+  .profile-overview .profile-tile__context,
+  .profile-overview > .profile-private .grimoire-kicker {
+    display: none;
+  }
+}

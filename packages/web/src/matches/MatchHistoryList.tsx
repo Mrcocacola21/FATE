@@ -15,7 +15,7 @@ import {
 export function MatchHistoryList({ items }: { items: MatchHistoryItem[] }) {
   const { t, language } = useI18n();
   return (
-    <ul className="grid gap-3">
+    <ul className="history-list grid gap-3">
       {items.map((item) => (
         <li key={item.id} className="history-card p-4">
           <div className="flex min-w-0 items-center gap-3">

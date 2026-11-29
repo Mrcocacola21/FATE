@@ -19,6 +19,7 @@ import { refreshOwnership, useCosmeticAccess, useEssenceBalance } from "../cosme
 import { StickerSheet } from "../cosmetics/StickerPicker";
 import { STICKER_PACKS } from "../cosmetics/catalog";
 import { useCountdown, useNow } from "../ui/useCountdown";
+import { FitPages } from "../ui/FitPages";
 
 /** One day of the counter, for the candle under each lot in the vitrine. */
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -111,7 +112,7 @@ export function ShopPage() {
       {!offer && !failed && <p className="text-sm text-muted">{t("shop.loading")}</p>}
 
       {offer?.relic && (
-        <section className="shop-section" aria-labelledby="shop-relic-title">
+        <section className="shop-section shop-section--relic" aria-labelledby="shop-relic-title">
           <SectionRule id="shop-relic-title" title={t("shop.relic")}>
             {t("shop.relicTurns")} <b>{countdown(offer.weekEndsAt - now)}</b>
           </SectionRule>
@@ -158,7 +159,7 @@ export function ShopPage() {
       )}
 
       {offer && (
-        <section className="shop-section" aria-labelledby="shop-shelf-title">
+        <section className="shop-section shop-section--shelf" aria-labelledby="shop-shelf-title">
           <SectionRule id="shop-shelf-title" title={t("shop.shelf")}>
             {t("shop.shelfNote")}
           </SectionRule>
@@ -193,17 +194,20 @@ export function ShopPage() {
               </button>
             )}
           </div>
-          <div className="shop-lots">
-            {shelf.map((lot) => (
-              <LotCard
-                key={`${lot.kind}:${lot.itemId}`}
-                lot={lot}
-                state={stateOf(lot)}
-                balance={balance}
-                onBuy={setConfirming}
-              />
-            ))}
-          </div>
+          {/* On a laptop the shelf turns in leaves beside the vitrine instead of running on. */}
+          <FitPages className="shop-shelf-pages" label={t("shop.shelf")}>
+            <div className="shop-lots shop-lots--paged">
+              {shelf.map((lot) => (
+                <LotCard
+                  key={`${lot.kind}:${lot.itemId}`}
+                  lot={lot}
+                  state={stateOf(lot)}
+                  balance={balance}
+                  onBuy={setConfirming}
+                />
+              ))}
+            </div>
+          </FitPages>
           {shelf.length === 0 && <p className="text-sm text-muted">{t("shop.shelfEmpty")}</p>}
         </section>
       )}
@@ -469,9 +473,7 @@ function PurchaseDialog({
           </p>
         </div>
       </div>
-      {packOf(lot) && (
-        <StickerSheet stickers={packOf(lot)!.stickers} testId="shop-pack-sheet" />
-      )}
+      {packOf(lot) && <StickerSheet stickers={packOf(lot)!.stickers} testId="shop-pack-sheet" />}
       {done === null ? (
         <dl className="shop-ledger">
           <div>

@@ -41,7 +41,8 @@ export function PublicProfilePage() {
     };
   }, [username, attempt]);
   const current = result?.username === username ? result : null;
-  const other = viewerId && current?.profile && viewerId !== current.profile.id ? current.profile.id : null;
+  const other =
+    viewerId && current?.profile && viewerId !== current.profile.id ? current.profile.id : null;
   const [relationship, reloadRelationship] = useRelationship(other);
   const friends = relationship?.status === "friends" && !relationship.blocked;
   return (

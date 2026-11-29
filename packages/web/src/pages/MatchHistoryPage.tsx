@@ -11,6 +11,11 @@ import { HistoryPagination } from "../matches/HistoryPagination";
 import { MatchLoadError } from "../matches/MatchLoadError";
 import type { MatchHistoryResponse } from "../matches/types";
 import { TacticalIcon } from "../ui/TacticalIcon";
+import { useFittedRows } from "../ui/useFittedRows";
+
+/** A history row on a laptop screen, with the gap below it; the pager and the leaf's margin. */
+const ROW_HEIGHT = 70;
+const LIST_RESERVE = 125;
 import type { PublicProfile } from "../profile/types";
 
 export function MatchHistoryPage() {
@@ -68,7 +73,14 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
   const serialized = query.toString();
   const filters = readHistoryFilters(query);
   const [attempt, setAttempt] = useState(0);
-  const requestKey = `${userId}:${serialized}:${attempt}`;
+  // On a laptop screen a page of history is one screenful, unless the address names a size.
+  const listTop = useRef<HTMLDivElement>(null);
+  const fitted = useFittedRows(listTop, ROW_HEIGHT, LIST_RESERVE);
+  const explicit = query.has("limit");
+  const limit = explicit ? undefined : (fitted ?? undefined);
+  // Wait for the measure on a laptop, so the first page asked for is already the right size.
+  const measuring = !explicit && fitted === undefined;
+  const requestKey = `${userId}:${serialized}:${limit ?? ""}:${attempt}`;
   const [result, setResult] = useState<{
     key: string;
     data?: MatchHistoryResponse;
@@ -77,8 +89,8 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
   useEffect(() => {
     let active = true;
     const parsed = readHistoryFilters(new URLSearchParams(serialized));
-    if (parsed)
-      matchApi.getUserMatches(userId, parsed).then(
+    if (parsed && !measuring)
+      matchApi.getUserMatches(userId, limit ? { ...parsed, limit } : parsed).then(
         (data) => {
           if (active) setResult({ key: requestKey, data });
         },
@@ -89,7 +101,7 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
     return () => {
       active = false;
     };
-  }, [userId, serialized, requestKey]);
+  }, [userId, serialized, requestKey, limit, measuring]);
   const current = result?.key === requestKey ? result : null;
   // While the next page of history loads the last one stays; when it arrives, the old list
   // comes apart in runes and the new one is written out of them.
@@ -139,6 +151,7 @@ export function MatchHistoryView({ userId, username }: { userId: string; usernam
               setQuery(next);
             }}
           />
+          <div ref={listTop} aria-hidden="true" />
           <RunePage
             turn={shown?.key}
             gather={false}

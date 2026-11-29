@@ -295,3 +295,54 @@ tr[data-top="true"] .leaderboard-rank,
   text-transform: uppercase;
   color: rgb(var(--fate-warm));
 }
+
+/* A laptop or desktop screen: the standings are one leaf. The heading tightens, the rows are
+   shorter, and a page holds the rows that fit (the page asks the server for that many). */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .leaderboard-heading {
+    margin-bottom: 12px;
+  }
+  .leaderboard-heading h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(26px, 2.4vw, 34px);
+  }
+  .leaderboard-heading > svg {
+    width: 40px;
+    height: 40px;
+  }
+  .leaderboard-modes {
+    margin-bottom: 10px;
+  }
+  .leaderboard-toolbar {
+    padding: 10px 20px;
+  }
+  .leaderboard-policy {
+    padding: 8px 20px;
+  }
+  .leaderboard-table th {
+    padding: 10px 14px;
+  }
+  .leaderboard-table td {
+    padding: 8px 14px;
+  }
+  .leaderboard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 8px;
+  }
+  .leaderboard-footer nav {
+    flex: 1;
+    margin-top: 0;
+  }
+}
+@media (min-width: 1024px) and (min-height: 600px) and (max-height: 820px) {
+  .leaderboard-heading .leaderboard-muted,
+  .leaderboard-heading > svg {
+    display: none;
+  }
+  .leaderboard-policy {
+    display: none;
+  }
+}

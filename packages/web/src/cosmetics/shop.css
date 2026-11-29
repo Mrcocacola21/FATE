@@ -653,3 +653,98 @@ html.dark .shop-lot__candle {
   overflow-y: auto;
   scrollbar-width: thin;
 }
+
+/* A laptop or desktop screen: the Shop is one leaf. The relic and the vitrine stand on the left,
+   the permanent shelf on the right turns in leaves; nothing scrolls. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .shop-page {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "relic shelf"
+      "vitrine shelf";
+    align-items: start;
+    gap: 0.9rem 1.5rem;
+    height: calc(100dvh - 130px);
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .shop-page > * {
+    grid-column: 1 / -1;
+  }
+  .shop-page > .shop-head {
+    grid-area: head;
+  }
+  .shop-page > .shop-section--relic {
+    grid-area: relic;
+  }
+  .shop-page > .shop-vitrine {
+    grid-area: vitrine;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem 1.1rem;
+  }
+  .shop-page > .shop-section--shelf {
+    grid-area: shelf;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    padding-bottom: 2.75rem;
+  }
+  .shop-lots--paged .shop-lot__art {
+    height: 5.5rem;
+  }
+  .shop-relic {
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+  }
+  .shop-relic__stage {
+    height: 6rem;
+  }
+  .shop-relic__name {
+    font-size: 1.25rem;
+  }
+  .shop-vitrine__panes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .shop-vitrine .shop-lot__art {
+    height: 7rem;
+  }
+  .shop-vitrine .shop-lot__name {
+    font-size: 0.95rem;
+  }
+  /* The shelf's lots, two to a row, flow down the leaf and on to the next. */
+  .shop-lots--paged {
+    display: block;
+  }
+  .shop-lots--paged > .shop-lot {
+    display: inline-grid;
+    width: calc(50% - 0.4rem);
+    margin: 0 0 0.75rem;
+    vertical-align: top;
+    break-inside: avoid;
+  }
+  .shop-lots--paged > .shop-lot:nth-child(odd) {
+    margin-inline-end: 0.75rem;
+  }
+}
+@media (min-width: 1100px) and (min-height: 600px) and (max-height: 820px) {
+  .shop-page .shop-head .mt-1 {
+    display: none;
+  }
+  .shop-vitrine__head .section-kicker {
+    display: none;
+  }
+  .shop-vitrine .shop-lot__art {
+    height: 5.5rem;
+  }
+  .shop-lots--paged .shop-lot__art {
+    height: 4.25rem;
+  }
+  .shop-lots--paged .shop-lot__body {
+    padding-top: 0.4rem;
+  }
+}

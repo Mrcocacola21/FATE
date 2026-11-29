@@ -11,11 +11,21 @@ import { leaderboardParams, leaderboardSorts, readLeaderboardQuery } from "../le
 import type { LeaderboardQuery, LeaderboardResponse, LeaderboardSort } from "../leaderboard/types";
 import { TacticalIcon } from "../ui/TacticalIcon";
 import { getGameModeName } from "../modes/modeLabels";
+import { useFittedRows } from "../ui/useFittedRows";
+
+/** A standings row on a laptop screen; the header row, the footer and the leaf's margin. */
+const ROW_HEIGHT = 58;
+const TABLE_RESERVE = 158;
 
 export function LeaderboardPage() {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams();
-  const query = readLeaderboardQuery(params);
+  // On a laptop screen a page of standings is one screenful.
+  const tableTop = useRef<HTMLDivElement>(null);
+  const fitted = useFittedRows(tableTop, ROW_HEIGHT, TABLE_RESERVE);
+  const read = readLeaderboardQuery(params);
+  const query = typeof fitted === "number" ? { ...read, limit: Math.min(100, fitted) } : read;
+  const measuring = fitted === undefined;
   const serialized = leaderboardParams(query).toString();
   const raw = params.toString();
   const [attempt, setAttempt] = useState(0);
@@ -29,6 +39,7 @@ export function LeaderboardPage() {
     if (raw !== serialized) setParams(new URLSearchParams(serialized), { replace: true });
   }, [raw, serialized, setParams]);
   useEffect(() => {
+    if (measuring) return;
     let active = true;
     leaderboardApi.getLeaderboard(readLeaderboardQuery(new URLSearchParams(serialized))).then(
       (data) => {
@@ -41,7 +52,7 @@ export function LeaderboardPage() {
     return () => {
       active = false;
     };
-  }, [serialized, key]);
+  }, [serialized, key, measuring]);
   const current = result?.key === key ? result : null;
   // While the next standings load the last ones stay on the page; when they arrive, the old
   // standings come apart in runes and the new ones are written out of them.
@@ -130,6 +141,7 @@ export function LeaderboardPage() {
           </p>
           <p>{t("leaderboard.uncertaintyHelp")}</p>
         </div>
+        <div ref={tableTop} aria-hidden="true" />
         <RunePage
           turn={shown?.key}
           gather={false}

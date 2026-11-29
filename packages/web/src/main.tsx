@@ -38,6 +38,8 @@ import "./cosmetics/shop.css";
 import "./cosmetics/rewards.css";
 import "./cosmetics/motion.css";
 import "./components/rules/rulebook.css";
+import "./ui/fit-pages.css";
+import "./matches/history.css";
 import { updateDocumentLanguage } from "./i18n";
 import { BrowserRouter } from "react-router";
 
