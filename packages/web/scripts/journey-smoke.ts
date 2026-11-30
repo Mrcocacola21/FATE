@@ -95,7 +95,9 @@ async function run() {
     browser = await chromium.launch({ executablePath, headless: true });
     console.log("[journey] Chromium ready");
     for (let index = 0; index < 2; index++) {
-      const context = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 1000 } });
+      // Reduced motion makes "auto" visual effects Off: the battle UI otherwise keeps the page busy
+      // enough that ~700 actions ran to 290 s of the runner's 300 s limit and timed out on a loaded machine.
+      const context = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
       contexts.push(context);
       await context.tracing.start({ screenshots: true, snapshots: true });
       const page = await context.newPage(); pages.push(page);
