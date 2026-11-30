@@ -10,6 +10,7 @@ import { userEvents } from "../notifications/userEvents";
 import { InviteButton } from "../invites/InviteButton";
 import { MessagesTab } from "../messages/MessagesTab";
 import { useUnreadMessages } from "../messages/messageStore";
+import { RunePage } from "../features/runes/RunePage";
 
 /** Friends are grouped by what they are doing, busiest first. */
 const GROUPS = [
@@ -50,7 +51,8 @@ function useLoad<T>(read: () => Promise<T>) {
   }, [read]);
   useEffect(reload, [reload]);
   const update = useCallback(
-    (change: (data: T) => T) => setState((current) => (current.data ? { data: change(current.data) } : current)),
+    (change: (data: T) => T) =>
+      setState((current) => (current.data ? { data: change(current.data) } : current)),
     [],
   );
   return [state, reload, update] as const;
@@ -179,7 +181,9 @@ function FriendsTab() {
                           {
                             label: t("messages.write"),
                             onSelect: () =>
-                              navigate(`/friends?tab=messages&with=${encodeURIComponent(friend.player.id)}`),
+                              navigate(
+                                `/friends?tab=messages&with=${encodeURIComponent(friend.player.id)}`,
+                              ),
                           },
                           {
                             label: t("friends.remove"),
@@ -429,7 +433,16 @@ export function FriendsPage() {
           </button>
         ))}
       </div>
-      <div id="friends-panel" role="tabpanel" aria-labelledby={`friends-tab-${tab}`}>
+      {/* Another tab rewrites the panel in runes. */}
+      <RunePage
+        turn={tab}
+        gather={false}
+        leave={() => false}
+        tone="gold"
+        id="friends-panel"
+        role="tabpanel"
+        aria-labelledby={`friends-tab-${tab}`}
+      >
         {tab === "friends" ? (
           <FriendsTab />
         ) : tab === "messages" ? (
@@ -444,7 +457,7 @@ export function FriendsPage() {
         ) : (
           <FindTab />
         )}
-      </div>
+      </RunePage>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { changePreference } from "../profile/profileStore";
 import { scheduleUiSfx } from "../features/sfx/uiSfx";
 import { useTheme } from "../theme";
 import { FateSigil } from "../ui/FateSigil";
+import { useAppLoading } from "./appLoading";
 import { claspSnapAt, fastenClasp } from "./clasp";
 import { prepareCoverOpening } from "./coverOpening";
 import { safeReturnTo } from "./safeReturnTo";
@@ -139,6 +140,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   const plate = useRef<HTMLDivElement>(null);
   const reink = useRef<Reink | null>(null);
   const navigate = useNavigate();
+  const loading = useAppLoading();
   const { pathname, search } = useLocation();
   // Where the book opens back to: the page it closed on (kept in the address as returnTo, so
   // signing in comes back there too), or the game's first page.
@@ -381,7 +383,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <FateSigil className="auth-book__page-seal" />
           </div>
           <div ref={leaf} className="auth-book__leaf">
-            <div className="auth-cover" data-auth-cover="">
+            <div
+              className="auth-cover"
+              data-auth-cover=""
+              data-loading={loading.active || undefined}
+            >
               <span className="auth-cover__tooling" aria-hidden="true" />
               <Corner className="auth-cover__corner--tl" />
               <Corner className="auth-cover__corner--tr" />
@@ -404,11 +410,23 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               </span>
               <CoverRibbons />
               <div className="auth-cover__emblem" aria-hidden="true">
-                <FateSigil className="auth-cover__seal" />
+                <span className="auth-cover__seal-holder">
+                  <FateSigil className="auth-cover__seal" />
+                  {loading.active && <LoadingRing progress={loading.progress} />}
+                </span>
                 <p className="auth-cover__title">{t("auth.brand")}</p>
               </div>
               <div ref={plate} className="auth-cover__plate" onClickCapture={turnForm}>
                 {children}
+                {loading.active && (
+                  <div className="auth-loading" role="status" aria-live="polite">
+                    <p className="auth-loading__stage">
+                      {t(`auth.loading.${loading.stage}`)}
+                      <span>{Math.round(loading.progress * 100)}%</span>
+                    </p>
+                    <p className="auth-loading__note">{t(`auth.loading.${loading.stage}Note`)}</p>
+                  </div>
+                )}
               </div>
               <span className="auth-cover__stud" aria-hidden="true" />
               <span className="auth-cover__strap" aria-hidden="true">
@@ -427,5 +445,27 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * The seal's outer ring drawn in gold as the first pages arrive, from the top, clockwise; it
+ * closes as the book is ready to open.
+ */
+function LoadingRing({ progress }: { progress: number }) {
+  const length = 2 * Math.PI * 232;
+  return (
+    <svg className="auth-loading__ring" viewBox="0 0 512 512" aria-hidden="true">
+      <circle className="auth-loading__track" cx="256" cy="242" r="232" />
+      <circle
+        className="auth-loading__fill"
+        cx="256"
+        cy="242"
+        r="232"
+        strokeDasharray={`${length} ${length}`}
+        strokeDashoffset={length * (1 - progress)}
+        transform="rotate(-90 256 242)"
+      />
+    </svg>
   );
 }

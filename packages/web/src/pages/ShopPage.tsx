@@ -20,6 +20,7 @@ import { StickerSheet } from "../cosmetics/StickerPicker";
 import { STICKER_PACKS } from "../cosmetics/catalog";
 import { useCountdown, useNow } from "../ui/useCountdown";
 import { FitPages } from "../ui/FitPages";
+import { RunePage } from "../features/runes/RunePage";
 
 /** One day of the counter, for the candle under each lot in the vitrine. */
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -195,20 +196,29 @@ export function ShopPage() {
             )}
           </div>
           {/* On a laptop the shelf turns in leaves beside the vitrine instead of running on. */}
-          <FitPages className="shop-shelf-pages" label={t("shop.shelf")}>
-            <div className="shop-lots shop-lots--paged">
-              {shelf.map((lot) => (
-                <LotCard
-                  key={`${lot.kind}:${lot.itemId}`}
-                  lot={lot}
-                  state={stateOf(lot)}
-                  balance={balance}
-                  onBuy={setConfirming}
-                />
-              ))}
-            </div>
-          </FitPages>
-          {shelf.length === 0 && <p className="text-sm text-muted">{t("shop.shelfEmpty")}</p>}
+          {/* Another filter rewrites the shelf in runes. */}
+          <RunePage
+            turn={`${kind}:${hideOwned}`}
+            gather={false}
+            leave={() => false}
+            tone="gold"
+            className="shop-shelf-runes"
+          >
+            <FitPages className="shop-shelf-pages" label={t("shop.shelf")}>
+              <div className="shop-lots shop-lots--paged">
+                {shelf.map((lot) => (
+                  <LotCard
+                    key={`${lot.kind}:${lot.itemId}`}
+                    lot={lot}
+                    state={stateOf(lot)}
+                    balance={balance}
+                    onBuy={setConfirming}
+                  />
+                ))}
+              </div>
+            </FitPages>
+            {shelf.length === 0 && <p className="text-sm text-muted">{t("shop.shelfEmpty")}</p>}
+          </RunePage>
         </section>
       )}
 

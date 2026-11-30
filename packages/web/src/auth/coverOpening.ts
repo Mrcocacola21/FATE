@@ -11,6 +11,7 @@
 
 import { playUiSfx } from "../features/sfx/uiSfx";
 import { unfastenClasp } from "./clasp";
+import { lowMotion } from "../ui/effects";
 
 export const COVER_OPEN_MS = 1150;
 const COME_FORWARD_MS = 1050;
@@ -26,9 +27,8 @@ export interface CoverOpening {
 
 const noop: CoverOpening = { play() {}, cancel() {} };
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+/** The cover opens only with the full visual effects. */
+const prefersReducedMotion = () => lowMotion();
 
 /** Where the app's page will be: its content area, cut to what is on screen. */
 function appPage() {

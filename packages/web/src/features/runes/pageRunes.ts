@@ -24,7 +24,8 @@ export interface PageSnapshot {
   source: HTMLElement;
 }
 
-const MAX_LETTERS = budget(240);
+/** Letters a page turns into, at most; follows the visual effects level as it changes. */
+const maxLetters = () => budget(240);
 /** How long the runes of a page that left hang in the air, waiting for the next page. */
 const HOVER_MS = 1700;
 /** How long they wait at most while a match is being entered behind the veil. */
@@ -68,7 +69,7 @@ let pool: Floating[] = [];
 let poolTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Letters of an element on screen, evenly spread, at most `max`; only those are measured. */
-function letters(element: Element, max = MAX_LETTERS): Letter[] {
+function letters(element: Element, max = maxLetters()): Letter[] {
   const nodes: Text[] = [];
   let total = 0;
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);

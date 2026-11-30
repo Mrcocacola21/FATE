@@ -24,7 +24,7 @@ export const FIGURE_ARTS: Record<string, string> = {
   mettaton: new URL("../assets/figures/mettaton.png", import.meta.url).href,
   loki: new URL("../assets/figures/loki.webp", import.meta.url).href,
   riverPerson: new URL("../assets/figures/riverPerson.webp", import.meta.url).href,
-  odin: new URL("../assets/figures/odin.png", import.meta.url).href,
+  odin: new URL("../assets/figures/odin.webp", import.meta.url).href,
   duolingo: new URL("../assets/figures/duolingo.webp", import.meta.url).href,
   jackRipper: new URL("../assets/figures/jackRipper.webp", import.meta.url).href,
   kaneki: new URL("../assets/figures/kaneki.webp", import.meta.url).href,
@@ -73,7 +73,7 @@ export const VARIANT_FIGURE_ARTS = {
   chicken: new URL("../assets/tokens/chicken.png", import.meta.url).href,
   "duolingo-berserker": new URL("../assets/tokens/duolingoBerserker.png", import.meta.url).href,
   "kaneki-centipede": new URL("../assets/tokens/kanekiScolopendra.png", import.meta.url).href,
-  "undyne-undying": new URL("../assets/figures/undyne_the_undying.png", import.meta.url).href,
+  "undyne-undying": new URL("../assets/figures/undyne_the_undying.webp", import.meta.url).href,
 } as const;
 
 export const VARIANT_TOKENS = {

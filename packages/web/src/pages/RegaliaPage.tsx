@@ -24,6 +24,7 @@ import { getTokenArchSrc } from "../assets/registry";
 import { Avatar } from "../profile/Avatar";
 import { BackdropMotion, FrameArt, useBackdropStill } from "../cosmetics/motion";
 import { FitPages } from "../ui/FitPages";
+import { RunePage } from "../features/runes/RunePage";
 
 const SLOTS = ["frame", "seal", "dice", "backdrop", "title", "sticker"] as const;
 type Slot = (typeof SLOTS)[number];
@@ -82,7 +83,12 @@ export function RegaliaPage() {
             idPrefix="regalia-slot"
             controls="regalia-panel"
           />
-          <div
+          {/* Another slot rewrites its pieces in runes. */}
+          <RunePage
+            turn={slot}
+            gather={false}
+            leave={() => false}
+            tone="gold"
             id="regalia-panel"
             className="regalia-panel"
             role="tabpanel"
@@ -100,7 +106,7 @@ export function RegaliaPage() {
                 <CosmeticPicker kind={slot} />
               )}
             </FitPages>
-          </div>
+          </RunePage>
         </div>
       </div>
     </div>

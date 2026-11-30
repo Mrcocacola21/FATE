@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { CosmeticKind } from "../../../rules/src/cosmetics/unlocks";
 import { FRAME_ART, isFrameId, type FrameId } from "../figures/frames";
 import {
@@ -9,6 +9,7 @@ import {
   type BackdropId,
   type DiceId,
 } from "./catalog";
+import { useEffectsLevel } from "../ui/effects";
 
 /**
  * Animated (premium) cosmetics: a short seamless loop over a still first frame. The still is the
@@ -66,19 +67,9 @@ export function isAnimatedCosmetic(kind: CosmeticKind, id: string): boolean {
   return false;
 }
 
-const REDUCE = "(prefers-reduced-motion: reduce)";
-function subscribe(onChange: () => void) {
-  const media = globalThis.matchMedia?.(REDUCE);
-  media?.addEventListener?.("change", onChange);
-  return () => media?.removeEventListener?.("change", onChange);
-}
-/** True when the system asks for less motion, or where there is no browser to ask. */
+/** True below the full visual effects: cosmetics then stand still and show their picture. */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => globalThis.matchMedia?.(REDUCE).matches ?? true,
-    () => true,
-  );
+  return useEffectsLevel() !== "full";
 }
 
 /** One looping, silent video; nothing at all when motion is reduced (the still stays). */

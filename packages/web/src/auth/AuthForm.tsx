@@ -4,6 +4,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { getLanguage, useI18n } from "../i18n";
 import { getTheme } from "../theme";
 import { useAuthStore } from "./authStore";
+import { endAppLoading, gatherApp } from "./appLoading";
 import { prepareCoverOpening } from "./coverOpening";
 import { authErrorMessage } from "./errorMessage";
 import { safeReturnTo } from "./safeReturnTo";
@@ -25,6 +26,8 @@ export function AuthForm({ kind }: { kind: "login" | "register" }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const pending = useRef(false);
+  // Signed in, the book stays shut while it gathers the first pages (the seal's ring fills).
+  const [holding, setHolding] = useState(false);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const isRegister = kind === "register";
   const busy = submitting || operation !== null;
@@ -32,7 +35,7 @@ export function AuthForm({ kind }: { kind: "login" | "register" }) {
     if (error) errorRef.current?.focus();
   }, [error]);
   if (status === "initializing") return <SessionStatus />;
-  if (status === "authenticated") return <Navigate replace to={destination} />;
+  if (status === "authenticated" && !holding) return <Navigate replace to={destination} />;
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending.current || operation !== null) return;
@@ -53,8 +56,7 @@ export function AuthForm({ kind }: { kind: "login" | "register" }) {
     setSubmitting(true);
     setError(null);
     setInvalidFields([]);
-    // The cover opens onto the page signed into; it is laid ready before the request.
-    const opening = prepareCoverOpening();
+    setHolding(true);
     try {
       if (isRegister)
         await register({
@@ -65,11 +67,16 @@ export function AuthForm({ kind }: { kind: "login" | "register" }) {
           preferredTheme: getTheme(),
         });
       else await login({ email, password });
-      opening.play();
+      // The ring fills as the first pages arrive; then the cover opens onto the page signed into.
+      await gatherApp();
+      prepareCoverOpening().play();
+      endAppLoading();
+      setHolding(false);
       form.reset();
     } catch (failure) {
-      opening.cancel();
-      setInvalidFields([...new Set(validationFields(failure).map(field => field.path))]);
+      endAppLoading();
+      setHolding(false);
+      setInvalidFields([...new Set(validationFields(failure).map((field) => field.path))]);
       setError(authErrorMessage(failure, t));
     } finally {
       pending.current = false;
@@ -180,7 +187,8 @@ export function AuthForm({ kind }: { kind: "login" | "register" }) {
             className="text-sm text-red-700 dark:text-red-300"
           >
             {error}
-            {invalidFields.length > 0 && ` (${invalidFields.map(field => t(`auth.${field}`)).join(", ")})`}
+            {invalidFields.length > 0 &&
+              ` (${invalidFields.map((field) => t(`auth.${field}`)).join(", ")})`}
           </p>
         )}
         <button

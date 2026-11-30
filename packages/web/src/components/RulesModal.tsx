@@ -17,6 +17,7 @@ import { HiddenScroll } from "../secrets/secrets";
 import { TacticalIcon } from "../ui/TacticalIcon";
 import { roman } from "../layout/GrimoireSheet";
 import { playUiSfx, scheduleUiSfx } from "../features/sfx/uiSfx";
+import { lowMotion } from "../ui/effects";
 
 function plainText(children: ReactNode): string {
   return Children.toArray(children)
@@ -120,9 +121,8 @@ function chaptersOf(content: string, patternsTitle: string): Chapter[] {
   return chapters;
 }
 
-const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+/** The notebook opens and turns only with the full visual effects. */
+const reducedMotion = () => lowMotion();
 
 /**
  * The rulebook as a small notebook: it is laid on the table closed, its cover swings open onto a

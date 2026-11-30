@@ -91,7 +91,7 @@ test("default Ranked, rating sort, metrics, public player links and backend poli
       "lower uncertainty",
     ])
       assert(text(renderer).includes(value), value);
-    assert.match(text(renderer), /eclipse\.png/);
+    assert.match(text(renderer), /eclipse.webp/);
     assert.equal(
       renderer.root.findAllByType("th").find((node) => node.props["aria-sort"])!.props["aria-sort"],
       "descending",
@@ -262,17 +262,17 @@ test("mode switching replaces standings and persists shareable/back-forward URL 
   };
   const renderer = await mount();
   try {
-    assert.match(text(renderer), /blackmoon\.png/);
+    assert.match(text(renderer), /blackmoon.webp/);
     await act(async () => button(renderer, "Draft").props.onClick());
     assert.equal(requests[requests.length - 1].gameMode, "draft");
-    assert.match(text(renderer), /half\.png/);
+    assert.match(text(renderer), /half.webp/);
     assert.match(text(renderer), /gameMode=draft/);
     await act(async () => button(renderer, "Classic").props.onClick());
     assert.equal(requests[requests.length - 1].gameMode, "classic");
-    assert.match(text(renderer), /destiny\.png/);
+    assert.match(text(renderer), /destiny.webp/);
     await act(async () => navigate(-1));
     assert.equal(requests[requests.length - 1].gameMode, "draft");
-    assert.match(text(renderer), /half\.png/);
+    assert.match(text(renderer), /half.webp/);
   } finally {
     act(() => renderer.unmount());
   }

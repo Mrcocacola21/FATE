@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { carryFigure } from "../features/runes/runeMagic";
+import { RunePage } from "../features/runes/RunePage";
 import { HERO_CATALOG, BASE_HERO_IDS } from "../figures/catalog";
 import { BASE_CLASSES, type BaseClass, type FigureSetState } from "../figures/types";
 import {
@@ -346,61 +347,69 @@ export function FigureSetPage() {
             <span className="figure-class-count">{candidates.length}</span>
           </header>
           <div className="figure-browser-scroll" ref={browserScrollRef}>
-            {candidates.length === 0 && (
-              <p className="figure-empty">
-                {query ? t("figureSet.noSearchResults", { search }) : t("figureSet.emptyClass")}
-              </p>
-            )}
-            {/* A class's heroes stand on one screen: in one row, or two when there are more. */}
-            <div
-              className="figure-hero-grid"
-              data-fit={candidates.length <= 12 || undefined}
-              style={
-                {
-                  "--hero-cols":
-                    candidates.length <= 6 ? candidates.length : Math.ceil(candidates.length / 2),
-                } as React.CSSProperties
-              }
+            {/* Another class rewrites its heroes in runes. */}
+            <RunePage
+              turn={query ? "search" : activeClass}
+              gather={false}
+              leave={() => false}
+              tone="gold"
             >
-              {candidates.map((hero) => {
-                const selected = state.selection[hero.mainClass] === hero.id;
-                return (
-                  <button
-                    type="button"
-                    key={hero.id}
-                    className="figure-hero-card"
-                    data-testid={`hero-${hero.id}`}
-                    aria-pressed={inspectedId === hero.id}
-                    onClick={() => {
-                      setInspectedId(hero.id);
-                      setDetailsOpen(compact);
-                    }}
-                  >
-                    <HeroPortrait heroId={hero.id} label={name(hero.id)} />
-                    <span className="figure-hero-caption">
-                      <span className="figure-hero-name">{name(hero.id)}</span>
-                      {query && (
-                        <span className="figure-slot-class">
-                          {getClassLabel(hero.mainClass, t)}
-                        </span>
-                      )}
-                      <span className="figure-card-state">
-                        {selected ? (
-                          <span className="figure-selected">
-                            <span aria-hidden="true">✓ </span>
-                            {t("common.selected")}
+              {candidates.length === 0 && (
+                <p className="figure-empty">
+                  {query ? t("figureSet.noSearchResults", { search }) : t("figureSet.emptyClass")}
+                </p>
+              )}
+              {/* A class's heroes stand on one screen: in one row, or two when there are more. */}
+              <div
+                className="figure-hero-grid"
+                data-fit={candidates.length <= 12 || undefined}
+                style={
+                  {
+                    "--hero-cols":
+                      candidates.length <= 6 ? candidates.length : Math.ceil(candidates.length / 2),
+                  } as React.CSSProperties
+                }
+              >
+                {candidates.map((hero) => {
+                  const selected = state.selection[hero.mainClass] === hero.id;
+                  return (
+                    <button
+                      type="button"
+                      key={hero.id}
+                      className="figure-hero-card"
+                      data-testid={`hero-${hero.id}`}
+                      aria-pressed={inspectedId === hero.id}
+                      onClick={() => {
+                        setInspectedId(hero.id);
+                        setDetailsOpen(compact);
+                      }}
+                    >
+                      <HeroPortrait heroId={hero.id} label={name(hero.id)} />
+                      <span className="figure-hero-caption">
+                        <span className="figure-hero-name">{name(hero.id)}</span>
+                        {query && (
+                          <span className="figure-slot-class">
+                            {getClassLabel(hero.mainClass, t)}
                           </span>
-                        ) : inspectedId === hero.id ? (
-                          t("figureSet.inspecting")
-                        ) : (
-                          "\u00a0"
                         )}
+                        <span className="figure-card-state">
+                          {selected ? (
+                            <span className="figure-selected">
+                              <span aria-hidden="true">✓ </span>
+                              {t("common.selected")}
+                            </span>
+                          ) : inspectedId === hero.id ? (
+                            t("figureSet.inspecting")
+                          ) : (
+                            "\u00a0"
+                          )}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </RunePage>
           </div>
         </section>
         {!compact && (

@@ -975,10 +975,17 @@
     "chapterCommunity": "Społeczność",
     "collapseSidebar": "Zwiń panel boczny",
     "expandSidebar": "Rozwiń panel boczny",
-    "pageTransition": "Przejście między stronami",
-    "pageTransitionTurn": "Przewracanie",
-    "pageTransitionSimple": "Proste",
-    "pageTransitionHelp": "„Proste” otwiera sekcję krótkim pojawieniem się zamiast przewracania strony. Zapisywane na tym urządzeniu.",
+    "effects": "Efekty wizualne",
+    "effectsAuto": "Auto",
+    "effectsFull": "Pełne",
+    "effectsLight": "Lekkie",
+    "effectsOff": "Wyłączone",
+    "effectsAutoNow": "Teraz: „{{level}}”.",
+    "effectsHelp": {
+      "full": "Przewracanie stron, runy, żywe kosmetyki i wszystkie efekty walki.",
+      "light": "Dla słabszych urządzeń: sekcje pojawiają się zamiast przewracania, mniej run, nieruchome kosmetyki, prostsze efekty walki.",
+      "off": "Bez run i animacji stron; w walce tylko to, czego wymaga gra. Zapisywane na tym urządzeniu."
+    },
     "chapterNumber": "Rozdział {{number}}"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "Wylogowano na tej stronie. Serwer nie potwierdził wylogowania; spróbuj ponownie przed odświeżeniem.",
       "inProgress": "Poczekaj na zakończenie bieżącego żądania.",
       "fallback": "Nie można zrealizować żądania. Spróbuj ponownie."
+    },
+    "loading": {
+      "scroll": "Rozwijamy zwój",
+      "scrollNote": "Strony księgi",
+      "figures": "Zbieramy figury",
+      "figuresNote": "Herby i bohaterowie",
+      "candles": "Zapalamy świece",
+      "candlesNote": "Jeszcze chwila i księga się otworzy"
     }
   },
   "language": {

@@ -49,7 +49,8 @@ export class MenuMusic {
     this.tracks = [create(src), create(src)];
     for (const track of this.tracks) {
       track.loop = false;
-      track.preload = "auto";
+      // Nothing is fetched until the first click starts the music: the page comes first.
+      track.preload = "none";
       track.volume = 0;
     }
     this.crossfade = options.crossfadeSeconds ?? 4;

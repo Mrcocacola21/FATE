@@ -18,7 +18,7 @@ test("provisional Full at 1200 or initial 1500 calibrates instead of showing its
         name="Max"
       />,
     );
-    assert.doesNotMatch(html, /full\.png/);
+    assert.doesNotMatch(html, /full.webp/);
     assert.doesNotMatch(html, />Full</);
     assert.match(html, /uncalibrated\.webp/);
     assert.match(html, />Calibrating</);
@@ -36,12 +36,12 @@ test("Play Black Moon starts at precisely 1750 and consumes backend progress unc
   const html = renderToStaticMarkup(
     <CompetitiveIdentity rating={rating} minRatedGames={5} name="Max" />,
   );
-  assert.match(html, /blackmoon\.png/);
+  assert.match(html, /blackmoon.webp/);
   assert.match(html, />Black Moon</);
   assert.match(html, />1750</);
   assert.match(html, /value="0.42"/);
   assert.match(html, /100 rating to Nova/);
-  assert(!html.includes("eclipse.png"));
+  assert(!html.includes("eclipse.webp"));
 });
 
 test("Shadow has distance only, Destiny has Max Rank and uncapped rating", () => {
@@ -58,7 +58,7 @@ test("Shadow has distance only, Destiny has Max Rank and uncapped rating", () =>
       name="Max"
     />,
   );
-  assert.match(destiny, /destiny\.png/);
+  assert.match(destiny, /destiny.webp/);
   assert.match(destiny, /Max rank/);
   assert.match(destiny, />2150</);
   assert(!destiny.includes("<progress"));
@@ -76,7 +76,7 @@ test("integer floor cannot visually cross a tier threshold; distance rounds up",
       name="Max"
     />,
   );
-  assert.match(html, /nova\.png/);
+  assert.match(html, /nova.webp/);
   assert.match(html, />1999</);
   assert.match(html, /1 rating to Destiny/);
 });
@@ -121,21 +121,28 @@ test("public profile rating/config reads need no authenticated session or bearer
 test("all-mode API keeps distinct states and rejects missing mode responses", async () => {
   let requested = "";
   let missing = false;
-  const api = createCompetitiveApi(createApiClient("http://localhost", async url => {
-    requested = String(url);
-    const ratings = {
-      standard: competitiveRatingFixture(1800, 10),
-      draft: competitiveRatingFixture(900, 2),
-      classic: competitiveRatingFixture(2010, 5),
-    };
-    return new Response(JSON.stringify({ ratings: missing ? { standard: ratings.standard } : ratings }));
-  }));
+  const api = createCompetitiveApi(
+    createApiClient("http://localhost", async (url) => {
+      requested = String(url);
+      const ratings = {
+        standard: competitiveRatingFixture(1800, 10),
+        draft: competitiveRatingFixture(900, 2),
+        classic: competitiveRatingFixture(2010, 5),
+      };
+      return new Response(
+        JSON.stringify({ ratings: missing ? { standard: ratings.standard } : ratings }),
+      );
+    }),
+  );
   const result = await api.ratings("public-player");
   assert.equal(requested, "http://localhost/api/users/public-player/ratings");
   assert.equal(result.standard.rankTier, "BLACK_MOON");
   assert.equal(result.draft.rankTier, "HALF");
   assert.equal(result.classic.rankTier, "DESTINY");
-  assert.deepEqual([result.standard.ratedGames, result.draft.ratedGames, result.classic.ratedGames], [10, 2, 5]);
+  assert.deepEqual(
+    [result.standard.ratedGames, result.draft.ratedGames, result.classic.ratedGames],
+    [10, 2, 5],
+  );
   missing = true;
   await assert.rejects(api.ratings("public-player"), /INVALID_RESPONSE/);
 });

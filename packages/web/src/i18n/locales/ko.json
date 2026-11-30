@@ -975,10 +975,17 @@
     "chapterCommunity": "커뮤니티",
     "collapseSidebar": "사이드바 접기",
     "expandSidebar": "사이드바 펼치기",
-    "pageTransition": "페이지 전환",
-    "pageTransitionTurn": "페이지 넘김",
-    "pageTransitionSimple": "간단히",
-    "pageTransitionHelp": "‘간단히’는 페이지를 넘기는 대신 짧은 페이드로 섹션을 엽니다. 이 기기에 저장됩니다.",
+    "effects": "시각 효과",
+    "effectsAuto": "자동",
+    "effectsFull": "전체",
+    "effectsLight": "가벼움",
+    "effectsOff": "끔",
+    "effectsAutoNow": "현재: “{{level}}”",
+    "effectsHelp": {
+      "full": "페이지 넘김, 룬, 움직이는 꾸미기, 모든 전투 효과.",
+      "light": "성능이 낮은 기기용: 페이지 넘김 대신 페이드, 룬 감소, 정지된 꾸미기, 단순화된 전투 효과.",
+      "off": "룬과 페이지 애니메이션 없음. 전투에서는 게임에 필요한 것만 표시. 이 기기에 저장됩니다."
+    },
     "chapterNumber": "제{{number}}장"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "이 페이지에서 로그아웃했습니다. 서버가 로그아웃을 확인하지 못했으니 새로 고치기 전에 다시 시도하세요.",
       "inProgress": "현재 요청이 끝날 때까지 기다리세요.",
       "fallback": "요청을 완료할 수 없습니다. 다시 시도하세요."
+    },
+    "loading": {
+      "scroll": "두루마리를 펼치는 중",
+      "scrollNote": "책의 페이지",
+      "figures": "말을 모으는 중",
+      "figuresNote": "문장과 영웅",
+      "candles": "촛불을 밝히는 중",
+      "candlesNote": "잠시 후 책이 열립니다"
     }
   },
   "language": {

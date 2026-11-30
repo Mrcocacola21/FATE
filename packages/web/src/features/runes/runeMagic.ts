@@ -9,21 +9,20 @@
  * delays or blocks the game, and with reduced motion it does nothing.
  */
 
+import { getEffectsLevel, noMotion } from "../../ui/effects";
+
 const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ✶✧☽☉♄♃☿";
 export type RuneTone = "violet" | "gold";
 
+/** No runes at all: no browser, or the visual effects are off (which "auto" picks for a system
+    that asks for reduced motion). */
 export const reduced = () =>
-  typeof window === "undefined" ||
-  typeof document === "undefined" ||
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  typeof window === "undefined" || typeof document === "undefined" || noMotion();
 export const glyph = () => RUNES[Math.floor(Math.random() * RUNES.length)];
 
-/** A weaker machine (few cores or little memory) gets fewer runes in each spell. */
-const weak =
-  typeof navigator !== "undefined" &&
-  ((navigator.hardwareConcurrency ?? 8) <= 4 ||
-    ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
-export const budget = (count: number) => Math.max(1, Math.round(weak ? count * 0.55 : count));
+/** The light visual effects cast about a quarter of the runes in each spell. */
+export const budget = (count: number) =>
+  Math.max(1, Math.round(getEffectsLevel() === "light" ? count * 0.25 : count));
 
 // One timer flickers every rune in the air, a third of them on each tick, instead of a timer
 // for each rune.
@@ -31,6 +30,8 @@ const flickering = new Set<HTMLElement>();
 let ticker: ReturnType<typeof setInterval> | null = null;
 let tick = 0;
 export function flicker(rune: HTMLElement): () => void {
+  // The light effects keep each rune's first glyph: no timer rewriting letters in the air.
+  if (getEffectsLevel() === "light") return () => undefined;
   flickering.add(rune);
   ticker ??= setInterval(() => {
     tick++;

@@ -1,8 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { en } from "./locales/en";
 import { uk } from "./locales/uk";
-import { locales, normalizeLanguage, type Language } from "./registry";
-export { localeRegistry, locales, languageName, normalizeLanguage, isLanguage } from "./registry";
+import { loadLocale, locales, normalizeLanguage, type Language } from "./registry";
+export {
+  localeRegistry,
+  locales,
+  languageName,
+  loadLocale,
+  normalizeLanguage,
+  isLanguage,
+} from "./registry";
 export type { Language } from "./registry";
 
 export const LANGUAGE_STORAGE_KEY = "FATE_LANGUAGE";
@@ -111,10 +118,15 @@ export function setLanguage(next: Language, storage?: Pick<Storage, "setItem"> |
   } catch {
     /* Changing language still works without persistent browser storage. */
   }
-  const changed = language !== next;
-  language = next;
-  updateDocumentLanguage();
-  if (changed) listeners.forEach((listener) => listener());
+  const apply = () => {
+    const changed = language !== next;
+    language = next;
+    updateDocumentLanguage();
+    if (changed) listeners.forEach((listener) => listener());
+  };
+  // A language fetched on demand switches once its strings are here, never half-translated.
+  if (Object.keys(locales[next]).length > 0) apply();
+  else void loadLocale(next).then(apply);
 }
 
 export function subscribeLanguage(listener: () => void) {

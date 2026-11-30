@@ -975,10 +975,17 @@
     "chapterCommunity": "קהילה",
     "collapseSidebar": "כיווץ סרגל הצד",
     "expandSidebar": "הרחבת סרגל הצד",
-    "pageTransition": "מעבר בין עמודים",
-    "pageTransitionTurn": "דפדוף",
-    "pageTransitionSimple": "פשוט",
-    "pageTransitionHelp": "״פשוט״ פותח מקטע בהופעה קצרה במקום דפדוף בעמוד. נשמר במכשיר הזה.",
+    "effects": "אפקטים חזותיים",
+    "effectsAuto": "אוטומטי",
+    "effectsFull": "מלאים",
+    "effectsLight": "קלים",
+    "effectsOff": "כבויים",
+    "effectsAutoNow": "כעת: „{{level}}”.",
+    "effectsHelp": {
+      "full": "דפדוף דפים, רונות, קוסמטיקה חיה וכל אפקטי הקרב.",
+      "light": "למכשירים חלשים יותר: מקטעים מופיעים במקום דפדוף, פחות רונות, קוסמטיקה סטטית, אפקטי קרב פשוטים.",
+      "off": "בלי רונות ובלי הנפשות דפים; בקרב רק מה שהמשחק צריך. נשמר במכשיר הזה."
+    },
     "chapterNumber": "פרק {{number}}"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "יצאתם מהחשבון בעמוד הזה. השרת לא הצליח לאשר את היציאה; נסו שוב לפני טעינה מחדש.",
       "inProgress": "המתינו לסיום הבקשה הנוכחית.",
       "fallback": "לא ניתן להשלים את הבקשה. יש לנסות שוב."
+    },
+    "loading": {
+      "scroll": "פורשים את המגילה",
+      "scrollNote": "דפי הספר",
+      "figures": "אוספים את הדמויות",
+      "figuresNote": "סמלים וגיבורים",
+      "candles": "מדליקים את הנרות",
+      "candlesNote": "עוד רגע והספר נפתח"
     }
   },
   "language": {

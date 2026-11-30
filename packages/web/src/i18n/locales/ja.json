@@ -975,10 +975,17 @@
     "chapterCommunity": "コミュニティ",
     "collapseSidebar": "サイドバーを折りたたむ",
     "expandSidebar": "サイドバーを展開",
-    "pageTransition": "ページの切り替え",
-    "pageTransitionTurn": "ページめくり",
-    "pageTransitionSimple": "シンプル",
-    "pageTransitionHelp": "「シンプル」はページをめくらず、短いフェードで切り替えます。この端末に保存されます。",
+    "effects": "視覚エフェクト",
+    "effectsAuto": "自動",
+    "effectsFull": "フル",
+    "effectsLight": "軽量",
+    "effectsOff": "オフ",
+    "effectsAutoNow": "現在：「{{level}}」",
+    "effectsHelp": {
+      "full": "ページめくり、ルーン、動くコスメ、すべての戦闘エフェクト。",
+      "light": "性能の低い端末向け：ページめくりの代わりにフェード、ルーンを減らし、コスメは静止、戦闘エフェクトは簡易版。",
+      "off": "ルーンもページアニメーションもなし。戦闘ではゲームに必要な表示のみ。この端末に保存されます。"
+    },
     "chapterNumber": "第{{number}}章"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "このページではログアウトしました。サーバーがログアウトを確認できませんでした。再読み込みの前に再試行してください。",
       "inProgress": "現在のリクエストが完了するまでお待ちください。",
       "fallback": "リクエストを完了できませんでした。もう一度お試しください。"
+    },
+    "loading": {
+      "scroll": "巻物を広げています",
+      "scrollNote": "本のページ",
+      "figures": "駒を集めています",
+      "figuresNote": "紋章と英雄",
+      "candles": "蝋燭を灯しています",
+      "candlesNote": "もう少しで本が開きます"
     }
   },
   "language": {

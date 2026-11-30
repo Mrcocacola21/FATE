@@ -1,3 +1,4 @@
+import { lowMotion } from "../ui/effects";
 /**
  * Turning between sign-in and sign-up re-inks the cover instead of swapping it: the old words
  * burn away letter by letter in a gilt flare and drift up as ash, then the new words seep in
@@ -13,10 +14,8 @@ export const BURN_MS = 520;
 const INK_MS = 1100;
 const RESIZE_MS = 420;
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The form is re-inked only with the full visual effects. */
+const prefersReducedMotion = () => lowMotion();
 
 /**
  * A copy of the form laid exactly over it, its words split into letters. It is pinned to the

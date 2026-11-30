@@ -975,10 +975,17 @@
     "chapterCommunity": "社区",
     "collapseSidebar": "收起侧边栏",
     "expandSidebar": "展开侧边栏",
-    "pageTransition": "页面切换",
-    "pageTransitionTurn": "翻页",
-    "pageTransitionSimple": "简洁",
-    "pageTransitionHelp": "“简洁”以短暂淡入代替翻页来打开栏目。保存在此设备上。",
+    "effects": "视觉特效",
+    "effectsAuto": "自动",
+    "effectsFull": "完整",
+    "effectsLight": "精简",
+    "effectsOff": "关闭",
+    "effectsAutoNow": "当前：“{{level}}”。",
+    "effectsHelp": {
+      "full": "翻页、符文、动态装扮以及全部战斗特效。",
+      "light": "适合性能较弱的设备：章节淡入代替翻页，符文更少，装扮静止，战斗特效简化。",
+      "off": "无符文、无页面动画；战斗中只保留游戏所需的提示。保存在此设备上。"
+    },
     "chapterNumber": "第{{number}}章"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "已在此页面退出登录。服务器无法确认退出；重新加载前请重试。",
       "inProgress": "请等待当前请求完成。",
       "fallback": "无法完成请求，请重试。"
+    },
+    "loading": {
+      "scroll": "展开卷轴",
+      "scrollNote": "书页",
+      "figures": "召集棋子",
+      "figuresNote": "纹章与英雄",
+      "candles": "点燃蜡烛",
+      "candlesNote": "稍等片刻，书即将打开"
     }
   },
   "language": {

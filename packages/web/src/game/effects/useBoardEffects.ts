@@ -1,28 +1,12 @@
 import { presentationBatchKey } from "./batchIdentity";
 import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "../../features/vfx/vfxPreferences";
 import type { PlayerView } from "rules";
 import { presentationBatchHasExpired, presentationBatchIsCurrent } from "./presentationSession";
 import { simplifyEffectsForReducedMotion, visibleUnitPositions } from "./boardEffects";
 import { enqueueBoardEffects, pruneExpiredBoardEffects } from "./effectQueue";
 import { effectsFromEventBatch } from "./eventToEffects";
 import type { BoardEventBatch, QueuedBoardEffect, VisibleUnitPositions } from "./types";
-
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener?.("change", update);
-    return () => query.removeEventListener?.("change", update);
-  }, []);
-
-  return reduced;
-}
 
 export function useBoardEffects(params: {
   batch: BoardEventBatch | null | undefined;

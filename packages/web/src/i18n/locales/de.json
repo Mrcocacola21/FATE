@@ -975,10 +975,17 @@
     "chapterCommunity": "Gemeinschaft",
     "collapseSidebar": "Seitenleiste einklappen",
     "expandSidebar": "Seitenleiste ausklappen",
-    "pageTransition": "Seitenwechsel",
-    "pageTransitionTurn": "Umblättern",
-    "pageTransitionSimple": "Einfach",
-    "pageTransitionHelp": "„Einfach“ öffnet einen Bereich mit kurzem Einblenden statt Umblättern. Wird auf diesem Gerät gespeichert.",
+    "effects": "Visuelle Effekte",
+    "effectsAuto": "Auto",
+    "effectsFull": "Voll",
+    "effectsLight": "Leicht",
+    "effectsOff": "Aus",
+    "effectsAutoNow": "Jetzt: „{{level}}“.",
+    "effectsHelp": {
+      "full": "Umblättern, Runen, lebendige Kosmetik und alle Kampfeffekte.",
+      "light": "Für schwächere Geräte: Bereiche blenden ein statt umzublättern, weniger Runen, stille Kosmetik, einfachere Kampfeffekte.",
+      "off": "Keine Runen und keine Seitenanimationen; im Kampf nur, was das Spiel braucht. Wird auf diesem Gerät gespeichert."
+    },
     "chapterNumber": "Kapitel {{number}}"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "Auf dieser Seite abgemeldet. Der Server konnte die Abmeldung nicht bestätigen; versuche es vor dem Neuladen erneut.",
       "inProgress": "Bitte warte, bis die aktuelle Anfrage abgeschlossen ist.",
       "fallback": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+    },
+    "loading": {
+      "scroll": "Die Schriftrolle wird entrollt",
+      "scrollNote": "Die Seiten des Buches",
+      "figures": "Die Figuren werden versammelt",
+      "figuresNote": "Wappen und Helden",
+      "candles": "Die Kerzen werden entzündet",
+      "candlesNote": "Noch einen Augenblick, dann öffnet sich das Buch"
     }
   },
   "language": {

@@ -13,7 +13,7 @@ test("every rank uses its artwork at hero, 64px and 40px sizes with accessible t
     for (const size of ["hero", "medium", "small"] as const) {
       const html = renderToStaticMarkup(<RankEmblem rank={rank} size={size} />);
       assert.match(html, new RegExp(`data-rank="${rank}"`));
-      assert.match(html, /<img.*alt="".*width="1254".*height="1254"/);
+      assert.match(html, /<img.*alt="".*width="640".*height="640"/);
       assert.match(html, /aria-label=".+ rank emblem"/);
       assert(!html.includes("<svg"));
     }
@@ -40,7 +40,7 @@ test("unknown and unassigned tiers show the uncalibrated emblem, never a rank's 
     assert.match(html, /Rank unassigned/);
     assert.match(html, /data-assigned="false"/);
     assert(html.includes(UNCALIBRATED_RANK_ASSET));
-    assert(!/(shadow|crescent|half|full|eclipse|blackmoon|nova|destiny)\.png/.test(html));
+    assert(!/(shadow|crescent|half|full|eclipse|blackmoon|nova|destiny)\.webp/.test(html));
     assert(!html.includes("data-rank="));
   }
 });
@@ -51,7 +51,7 @@ test("a calibrating player shows the uncalibrated emblem and name instead of the
   assert.match(html, /data-calibrating="true"/);
   assert.match(html, /aria-label="Calibrating rank emblem"/);
   assert(html.includes(UNCALIBRATED_RANK_ASSET));
-  assert(!html.includes("eclipse.png"), "an early rating never reads as an earned rank");
+  assert(!html.includes("eclipse.webp"), "an early rating never reads as an earned rank");
   setLanguage("uk", null);
   assert.match(renderToStaticMarkup(<RankEmblem rank="ECLIPSE" calibrating />), /Калібрування/);
   setLanguage("en", null);
@@ -68,12 +68,12 @@ test("Play identity calibrates until the player qualifies, then shows the assign
         name="Max"
       />,
     );
-    assert.equal(html.includes("eclipse.png"), qualified);
+    assert.equal(html.includes("eclipse.webp"), qualified);
     assert.equal(html.includes(">Eclipse<"), qualified);
     assert.equal(html.includes(">Calibrating<"), !qualified);
     assert.equal(html.includes(UNCALIBRATED_RANK_ASSET), !qualified);
     assert.match(html, />1678</);
-    assert(!html.includes("shadow.png"));
+    assert(!html.includes("shadow.webp"));
     assert.equal(html.includes('class="qualification-progress"'), !qualified);
   }
 });

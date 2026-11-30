@@ -35,7 +35,7 @@ test("profile shows a rank card per mode with calibration and safely changes ide
     // Two rated games: still calibrating, so the medal hides the tier the rating points at.
     assert.match(card("standard"), /uncalibrated\.webp/);
     assert.match(card("standard"), /Calibrating/);
-    assert.doesNotMatch(card("standard"), /full\.png/);
+    assert.doesNotMatch(card("standard"), /full.webp/);
     assert.match(card("standard"), /Provisional/);
     assert.deepEqual(
       renderer.root.findAllByType("bdi").map((node) => node.children.join("")),
@@ -43,7 +43,7 @@ test("profile shows a rank card per mode with calibration and safely changes ide
     );
     assert.match(card("draft"), /uncalibrated\.webp/);
     assert.match(card("draft"), /900/);
-    assert.match(card("classic"), /destiny\.png/);
+    assert.match(card("classic"), /destiny.webp/);
     assert.match(card("classic"), /5 rated games/);
     assert.doesNotMatch(card("classic"), /Provisional/);
     assert.match(card("draft"), /"data-selected":true/);
@@ -51,7 +51,7 @@ test("profile shows a rank card per mode with calibration and safely changes ide
     await act(async () => renderer.update(<Ranks userId="second" />));
     assert.match(card("standard"), /uncalibrated\.webp/);
     assert.match(card("standard"), /2150/);
-    assert(!JSON.stringify(renderer.toJSON()).includes("full.png"));
+    assert(!JSON.stringify(renderer.toJSON()).includes("full.webp"));
   } finally {
     act(() => renderer?.unmount());
     competitiveApi.ratings = rating;

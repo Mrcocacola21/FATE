@@ -127,7 +127,13 @@ async function run() {
       await page.waitForURL(web + "/lobby");
       assert((await context.cookies(api + "/api/auth/refresh")).some(cookie => cookie.httpOnly && /refresh/i.test(cookie.name)), "real HttpOnly refresh cookie");
       stage = `frame P${index + 1}`;
-      await page.goto(web + "/figures");
+      // Frames are chosen in Regalia now, and only owned ones: grant this player's frame.
+      await fixture.db.ownedCosmetic.upsert({
+        where: { userId_kind_itemId: { userId: user.id, kind: "FRAME", itemId: frames[index] } },
+        create: { userId: user.id, kind: "FRAME", itemId: frames[index], source: "GRANT" },
+        update: {},
+      });
+      await page.goto(web + "/regalia");
       await page.getByRole("tab", { name: "Frame", exact: true }).click();
       const frameSaved: Promise<Response> = page.waitForResponse((response: Response) => response.url().endsWith("/api/profile") && response.request().method() === "PATCH" && response.ok());
       await page.getByTestId(`frame-${frames[index]}`).click();

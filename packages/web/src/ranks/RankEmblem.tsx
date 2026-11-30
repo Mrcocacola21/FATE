@@ -53,8 +53,8 @@ export function RankEmblem({
         key={presentation?.id ?? "uncalibrated"}
         src={presentation?.asset ?? UNCALIBRATED_RANK_ASSET}
         alt=""
-        width={1254}
-        height={1254}
+        width={640}
+        height={640}
         decoding="async"
       />
     </div>

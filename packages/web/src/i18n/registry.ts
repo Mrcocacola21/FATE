@@ -1,47 +1,58 @@
-import { en } from "./locales/en";
-import { uk } from "./locales/uk";
-import pl from "./locales/pl.json";
-import de from "./locales/de.json";
-import fr from "./locales/fr.json";
-import es from "./locales/es.json";
-import ptBR from "./locales/pt-BR.json";
-import tr from "./locales/tr.json";
-import ja from "./locales/ja.json";
-import ko from "./locales/ko.json";
-import zhCN from "./locales/zh-CN.json";
-import he from "./locales/he.json";
+import { initialLocales, localeLoaders, type LocaleResource } from "./localeData";
 
-export interface LocaleResource {
-  [key: string]: string | LocaleResource;
-}
-const resource = (value: LocaleResource): LocaleResource => value;
+export type { LocaleResource } from "./localeData";
+
 export const localeRegistry = [
-  { code: "uk", label: "Українська", direction: "ltr", resource: resource(uk) },
-  { code: "en", label: "English", direction: "ltr", resource: resource(en) },
-  { code: "pl", label: "Polski", direction: "ltr", resource: resource(pl) },
-  { code: "de", label: "Deutsch", direction: "ltr", resource: resource(de) },
-  { code: "fr", label: "Français", direction: "ltr", resource: resource(fr) },
-  { code: "es", label: "Español", direction: "ltr", resource: resource(es) },
-  { code: "pt-BR", label: "Português (Brasil)", direction: "ltr", resource: resource(ptBR) },
-  { code: "tr", label: "Türkçe", direction: "ltr", resource: resource(tr) },
-  { code: "ja", label: "日本語", direction: "ltr", resource: resource(ja) },
-  { code: "ko", label: "한국어", direction: "ltr", resource: resource(ko) },
-  { code: "zh-CN", label: "简体中文", direction: "ltr", resource: resource(zhCN) },
-  { code: "he", label: "עברית", direction: "rtl", resource: resource(he) },
+  { code: "uk", label: "Українська", direction: "ltr" },
+  { code: "en", label: "English", direction: "ltr" },
+  { code: "pl", label: "Polski", direction: "ltr" },
+  { code: "de", label: "Deutsch", direction: "ltr" },
+  { code: "fr", label: "Français", direction: "ltr" },
+  { code: "es", label: "Español", direction: "ltr" },
+  { code: "pt-BR", label: "Português (Brasil)", direction: "ltr" },
+  { code: "tr", label: "Türkçe", direction: "ltr" },
+  { code: "ja", label: "日本語", direction: "ltr" },
+  { code: "ko", label: "한국어", direction: "ltr" },
+  { code: "zh-CN", label: "简体中文", direction: "ltr" },
+  { code: "he", label: "עברית", direction: "rtl" },
 ] as const satisfies ReadonlyArray<{
   code: string;
   label: string;
   direction: "ltr" | "rtl";
-  resource: LocaleResource;
 }>;
 
 export type Language = (typeof localeRegistry)[number]["code"];
 export function isLanguage(value: unknown): value is Language {
   return localeRegistry.some((locale) => locale.code === value);
 }
+/**
+ * Each language's strings once loaded. A language not loaded yet reads as empty here, so its
+ * texts fall back to English until `loadLocale` brings it.
+ */
 export const locales = Object.fromEntries(
-  localeRegistry.map((locale) => [locale.code, locale.resource]),
-) as unknown as Record<Language, LocaleResource>;
+  localeRegistry.map((locale) => [locale.code, initialLocales[locale.code] ?? {}]),
+) as Record<Language, LocaleResource>;
+
+const loading = new Map<Language, Promise<void>>();
+/** Brings a language's strings; resolves at once for one already here. */
+export function loadLocale(code: Language): Promise<void> {
+  if (Object.keys(locales[code]).length > 0) return Promise.resolve();
+  const load = localeLoaders[code];
+  if (!load) return Promise.resolve();
+  let pending = loading.get(code);
+  if (!pending) {
+    pending = load().then(
+      (resource) => {
+        locales[code] = resource;
+      },
+      () => {
+        loading.delete(code);
+      },
+    );
+    loading.set(code, pending);
+  }
+  return pending;
+}
 
 export function languageName(code: Language): string {
   return localeRegistry.find((locale) => locale.code === code)?.label ?? "English";

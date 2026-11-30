@@ -1,0 +1,50 @@
+/* The visual effects setting (ui/effects.ts marks <html data-effects>). */
+
+/* Light: endless decoration stands still and glass is not blurred; what tells the game state
+   (a loading shimmer, a turn dot, a target beam) keeps moving. */
+html[data-effects="light"]
+  :is(
+    .auth-stage__embers span,
+    .auth-cover__seal,
+    .rune-circle,
+    .board-marker-icon--forest,
+    .selection-halo--glow,
+    .commander-aura-breath,
+    .commander-aura-orbit,
+    .commander-aura-artwork
+  ),
+html[data-effects="off"]
+  :is(
+    .auth-stage__embers span,
+    .auth-cover__seal,
+    .rune-circle,
+    .selection-halo--glow,
+    .commander-aura-breath,
+    .commander-aura-orbit,
+    .commander-aura-artwork
+  ) {
+  animation: none !important;
+}
+html[data-effects="light"] .unit-bone-status::after,
+html[data-effects="off"] .unit-bone-status::after {
+  animation: none !important;
+}
+html:is([data-effects="light"], [data-effects="off"]) *,
+html:is([data-effects="light"], [data-effects="off"]) *::before,
+html:is([data-effects="light"], [data-effects="off"]) *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Off: nothing moves for decoration. Animations and transitions finish at once (their end still
+   happens, so nothing waits on them). */
+html[data-effects="off"] *,
+html[data-effects="off"] *::before,
+html[data-effects="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

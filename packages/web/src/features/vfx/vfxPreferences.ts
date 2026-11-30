@@ -1,19 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffectsLevel } from "../../ui/effects";
 
+/**
+ * Whether battle effects take their simplified form: below the full visual effects setting (which
+ * "auto" lowers for a system that asks for reduced motion, and for weak devices).
+ */
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener?.("change", update);
-    return () => query.removeEventListener?.("change", update);
-  }, []);
-
-  return reduced;
+  return useEffectsLevel() !== "full";
 }
-

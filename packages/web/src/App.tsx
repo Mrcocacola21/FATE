@@ -1,47 +1,51 @@
 import { MatchmakingSync } from "./matchmaking/MatchmakingSync";
 import { NotificationSync } from "./notifications/NotificationSync";
 import { MessageDock } from "./messages/MessageDock";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { authStore, useAuthStore } from "./auth/authStore";
 import { AuthLayout } from "./auth/AuthLayout";
 import { RequireAuth } from "./auth/RequireAuth";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { PublicProfilePage } from "./pages/PublicProfilePage";
-import { FriendsPage } from "./friends/FriendsPage";
-import { MatchHistoryPage, PublicMatchHistoryPage } from "./pages/MatchHistoryPage";
-import { MatchDetailsPage } from "./pages/MatchDetailsPage";
-import { MatchReplayPage } from "./pages/MatchReplayPage";
-import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { ProfileSync } from "./profile/ProfileSync";
-import { Lobby } from "./components/Lobby";
 import { PlayPage } from "./pages/PlayPage";
-import { GamePage } from "./pages/GamePage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { FigureSetPage } from "./pages/FigureSetPage";
-import { RegaliaPage } from "./pages/RegaliaPage";
-import { ShopPage } from "./pages/ShopPage";
-import { AchievementsPage } from "./pages/AchievementsPage";
 import { InsomniaWatch, SecretToast } from "./secrets/secrets";
 import { useGameStore } from "./store";
-import { Heartbreak } from "./pages/Heartbreak";
-import { VfxPreviewPage } from "./pages/VfxPreviewPage";
 import { VFX_PREVIEW_ROUTE } from "./features/vfx/vfxPreviewScenarios";
 import { AppShell } from "./layout/AppShell";
 import { CapabilitiesProvider, useCapabilities } from "./layout/Capabilities";
 import { PanelCard } from "./components/ui";
 import { MatchInterruptedNotice } from "./components/MatchInterruptedNotice";
-import { AdminGuard } from "./admin/AdminLayout";
-import { AdminOverviewPage } from "./admin/AdminOverviewPage";
-import { AdminUsersPage } from "./admin/AdminUsersPage";
-import { AdminUserPage } from "./admin/AdminUserPage";
-import { AdminMatchesPage } from "./admin/AdminMatchesPage";
-import { AdminMatchPage } from "./admin/AdminMatchPage";
-import { AdminAuditPage } from "./admin/AdminAuditPage";
-import { AdminChatReportsPage } from "./admin/AdminChatReportsPage";
 import { MenuMusicPlayer } from "./features/music/MenuMusicPlayer";
+import {
+  AchievementsPage,
+  AdminAuditPage,
+  AdminChatReportsPage,
+  AdminGuard,
+  AdminMatchPage,
+  AdminMatchesPage,
+  AdminOverviewPage,
+  AdminUserPage,
+  AdminUsersPage,
+  FigureSetPage,
+  FriendsPage,
+  GamePage,
+  Heartbreak,
+  LeaderboardPage,
+  Lobby,
+  MatchDetailsPage,
+  MatchHistoryPage,
+  MatchReplayPage,
+  ProfilePage,
+  PublicMatchHistoryPage,
+  PublicProfilePage,
+  RegaliaPage,
+  ShopPage,
+  VfxPreviewPage,
+  preloadRoutes,
+} from "./routeChunks";
 
 export default function App() {
   const location = useLocation();
@@ -57,6 +61,14 @@ export default function App() {
   const roomId = useGameStore((state) => state.roomId);
   useEffect(() => {
     void authStore.getState().initializeSession();
+  }, []);
+  // Whoever arrives already signed in gets the other pages quietly, once the first is shown.
+  useEffect(() => {
+    const later = (globalThis as { requestIdleCallback?: (cb: () => void) => number })
+      .requestIdleCallback;
+    const run = () => void preloadRoutes();
+    if (later) later(run);
+    else window.setTimeout(run, 2000);
   }, []);
   return (
     <ErrorBoundary>
@@ -75,70 +87,73 @@ export default function App() {
           </div>
           {!runtimePage && (
             <ApplicationPage standalone={authPage}>
-              <Routes>
-                <Route path="/admin" element={<AdminGuard />}>
-                  <Route index element={<AdminOverviewPage />} />
-                  <Route path="users" element={<AdminUsersPage />} />
-                  <Route path="users/:userId" element={<AdminUserPage />} />
-                  <Route path="matches" element={<AdminMatchesPage />} />
-                  <Route path="matches/:matchId" element={<AdminMatchPage />} />
-                  <Route path="audit" element={<AdminAuditPage />} />
-                  <Route path="reports" element={<AdminChatReportsPage />} />
-                  <Route path="*" element={<Navigate replace to="/admin" />} />
-                </Route>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/figures" element={<FigureSetPage />} />
-                <Route path="/regalia" element={<RegaliaPage />} />
-                <Route path="/shop" element={<ShopPage />} />
-                <Route path="/leaderboard" element={<LeaderboardPage />} />
-                <Route path="/heartbreak" element={<CapabilityHeartbreak />} />
-                <Route path="/users/:username" element={<PublicProfilePage />} />
-                <Route path="/users/:username/matches" element={<PublicMatchHistoryPage />} />
-                <Route
-                  path="/matches"
-                  element={
-                    <RequireAuth>
-                      <MatchHistoryPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="/matches/:id" element={<MatchDetailsPage />} />
-                <Route
-                  path="/matches/:id/replay"
-                  element={
-                    <RequireAuth>
-                      <MatchReplayPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="/account" element={<Navigate replace to="/profile" />} />
-                <Route
-                  path="/friends"
-                  element={
-                    <RequireAuth>
-                      <FriendsPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route
-                  path="/achievements"
-                  element={
-                    <RequireAuth>
-                      <AchievementsPage />
-                    </RequireAuth>
-                  }
-                />
-                <Route
-                  path="/profile"
-                  element={
-                    <RequireAuth>
-                      <ProfilePage />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="*" element={<Navigate replace to="/" />} />
-              </Routes>
+              {/* A page loading for the first time leaves the leaf empty for that moment. */}
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route path="/admin" element={<AdminGuard />}>
+                    <Route index element={<AdminOverviewPage />} />
+                    <Route path="users" element={<AdminUsersPage />} />
+                    <Route path="users/:userId" element={<AdminUserPage />} />
+                    <Route path="matches" element={<AdminMatchesPage />} />
+                    <Route path="matches/:matchId" element={<AdminMatchPage />} />
+                    <Route path="audit" element={<AdminAuditPage />} />
+                    <Route path="reports" element={<AdminChatReportsPage />} />
+                    <Route path="*" element={<Navigate replace to="/admin" />} />
+                  </Route>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/figures" element={<FigureSetPage />} />
+                  <Route path="/regalia" element={<RegaliaPage />} />
+                  <Route path="/shop" element={<ShopPage />} />
+                  <Route path="/leaderboard" element={<LeaderboardPage />} />
+                  <Route path="/heartbreak" element={<CapabilityHeartbreak />} />
+                  <Route path="/users/:username" element={<PublicProfilePage />} />
+                  <Route path="/users/:username/matches" element={<PublicMatchHistoryPage />} />
+                  <Route
+                    path="/matches"
+                    element={
+                      <RequireAuth>
+                        <MatchHistoryPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="/matches/:id" element={<MatchDetailsPage />} />
+                  <Route
+                    path="/matches/:id/replay"
+                    element={
+                      <RequireAuth>
+                        <MatchReplayPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="/account" element={<Navigate replace to="/profile" />} />
+                  <Route
+                    path="/friends"
+                    element={
+                      <RequireAuth>
+                        <FriendsPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/achievements"
+                    element={
+                      <RequireAuth>
+                        <AchievementsPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/profile"
+                    element={
+                      <RequireAuth>
+                        <ProfilePage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route path="*" element={<Navigate replace to="/" />} />
+                </Routes>
+              </Suspense>
             </ApplicationPage>
           )}
         </AppShell>
@@ -208,15 +223,17 @@ function GameRuntime({ active }: { active: boolean }) {
   }, [active, resumeRoom]);
   return (
     <ErrorBoundary>
-      {isVfxPreviewPath && canShowVfxPreview ? (
-        <VfxPreviewPage />
-      ) : roomId ? (
-        <GamePage />
-      ) : pathname.replace(/\/$/, "") === "/lobby" ? (
-        <Lobby />
-      ) : (
-        <PlayPage />
-      )}
+      <Suspense fallback={null}>
+        {isVfxPreviewPath && canShowVfxPreview ? (
+          <VfxPreviewPage />
+        ) : roomId ? (
+          <GamePage />
+        ) : pathname.replace(/\/$/, "") === "/lobby" ? (
+          <Lobby />
+        ) : (
+          <PlayPage />
+        )}
+      </Suspense>
       <MatchInterruptedNotice />
     </ErrorBoundary>
   );

@@ -975,10 +975,17 @@
     "chapterCommunity": "Communauté",
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
-    "pageTransition": "Transition entre les pages",
-    "pageTransitionTurn": "Page tournée",
-    "pageTransitionSimple": "Simple",
-    "pageTransitionHelp": "« Simple » ouvre une section par un bref fondu au lieu de tourner la page. Enregistré sur cet appareil.",
+    "effects": "Effets visuels",
+    "effectsAuto": "Auto",
+    "effectsFull": "Complets",
+    "effectsLight": "Légers",
+    "effectsOff": "Désactivés",
+    "effectsAutoNow": "Actuellement : « {{level}} ».",
+    "effectsHelp": {
+      "full": "Pages qui tournent, runes, cosmétiques animés et tous les effets de combat.",
+      "light": "Pour les appareils modestes : les sections apparaissent au lieu de tourner, moins de runes, cosmétiques figés, effets de combat simplifiés.",
+      "off": "Ni runes ni animations de page ; en combat, seulement l’essentiel du jeu. Enregistré sur cet appareil."
+    },
     "chapterNumber": "Chapitre {{number}}"
   },
   "statistics": {
@@ -1397,6 +1404,14 @@
       "logoutFailed": "Déconnecté sur cette page. Le serveur n'a pas pu confirmer la déconnexion ; réessayez avant de recharger.",
       "inProgress": "Veuillez patienter jusqu'à la fin de la requête en cours.",
       "fallback": "Impossible de terminer la demande. Veuillez réessayer."
+    },
+    "loading": {
+      "scroll": "Déroulement du parchemin",
+      "scrollNote": "Les pages du livre",
+      "figures": "Rassemblement des figurines",
+      "figuresNote": "Emblèmes et héros",
+      "candles": "Allumage des bougies",
+      "candlesNote": "Encore un instant et le livre s’ouvre"
     }
   },
   "language": {

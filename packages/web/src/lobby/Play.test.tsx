@@ -51,7 +51,7 @@ test("Play shows real rating/uncertainty and configured qualification without a 
     // Three of seven rated games: the rating has not settled, so the medal calibrates.
     assert.match(output, /uncalibrated\.webp/);
     assert.match(output, /Calibrating/);
-    assert.doesNotMatch(output, /blackmoon\.png|Black Moon/);
+    assert.doesNotMatch(output, /blackmoon.webp|Black Moon/);
     assert.match(output, /±74/);
     assert.match(output, /4 games until ranked/);
     assert.equal(renderer.root.findByProps({ className: "qualification-progress" }).props.max, 7);
@@ -71,7 +71,7 @@ test("Play shows real rating/uncertainty and configured qualification without a 
         .props.onClick();
     act(() => clickMode("Draft"));
     assert.match(JSON.stringify(renderer.toJSON()), /uncalibrated\.webp/);
-    assert.doesNotMatch(JSON.stringify(renderer.toJSON()), /half\.png/);
+    assert.doesNotMatch(JSON.stringify(renderer.toJSON()), /half.webp/);
     assert.equal(
       renderer.root.findByProps({ "data-testid": "competitive-rating" }).children.join(""),
       "900",
@@ -86,7 +86,7 @@ test("Play shows real rating/uncertainty and configured qualification without a 
       act(() => renderer.root.findByProps({ className: "btn btn-primary" }).props.onClick());
       assert.equal(joinedMode, "draft");
       act(() => clickMode("Classic"));
-      assert.match(JSON.stringify(renderer.toJSON()), /destiny\.png/);
+      assert.match(JSON.stringify(renderer.toJSON()), /destiny.webp/);
       assert.equal(
         renderer.root.findByProps({ "data-testid": "competitive-rating" }).children.join(""),
         "2010",
@@ -133,7 +133,7 @@ test("qualified identity shows backend rank progress separately from leaderboard
     />,
   );
   assert.match(html, /Qualified for the ranked leaderboard/);
-  assert.match(html, /eclipse\.png/);
+  assert.match(html, /eclipse.webp/);
   assert.match(html, /50 rating to Black Moon/);
   assert(html.includes('class="rank-progress-track"'));
   assert(!html.includes('class="qualification-progress"'));

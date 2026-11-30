@@ -4,7 +4,7 @@ import { useI18n } from "../i18n";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { SoundControls } from "../features/sfx/SoundControls";
-import { PageTransitionSetting } from "../layout/PageTransitionSetting";
+import { EffectsSetting } from "./EffectsSetting";
 import { TacticalIcon } from "./TacticalIcon";
 import { useDialogFocus } from "./useDialogFocus";
 
@@ -58,10 +58,10 @@ export function SettingsDrawer({ onClose, actions }: { onClose: () => void; acti
             <SoundControls />
           </section>
           <section className="space-y-2">
-            <p id="page-transition-label" className="field-label">
-              {t("shell.pageTransition")}
+            <p id="effects-label" className="field-label">
+              {t("shell.effects")}
             </p>
-            <PageTransitionSetting />
+            <EffectsSetting />
           </section>
         </div>
         {actions ? (

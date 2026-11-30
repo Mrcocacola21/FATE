@@ -22,8 +22,13 @@ import { loadSoundSettings } from "../features/sfx/SoundControls";
 import { prepareAudioFromGesture } from "../features/sfx/uiSfx";
 import { useAuthStore } from "../auth/authStore";
 import { capturePage, clonePage, playPageTurn, type PageSnapshot } from "./pageTurn";
-import { getPageTransition } from "./pageTransition";
-import { dissolvePage, gatherPage, snapshotPage, type PageSnapshot as RuneSnapshot } from "../features/runes/pageRunes";
+import { getEffectsLevel, lowMotion, noMotion } from "../ui/effects";
+import {
+  dissolvePage,
+  gatherPage,
+  snapshotPage,
+  type PageSnapshot as RuneSnapshot,
+} from "../features/runes/pageRunes";
 import {
   BookClosingContext,
   LEAVING_FOR_COVER_EVENT,
@@ -42,9 +47,8 @@ function readSidebarCollapsed() {
   }
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+/** No page motion at all: chapters change at once. */
+const prefersReducedMotion = () => noMotion();
 
 const RulesModal = lazy(() =>
   import("../components/RulesModal").then((module) => ({ default: module.RulesModal })),
@@ -60,7 +64,9 @@ export function AppShell({
   immersive?: boolean;
 }) {
   const { t } = useI18n();
-  useEffect(() => { loadSoundSettings(); }, []);
+  useEffect(() => {
+    loadSoundSettings();
+  }, []);
   const location = useLocation();
   const navigate = useNavigate();
   const capabilities = useCapabilities();
@@ -168,7 +174,7 @@ export function AppShell({
     const main = contentRef.current;
     if (!main || !navigation || prefersReducedMotion() || toPath === fromPath) return;
     if (/^\/(login|register)\/?$/.test(toPath)) return;
-    if (getPageTransition() === "simple") {
+    if (getEffectsLevel() === "light") {
       plainTurn.current = performance.now();
       return;
     }
@@ -245,7 +251,7 @@ export function AppShell({
   // Leaving the app for the cover: this render knows it, so the cover can close on its first
   // frame, and the sidebar stays a moment longer to fade away.
   const wasNavigation = useRef(false);
-  const closingBook = standalone && wasNavigation.current && !prefersReducedMotion();
+  const closingBook = standalone && wasNavigation.current && !lowMotion();
   // The page being left, copied when the reader heads for the cover (the sign-in link or
   // signing out), so the cover can close over that very page.
   const leavingPage = useRef<(LeavingPage & { at: number }) | null>(null);
@@ -315,7 +321,9 @@ export function AppShell({
         // Links anywhere in the app turn the book: the sidebar, a friend's name, a match.
         capturePageTurn(event);
       }}
-      onKeyDownCapture={event => { if (event.key === "Enter" || event.key === " ") prepareAudioFromGesture(); }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Enter" || event.key === " ") prepareAudioFromGesture();
+      }}
     >
       {standalone && (closingBook || sidebarLeaving) && (
         <div className="shell-desktop shell-desktop--leaving" aria-hidden="true">
@@ -371,7 +379,9 @@ export function AppShell({
         tabIndex={-1}
       >
         {sheet && <GrimoireSheetDecor pathname={location.pathname} />}
-        <BookClosingContext.Provider value={{ closing: closingBook, page: closingPage }}>{children}</BookClosingContext.Provider>
+        <BookClosingContext.Provider value={{ closing: closingBook, page: closingPage }}>
+          {children}
+        </BookClosingContext.Provider>
       </main>
       {overlay === "rules" && (
         <Suspense fallback={null}>

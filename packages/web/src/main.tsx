@@ -40,15 +40,22 @@ import "./cosmetics/motion.css";
 import "./components/rules/rulebook.css";
 import "./ui/fit-pages.css";
 import "./matches/history.css";
-import { updateDocumentLanguage } from "./i18n";
+import "./ui/effects.css";
+import { getLanguage, loadLocale, updateDocumentLanguage } from "./i18n";
+import { getEffectsLevel } from "./ui/effects";
 import { BrowserRouter } from "react-router";
 
 updateDocumentLanguage();
+// Marks <html data-effects> before the first paint, so the styles follow the setting at once.
+getEffectsLevel();
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>,
+// A language other than Ukrainian or English is fetched first, so the first page is in it.
+void loadLocale(getLanguage()).finally(() =>
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </React.StrictMode>,
+  ),
 );

@@ -716,6 +716,12 @@ html.dark .shop-lot__candle {
   .shop-vitrine .shop-lot__name {
     font-size: 0.95rem;
   }
+  .shop-shelf-runes {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   /* The shelf's lots, two to a row, flow down the leaf and on to the next. */
   .shop-lots--paged {
     display: block;
