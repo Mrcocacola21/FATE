@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PlayerView } from "rules";
 import { useI18n } from "../i18n";
 import { REPLAY_SPEEDS, type ReplayPlayerState, type ReplaySpeed } from "./player";
@@ -109,18 +109,36 @@ export function ReplayControls({
     return () => window.removeEventListener("keydown", handler);
   }, [last, onSeek, onStep, onToggle]);
 
+  // Round labels thin out when they would touch; every round keeps its tick.
+  const timeline = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const node = timeline.current;
+    if (!node) return;
+    setWidth(node.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const marks = useMemo(() => {
     const draft = moments
       .map((moment, i) => (moment.segment === "draft" ? i : -1))
       .filter((i) => i >= 0);
+    const at = (i: number) => (width * percent(i, last)) / 100;
+    let free = draft.length ? at(draft[0]!) + 40 : -Infinity;
     return {
       draft: draft.length ? { from: draft[0], to: draft[draft.length - 1] } : null,
-      rounds: moments.flatMap((moment, i) =>
-        moment.roundStart && moment.round !== null ? [{ index: i, round: moment.round }] : [],
-      ),
+      rounds: moments.flatMap((moment, i) => {
+        if (!moment.roundStart || moment.round === null) return [];
+        const x = at(i);
+        const labelled = !width || x >= free;
+        if (labelled) free = x + 8 + String(moment.round).length * 7;
+        return [{ index: i, round: moment.round, labelled }];
+      }),
       deaths: moments.flatMap((moment, i) => (moment.deaths ? [i] : [])),
     };
-  }, [moments]);
+  }, [moments, width, last]);
   const shown = scrubbing ? scrubIndex : index;
   const hoverText =
     hover === null
@@ -134,6 +152,7 @@ export function ReplayControls({
   return (
     <div className="replay-transport" data-playing={player.playing ? "true" : undefined}>
       <div
+        ref={timeline}
         className="replay-timeline"
         style={{ "--played": `${percent(shown, last)}%` } as CSSProperties}
         onPointerMove={(event) => {
@@ -168,9 +187,11 @@ export function ReplayControls({
           {marks.rounds.map((mark) => (
             <span key={`r${mark.index}`}>
               <span className="replay-timeline__round" style={{ left: `${percent(mark.index, last)}%` }} />
-              <span className="replay-timeline__label" style={{ left: `${percent(mark.index, last)}%` }}>
-                {mark.round}
-              </span>
+              {mark.labelled && (
+                <span className="replay-timeline__label" style={{ left: `${percent(mark.index, last)}%` }}>
+                  {mark.round}
+                </span>
+              )}
             </span>
           ))}
           {marks.deaths.map((mark) => (

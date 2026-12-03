@@ -159,9 +159,16 @@ export function ReplayChronicle({
     const root = list.current;
     const current = root?.querySelector<HTMLElement>('[data-current="true"]');
     if (!root || !current || typeof root.scrollTo !== "function") return;
-    const top = current.offsetTop - root.clientHeight / 2 + current.clientHeight / 2;
+    // Measured from the list itself: the line's offsetParent is not the scrolling list.
+    const top =
+      root.scrollTop +
+      current.getBoundingClientRect().top -
+      root.getBoundingClientRect().top -
+      root.clientHeight / 2 +
+      current.clientHeight / 2;
     root.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }, [index]);
+    // The lines arrive after the position on a direct entry; follow them too.
+  }, [index, groups]);
   const currentRevision = moments[index]?.revision ?? 0;
   // The latest line at or before the current position is the one being watched.
   let currentLine = -1;

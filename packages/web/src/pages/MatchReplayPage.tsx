@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { PlayerId, PlayerView } from "rules";
 import { useAuthStore } from "../auth/authStore";
@@ -50,6 +59,38 @@ function ReplayPage({ id }: { id: string }) {
       {result?.data && <ReplayViewer key={id} metadata={result.data} />}
     </section>
   );
+}
+
+/** The smallest scale the draft table takes before its stage scrolls instead. */
+const MIN_STAGE_SCALE = 0.62;
+/**
+ * Scales the draft table down to its stage, as the board fits itself, so a short screen keeps the
+ * whole draft in view. Below MIN_STAGE_SCALE the stage scrolls rather than shrink text further.
+ */
+function useStageFit(stage: RefObject<HTMLDivElement | null>, selector: string, active: boolean) {
+  useLayoutEffect(() => {
+    const root = stage.current;
+    const content = root?.querySelector<HTMLElement>(selector);
+    if (!active || !root || !content) return;
+    const fit = () => {
+      // Transforms do not change layout size, so offsetHeight is the natural height.
+      const natural = content.offsetHeight;
+      const scale = natural ? Math.max(MIN_STAGE_SCALE, Math.min(1, root.clientHeight / natural)) : 1;
+      content.style.transform = scale < 1 ? `scale(${scale})` : "";
+      // Give back the space the scaled table no longer takes, so nothing scrolls into blank.
+      content.style.marginBottom = scale < 1 ? `${-(natural * (1 - scale))}px` : "";
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(root);
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+      content.style.transform = "";
+      content.style.marginBottom = "";
+    };
+  }, [stage, selector, active]);
 }
 
 const SPEED_KEY = "fate-replay-speed";
@@ -209,12 +250,15 @@ export function ReplayViewer({ metadata }: { metadata: ReplayMetadata }) {
     !!response &&
     response.state.phase === "lobby" &&
     response.revision >= draft.startRevision;
+  const stage = useRef<HTMLDivElement>(null);
+  useStageFit(stage, ".replay-draft", inDraft);
   return (
     <div className="replay-viewer" data-playing={playing ? "true" : undefined}>
       <ReplayHeader metadata={metadata} />
       <div className="replay-main">
         <div className="replay-stage-column">
           <div
+            ref={stage}
             className={inDraft ? "replay-draft-stage relative" : "replay-board-stage relative"}
             aria-busy={loading}
           >

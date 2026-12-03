@@ -171,6 +171,7 @@
   color: rgb(var(--fate-p2));
 }
 .replay-narration__what {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -178,7 +179,11 @@
 }
 .replay-narration__when {
   margin-left: auto;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   color: rgb(var(--fate-muted));
 }
@@ -543,6 +548,18 @@
   opacity: 0.7;
 }
 
+/* On narrow or touch screens the time and the keyboard hint give way to what happened. */
+@media (max-width: 600px) {
+  .replay-narration__when {
+    display: none;
+  }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  .replay-transport__hint {
+    display: none;
+  }
+}
+
 /* Initiative dice in the draft */
 .replay-draft-dice {
   display: flex;
@@ -633,8 +650,7 @@
   }
 }
 .replay-draft-table,
-.replay-draft-order,
-.replay-draft-summary {
+.replay-draft-order {
   border: 1px solid rgb(var(--fate-border) / 0.55);
   border-radius: var(--fate-radius);
   background: rgb(var(--fate-surface));
@@ -720,9 +736,7 @@
 }
 .replay-draft-slots,
 .replay-draft-bans__grid,
-.replay-draft-steps,
-.replay-draft-squad,
-.replay-draft-ribbon {
+.replay-draft-steps {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -877,88 +891,74 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.replay-draft-step:focus-visible,
-.replay-draft-chip:focus-visible {
+.replay-draft-step:focus-visible {
   outline: 2px solid #c59d5f;
   outline-offset: 2px;
 }
-.replay-draft-summary {
-  margin-bottom: 12px;
-  padding: 10px 14px;
-}
-.replay-draft-summary__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-}
-.replay-draft-squad {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.replay-draft-squad--bans {
-  margin-inline: auto;
-}
-.replay-draft-summary__row > .replay-button {
-  margin-left: auto;
-}
-.replay-draft-ribbon {
-  display: flex;
-  gap: 2px;
-  margin-top: 10px;
-  padding-top: 10px;
-  overflow-x: auto;
-  border-top: 1px solid rgb(var(--fate-border) / 0.45);
-}
-.replay-draft-ribbon > li[data-break="true"] {
-  margin-left: 6px;
-  padding-left: 6px;
-  border-left: 1px solid rgb(var(--fate-border) / 0.6);
-}
-.replay-draft-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 46px;
-  padding: 4px 0;
-  border: 1px solid transparent;
-  border-radius: var(--fate-radius-control);
-}
-.replay-draft-chip:hover {
-  background: rgb(var(--fate-raised));
-}
-.replay-draft-chip[data-state="current"] {
-  border-color: rgb(var(--fate-warm));
-  background: rgb(var(--fate-warm) / 0.14);
-}
-.replay-draft-chip__bar {
-  width: 26px;
-  height: 4px;
-  border-radius: 2px;
-}
-.replay-draft-chip__bar[data-seat="P1"] {
-  background: rgb(var(--fate-p1));
-}
-.replay-draft-chip__bar[data-seat="P2"] {
-  background: rgb(var(--fate-p2));
-}
-.replay-draft-chip__kind {
-  font-size: 10px;
-  font-weight: 600;
-}
-.replay-draft-chip__kind[data-kind="ban"] {
-  color: rgb(var(--fate-danger));
-}
-.replay-draft-chip__kind[data-kind="pick"] {
-  color: rgb(var(--fate-warm));
-}
-
 /* Inside the player the chronicle already lists the draft order; the table takes the width. */
 .replay-stage-column .replay-draft {
   grid-template-columns: minmax(0, 1fr);
 }
 .replay-stage-column .replay-draft-order {
   display: none;
+}
+
+/* In the player the draft is compact (tighter rows, bans in two rows of three, one-line names)
+   and is scaled to its stage by useStageFit, so a short screen keeps the whole draft in view. */
+.replay-stage-column .replay-draft-table {
+  gap: 10px;
+  padding: 12px;
+}
+.replay-stage-column .replay-draft-dice {
+  margin: 0;
+  padding: 6px 12px;
+}
+.replay-stage-column .replay-draft-dice__die.fate-die {
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+}
+.replay-stage-column .replay-draft-ledger {
+  padding: 6px 12px;
+}
+.replay-stage-column .replay-draft-roster__head {
+  margin-bottom: 6px;
+}
+@media (min-width: 640px) {
+  .replay-stage-column .replay-draft-board {
+    grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr);
+  }
+  .replay-stage-column .replay-draft-bans__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 4px;
+  }
+}
+.replay-stage-column .replay-draft-ban .replay-draft-muted {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay-stage-column .replay-draft {
+  transform-origin: top center;
+}
+/* Phones: the two dice sides share the row while they fit, then stack. */
+@media (max-width: 480px) {
+  .replay-draft-dice {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 6px 10px;
+  }
+  .replay-draft-dice__side[data-seat="P2"] {
+    margin-left: auto;
+  }
+  .replay-stage-column .replay-draft-dice__die.fate-die,
+  .replay-draft-dice__die.fate-die {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .replay-draft-dice__sum {
+    font-size: 18px;
+  }
 }
