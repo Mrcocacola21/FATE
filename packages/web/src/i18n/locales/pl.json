@@ -3482,6 +3482,20 @@
     "checking": "Sprawdzanie dostępności powtórki…",
     "invalidRevision": "Wybierz rewizję z osi czasu tego meczu.",
     "retry": "Spróbuj ponownie",
+    "player": {
+      "play": "Odtwórz",
+      "pause": "Pauza",
+      "speed": "Prędkość",
+      "effects": "Efekty",
+      "chronicle": "Kronika",
+      "setup": "Przygotowanie",
+      "round": "Runda {{round}}",
+      "roundTurn": "Runda {{round}} · tura {{turn}}",
+      "step": "Akcja {{index}} z {{total}}",
+      "noEvents": "Na planszy jeszcze nic się nie wydarzyło.",
+      "eventsUnavailable": "Nie udało się wczytać rzutów i efektów; pozycje nadal są widoczne.",
+      "spaceShortcut": "Spacja odtwórz / pauza"
+    },
     "draft": {
       "title": "Draft",
       "step": "Krok {{step}} z {{total}}",

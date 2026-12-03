@@ -64,6 +64,7 @@ export type RatingHistory = Awaited<ReturnType<RatingService["getRatingHistory"]
 export type Leaderboard = Awaited<ReturnType<LeaderboardService["getLeaderboard"]>>;
 export type ReplayMetadata = Awaited<ReturnType<ReplayQueryService["getMetadata"]>>;
 export type ReplayState = Awaited<ReturnType<ReplayQueryService["getState"]>>;
+export type ReplayEvents = Awaited<ReturnType<ReplayQueryService["getEvents"]>>;
 export type AdminUsers = Awaited<ReturnType<AdminService["listUsers"]>>;
 export type AdminUser = Awaited<ReturnType<AdminService["getUser"]>>;
 export type AdminUserMutation = Awaited<ReturnType<AdminService["setBlocked"]>>;
@@ -147,6 +148,7 @@ export interface ApiResponses {
   Leaderboard: Leaderboard;
   ReplayMetadata: ReplayMetadata;
   ReplayState: ReplayState;
+  ReplayEvents: ReplayEvents;
   AdminUsers: AdminUsers;
   AdminUser: AdminUser;
   AdminUserMutation: AdminUserMutation;

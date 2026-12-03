@@ -16,6 +16,7 @@ import {
   replayApi,
   parseReplayMetadata,
   parseReplayState,
+  parseReplayEvents,
   createReplayApi,
 } from "../api/replayApi";
 import { matchApi } from "../api/matchApi";
@@ -80,6 +81,7 @@ beforeEach(() => {
   calls.length = 0;
   signals.length = 0;
   replayApi.getMetadata = async () => metadata;
+  replayApi.getEvents = async () => ({ matchId: metadata.matchId, revisions: [], units: [] });
   replayApi.getState = async (_id, revision, signal) => {
     calls.push(revision);
     signals.push(signal);
@@ -112,6 +114,9 @@ async function click(label: string) {
   );
 }
 const text = () => JSON.stringify(renderer?.toJSON());
+/** The revision the transport says the replay stands on. */
+const shownRevision = () =>
+  renderer!.root.findByProps({ "data-testid": "replay-visible-revision" }).props["data-revision"];
 
 test("replay keeps the persisted Casual or Rated classification visible", async () => {
   await mount();
@@ -147,7 +152,7 @@ test("page loads only one board, historical participants/result, and disables ga
   assert(text().includes("Historical P1"));
   assert(text().includes("Historical P2"));
   assert(text().includes("Historical P1 won"));
-  assert(text().includes("Revision 0 / 4"));
+  assert.equal(shownRevision(), 0);
   assert.deepEqual(calls, [0]);
   // The shared board renders native disabled buttons; invoking click handlers remains inert.
   const boardButtons = renderer!.root.findAll(
@@ -167,7 +172,7 @@ test("previous/next follow actual timeline gaps and beginning/end use endpoints"
   assert.deepEqual(calls, [2]);
   await click("next");
   assert(location.endsWith("revision=4"));
-  assert(text().includes("Revision 4 / 4"));
+  assert.equal(shownRevision(), 4);
   assert(renderer!.root.findByProps({ "aria-label": translate("replay.end") }).props.disabled);
   await click("previous");
   assert(location.endsWith("revision=2"));
@@ -178,28 +183,23 @@ test("previous/next follow actual timeline gaps and beginning/end use endpoints"
   assert.deepEqual(calls, [2, 4, 0], "recent results are reused");
 });
 
-test("jump rejects gaps and malformed input without fetching; URL and history retain selection", async () => {
+test("malformed URL revisions show feedback without fetching; URL and history retain selection", async () => {
   await mount();
-  const submit = async (value: string) => {
-    await act(async () =>
-      renderer!.root.findByProps({ id: "replay-jump" }).props.onChange({ target: { value } }),
-    );
-    await act(async () =>
-      renderer!.root.findByType("form").props.onSubmit({ preventDefault() {} }),
-    );
-  };
-  for (const value of ["3", "-1", "999", "1.5", "invalid", ""]) await submit(value);
-  assert.deepEqual(calls, [0]);
-  assert(text().includes(translate("replay.invalidRevision")));
-  await submit("2");
+  await click("next");
+  await click("next");
   assert(location.endsWith("revision=2"));
-  assert.deepEqual(calls, [0, 2]);
+  assert.deepEqual(calls, [0, 1, 2]);
+  await act(async () => navigate(-1));
+  assert(location.endsWith("revision=1"));
+  assert.equal(shownRevision(), 1);
   await act(async () => navigate(-1));
   assert(!location.includes("revision="));
-  assert(text().includes("Revision 0 / 4"));
-  await act(async () => navigate("/matches/replay-one/replay?revision=3"));
-  assert.deepEqual(calls, [0, 2]);
-  assert(text().includes(translate("replay.invalidRevision")));
+  assert.equal(shownRevision(), 0);
+  for (const value of ["3", "-1", "999", "1.5", "invalid", ""]) {
+    await act(async () => navigate(`/matches/replay-one/replay?revision=${value}`));
+    assert(text().includes(translate("replay.invalidRevision")), value);
+  }
+  assert.deepEqual(calls, [0, 1, 2]);
 });
 
 test("slow obsolete state cannot replace newest revision, even if transport ignores abort", async () => {
@@ -217,10 +217,10 @@ test("slow obsolete state cannot replace newest revision, even if transport igno
   await click("next");
   assert.deepEqual(calls, [0, 1]);
   await click("next");
-  assert(text().includes("Revision 2 / 4"));
+  assert.equal(shownRevision(), 2);
   assert(signals[1]?.aborted);
   await act(async () => resolveSlow(response(1)));
-  assert(text().includes("Revision 2 / 4"));
+  assert.equal(shownRevision(), 2);
   assert(location.endsWith("revision=2"));
 });
 
@@ -427,22 +427,19 @@ test("draft revisions show the draft table instead of the empty board; steps nav
   assert(location.endsWith("revision=12"));
 });
 
-test("battle revisions keep the board and add the draft result with an order ribbon", async () => {
+test("battle revisions show the board; the draft stays in the chronicle and a seek away", async () => {
   draftReplayApi();
   await mount("/matches/replay-one/replay?revision=14");
-  assert(renderer!.root.findByProps({ "data-testid": "replay-draft-summary" }));
   assert.equal(renderer!.root.findAllByProps({ "data-testid": "replay-draft-table" }).length, 0);
-  assert(text().includes(translate("replay.draft.summary")));
-  const toggle = renderer!.root.findByProps({ "aria-expanded": false });
-  await act(async () => toggle.props.onClick());
-  const chips = renderer!.root.findAll(
-    (node) => node.type === "button" && node.props.className === "replay-draft-chip",
+  const lines = renderer!.root.findAll(
+    (node) => node.type === "button" && String(node.props.className).includes("replay-chronicle__line"),
   );
-  assert.equal(chips.length, 6);
-  await act(async () => chips[0].props.onClick());
+  // Two initiative rolls and six numbered steps, the skipped ban included.
+  assert.equal(lines.length, 8);
+  await act(async () => lines[2].props.onClick());
   assert(location.endsWith("revision=9"));
+  assert(renderer!.root.findByProps({ "data-testid": "replay-draft-table" }));
 });
-
 test("metadata decoder accepts the draft timeline and older servers without it", () => {
   const raw = JSON.parse(JSON.stringify(draftMetadata));
   assert.deepEqual(parseReplayMetadata(raw).draft, draftMetadata.draft);
@@ -450,4 +447,120 @@ test("metadata decoder accepts the draft timeline and older servers without it",
   assert.equal(parseReplayMetadata(raw).draft, null);
   raw.draft = { legacy: false, startRevision: 3, events: [{ revision: 9, type: "ban", player: "P3" }] };
   assert.throws(() => parseReplayMetadata(raw));
+});
+
+test("play walks the timeline at the chosen speed, pause stops it, Space toggles", async () => {
+  await mount();
+  const speed4 = renderer!.root.find(
+    (node) => node.type === "button" && node.props["aria-pressed"] !== undefined && node.children.includes("4×"),
+  );
+  await act(async () => speed4.props.onClick());
+  const play = () => renderer!.root.findByProps({ className: "replay-play" });
+  assert.equal(play().props["aria-label"], translate("replay.player.play"));
+  await act(async () => play().props.onClick());
+  assert.equal(play().props["aria-label"], translate("replay.player.pause"));
+  // act() flushes updates when its callback ends, so time passes in short slices.
+  for (let slice = 0; slice < 12; slice += 1)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+  // Quiet steps at 4× rest about 110 ms each: the whole short match has played.
+  assert.equal(shownRevision(), 4);
+  assert.equal(play().props["aria-label"], translate("replay.player.play"), "stops at the end");
+  assert(location.endsWith("revision=4"));
+  // Play at the end starts over; pause holds the position.
+  await act(async () => play().props.onClick());
+  assert.equal(shownRevision(), 0);
+  await act(async () => play().props.onClick());
+  for (let slice = 0; slice < 5; slice += 1)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+  assert.equal(shownRevision(), 0);
+  const keydown = (key: string) =>
+    window.dispatchEvent(Object.assign(new Event("keydown"), { key, preventDefault() {} }));
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    await act(async () => {
+      keydown(" ");
+    });
+    assert.equal(play().props["aria-label"], translate("replay.player.pause"));
+  }
+});
+
+test("public events fill the chronicle with rolls in the players' dice and a chronicle line seeks", async () => {
+  replayApi.getMetadata = async () => ({
+    ...metadata,
+    participants: metadata.participants.map((p) => ({ ...p, dice: p.seat === "P1" ? "bone" : null })),
+  });
+  replayApi.getEvents = async () => ({
+    matchId: metadata.matchId,
+    units: [
+      { id: "a", owner: "P1", class: "knight" },
+      { id: "b", owner: "P2", class: "archer" },
+    ],
+    revisions: [
+      {
+        revision: 2,
+        events: [
+          {
+            type: "attackResolved",
+            eventId: "2:0",
+            attackerId: "a",
+            defenderId: "b",
+            attackerRoll: { dice: [6, 5], sum: 11 },
+            defenderRoll: { dice: [3, 4], sum: 7 },
+            hit: true,
+          } as never,
+        ],
+      },
+    ],
+  });
+  await mount();
+  const lines = renderer!.root.findAll(
+    (node) => node.type === "button" && String(node.props.className).includes("replay-chronicle__line"),
+  );
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].props["data-future"], "true");
+  const dice = renderer!.root.findAll(
+    (node) => String(node.props.className ?? "").includes("replay-chronicle__die") && node.props.value !== undefined,
+  );
+  assert.deepEqual(
+    dice.map((die) => [die.props.value, die.props.dice]),
+    [
+      [6, "bone"],
+      [5, "bone"],
+      [3, null],
+      [4, null],
+    ],
+  );
+  await act(async () => lines[0].props.onClick());
+  assert.equal(shownRevision(), 2);
+  assert(location.endsWith("revision=2"));
+});
+
+test("events that fail to load leave the replay navigable", async () => {
+  replayApi.getEvents = async () => {
+    throw new ApiError("REPLAY_UNAVAILABLE", 503);
+  };
+  await mount();
+  assert(text().includes(translate("replay.player.eventsUnavailable")));
+  await click("next");
+  assert.equal(shownRevision(), 1);
+});
+
+test("events decoder keeps order and identity and rejects malformed logs", () => {
+  const log = {
+    matchId: "m",
+    revisions: [{ revision: 3, events: [{ type: "unitDied", eventId: "3:0", unitId: "a" }] }],
+    units: [{ id: "a", owner: "P1", class: "knight", heroId: "guts" }],
+  };
+  assert.deepEqual(parseReplayEvents(log), log);
+  assert.throws(
+    () => parseReplayEvents({ ...log, revisions: [...log.revisions, ...log.revisions] }),
+    /INVALID_RESPONSE/,
+  );
+  assert.throws(
+    () => parseReplayEvents({ ...log, revisions: [{ revision: 4, events: [{ type: "x" }] }] }),
+    /INVALID_RESPONSE/,
+  );
 });

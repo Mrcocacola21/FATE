@@ -1,10 +1,10 @@
-import { useState } from "react";
 import type { PlayerId, RuleDeclarationId, UnitClass } from "rules";
 import { getTokenArchSrc } from "../catalog/tokens";
 import { useI18n, type Language, type Translate } from "../i18n";
 import { getHeroDisplayName } from "../i18n/displayMetadata";
 import { ruleDeclarationKey } from "../game/gameshell-content/components/RuleDeclarationChoicePanel";
-import type { ReplayDraft, ReplayDraftEvent, ReplayMetadata, ReplayView } from "./types";
+import { Die } from "../cosmetics/Die";
+import type { ReplayDraft, ReplayDraftEvent, ReplayMetadata } from "./types";
 
 // The web bundle imports only types from "rules"; the roster order mirrors the draft screen.
 const DRAFT_CLASSES: UnitClass[] = [
@@ -61,12 +61,16 @@ export function replayDraftView(draft: ReplayDraft, revision: number) {
   const banSteps = steps.filter((step) => step.kind !== "pick");
   // Privileges: the last roll pair decides; sides name who picks and who places first.
   const rolls: Partial<Record<PlayerId, number>> = {};
+  const dice: Record<PlayerId, number[] | null> = { P1: null, P2: null };
   let firstPicker: PlayerId | null = null;
   let placementFirst: PlayerId | null = null;
   let ruleId: RuleDeclarationId | null = null;
   const other = (player: PlayerId): PlayerId => (player === "P1" ? "P2" : "P1");
   for (const event of visible) {
-    if (event.type === "roll") rolls[event.player] = event.dice.reduce((sum, die) => sum + die, 0);
+    if (event.type === "roll") {
+      rolls[event.player] = event.dice.reduce((sum, die) => sum + die, 0);
+      dice[event.player] = event.dice;
+    }
     if (event.type === "chooseDraftSide")
       firstPicker = event.side === "first" ? event.player : other(event.player);
     if (event.type === "chooseFieldSide")
@@ -81,6 +85,8 @@ export function replayDraftView(draft: ReplayDraft, revision: number) {
     picks,
     banSteps,
     latest: steps.find((step) => step.state === "current") ?? null,
+    /** The latest initiative dice of each player, shown as rolled. */
+    dice,
     privileges:
       draft.legacy || rolls.P1 === undefined || rolls.P2 === undefined
         ? null
@@ -207,6 +213,39 @@ export function ReplayDraftTable({
   return (
     <section className="replay-draft" aria-label={t("replay.draft.title")} data-testid="replay-draft-table">
       <div className="replay-draft-table">
+        {(view.dice.P1 || view.dice.P2) && (
+          <div className="replay-draft-dice" data-testid="replay-draft-dice">
+            {(["P1", "P2"] as const).map((player) => {
+              const rolled = view.dice[player];
+              return (
+                <div key={player} className="replay-draft-dice__side" data-seat={player}>
+                  <strong>{names[player]}</strong>
+                  <span className="replay-draft-dice__dice">
+                    {rolled ? (
+                      rolled.map((value, index) => (
+                        <Die
+                          key={`${revision}:${index}`}
+                          value={value}
+                          dice={metadata.participants.find((p) => p.seat === player)?.dice}
+                          className="replay-draft-dice__die"
+                          role="img"
+                          aria-label={t("diceResult.die", { index: index + 1, sides: 6, value })}
+                        />
+                      ))
+                    ) : (
+                      <span className="replay-draft-muted">···</span>
+                    )}
+                  </span>
+                  {rolled && (
+                    <span className="replay-draft-dice__sum">
+                      {rolled.reduce((sum, value) => sum + value, 0)}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
         {view.privileges && (
           <dl className="replay-draft-ledger">
             <div>
@@ -313,105 +352,6 @@ export function ReplayDraftTable({
           </div>
         ))}
       </nav>
-    </section>
-  );
-}
-
-/** Above the battle board: both drafted squads (fallen dimmed), the bans, and the order on demand. */
-export function ReplayDraftSummary({
-  metadata,
-  draft,
-  state,
-  revision,
-  onNavigate,
-}: {
-  metadata: ReplayMetadata;
-  draft: ReplayDraft;
-  state: ReplayView;
-  revision: number;
-  onNavigate: (revision: number) => void;
-}) {
-  const { t, language } = useI18n();
-  const [open, setOpen] = useState(false);
-  const view = replayDraftView(draft, Number.MAX_SAFE_INTEGER);
-  const names = seatNames(metadata);
-  const fallen = (player: PlayerId, heroId: string | null) =>
-    Object.values(state.units).some(
-      (unit) => unit.owner === player && unit.heroId === heroId && !unit.isAlive,
-    );
-  const squad = (player: PlayerId) => (
-    <ul className="replay-draft-squad" aria-label={names[player]}>
-      {view.steps
-        .filter((step) => step.kind === "pick" && step.player === player)
-        .map((step) => {
-          const down = fallen(player, step.heroId);
-          const name = heroName(step.heroId, language);
-          return (
-            <li key={step.step} title={down ? `${name} · ${t("replay.draft.fallen")}` : name}>
-              <Portrait heroId={step.heroId} kind="pick" size="sm" fallen={down} />
-              <span className="sr-only">{down ? `${name} · ${t("replay.draft.fallen")}` : name}</span>
-            </li>
-          );
-        })}
-    </ul>
-  );
-  return (
-    <section className="replay-draft-summary" aria-label={t("replay.draft.summary")} data-testid="replay-draft-summary">
-      <div className="replay-draft-summary__row">
-        <strong>{t("replay.draft.summary")}</strong>
-        <Seat player="P1" />
-        {squad("P1")}
-        <ul className="replay-draft-squad replay-draft-squad--bans" aria-label={t("draft.bans")}>
-          {view.banSteps.map((step) => {
-            const label = step.heroId ? heroName(step.heroId, language) : t("replay.draft.skippedShort");
-            return (
-              <li key={step.step} title={`${label} · ${step.player}`}>
-                <Portrait heroId={step.heroId} kind="ban" size="sm" />
-                <span className="sr-only">{`${label} · ${step.player}`}</span>
-              </li>
-            );
-          })}
-        </ul>
-        {squad("P2")}
-        <Seat player="P2" />
-        <button
-          type="button"
-          className="replay-button text-sm"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? t("replay.draft.hideOrder") : t("replay.draft.showOrder")}
-        </button>
-      </div>
-      {open && (
-        <ol className="replay-draft-ribbon" aria-label={t("draft.draftOrder")}>
-          {view.steps.map((step, index) => {
-            const previous = view.steps[index - 1];
-            const breakBefore =
-              !!previous &&
-              (previous.kind === "pick") !== (step.kind === "pick");
-            return (
-              <li key={step.step} data-break={breakBefore ? "true" : undefined}>
-                <button
-                  type="button"
-                  className="replay-draft-chip"
-                  data-state={step.revision === revision ? "current" : "done"}
-                  onClick={() => onNavigate(step.revision)}
-                  aria-label={`${step.step}. ${describeReplayDraftStep(step, names, t, language)}`}
-                  title={describeReplayDraftStep(step, names, t, language)}
-                >
-                  <span className="replay-draft-muted">{step.step}</span>
-                  <Portrait heroId={step.heroId} kind={step.kind === "pick" ? "pick" : "ban"} size="sm" />
-                  <span className="replay-draft-chip__bar" data-seat={step.player} />
-                  <span className="replay-draft-chip__kind" data-kind={step.kind === "pick" ? "pick" : "ban"}>
-                    {step.kind === "pick" ? t("draft.phases.pick") : t("draft.phases.ban")}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
     </section>
   );
 }

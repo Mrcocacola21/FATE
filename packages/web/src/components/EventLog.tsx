@@ -38,7 +38,7 @@ function eventTone(event: ProjectedGameEvent): string {
   }
 }
 
-function eventGlyph(event: ProjectedGameEvent): string {
+export function eventGlyph(event: ProjectedGameEvent): string {
   switch (event.type) {
     case "attackResolved":
     case "unitDied":
@@ -103,7 +103,7 @@ function searchEventRevealedUnit(event: ProjectedGameEvent, unitId: string): boo
   );
 }
 
-function shouldDisplayEvent(event: ProjectedGameEvent, allEvents: ProjectedGameEvent[]): boolean {
+export function shouldDisplayEvent(event: ProjectedGameEvent, allEvents: ProjectedGameEvent[]): boolean {
   if (event.type === "combatVisualBatchReady" || event.type === "eventRedacted") {
     return false;
   }

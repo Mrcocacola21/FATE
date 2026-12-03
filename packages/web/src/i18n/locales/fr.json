@@ -3482,6 +3482,20 @@
     "checking": "Vérification de la disponibilité du replay…",
     "invalidRevision": "Choisissez une révision dans la chronologie de cette partie.",
     "retry": "Réessayer",
+    "player": {
+      "play": "Lecture",
+      "pause": "Pause",
+      "speed": "Vitesse",
+      "effects": "Effets",
+      "chronicle": "Chronique",
+      "setup": "Préparation",
+      "round": "Manche {{round}}",
+      "roundTurn": "Manche {{round}} · tour {{turn}}",
+      "step": "Action {{index}} sur {{total}}",
+      "noEvents": "Rien ne s'est encore passé sur le plateau.",
+      "eventsUnavailable": "Les jets et les effets n'ont pas pu être chargés ; les positions restent affichées.",
+      "spaceShortcut": "Espace lecture / pause"
+    },
     "draft": {
       "title": "Draft",
       "step": "Étape {{step}} sur {{total}}",

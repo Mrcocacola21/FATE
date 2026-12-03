@@ -3482,6 +3482,20 @@
     "checking": "リプレイの利用可否を確認中…",
     "invalidRevision": "この試合のタイムラインからリビジョンを選んでください。",
     "retry": "再試行",
+    "player": {
+      "play": "再生",
+      "pause": "一時停止",
+      "speed": "速度",
+      "effects": "エフェクト",
+      "chronicle": "戦記",
+      "setup": "準備",
+      "round": "ラウンド {{round}}",
+      "roundTurn": "ラウンド {{round}} · ターン {{turn}}",
+      "step": "アクション {{index}} / {{total}}",
+      "noEvents": "盤上ではまだ何も起きていません。",
+      "eventsUnavailable": "ダイスとエフェクトを読み込めませんでした。盤面は引き続き表示されます。",
+      "spaceShortcut": "Space 再生 / 一時停止"
+    },
     "draft": {
       "title": "ドラフト",
       "step": "ステップ {{step}} / {{total}}",

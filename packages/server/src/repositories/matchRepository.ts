@@ -12,7 +12,7 @@ import type { FinishedMatchInput } from "../persistence/matchResult";
 type MatchWithParticipants = Prisma.MatchGetPayload<{ include: { participants: true } }>;
 export type DetailedMatch = Omit<MatchWithParticipants, "participants"> & {
   participants: (MatchWithParticipants["participants"][number] & {
-    user?: { profile: { username: string; avatarUrl: string | null } | null } | null;
+    user?: { profile: { username: string; avatarUrl: string | null; dice?: string | null } | null } | null;
   })[];
 };
 export interface FinalMatchWrite {
@@ -46,7 +46,7 @@ export class MatchRepository {
         participants: {
           orderBy: { seat: "asc" },
           include: {
-            user: { select: { profile: { select: { username: true, avatarUrl: true } } } },
+            user: { select: { profile: { select: { username: true, avatarUrl: true, dice: true } } } },
           },
         },
       },

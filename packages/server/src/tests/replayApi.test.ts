@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { assertDocumentedResponse } from "./assertDocumentedResponse";
 import Fastify from "fastify";
 import { randomUUID } from "node:crypto";
-import { makeReplayView } from "rules";
+import { makeReplayView, projectEventsForRecipient, type GameEvent, type GameState } from "rules";
 import { ReplayService } from "../services/replayService";
 import { ReplayQueryService } from "../services/replayQueryService";
 import { replayRoutes } from "../routes/replayRoutes";
@@ -27,7 +27,13 @@ async function run() {
       squad: null,
       figureFrame: "blood-iron",
       createdAt: new Date(),
-      user: { profile: { username: `Current_${seat}`, avatarUrl: null } },
+      user: {
+        profile: {
+          username: `Current_${seat}`,
+          avatarUrl: null,
+          dice: seat === "P1" ? "bone" : "not-a-dice",
+        },
+      },
     })),
   };
   let exists = true;
@@ -98,6 +104,8 @@ async function run() {
     assert.equal(dto.participants[0].displayName, "Historical P1");
     assert.equal(dto.participants[0].username, "Current_P1");
     assert.equal(dto.participants[0].figureFrame, "blood-iron", "the frame worn in the match");
+    assert.equal(dto.participants[0].dice, "bone", "the player's dice");
+    assert.equal(dto.participants[1].dice, null, "unknown dice are never passed on");
     assert.equal(dto.timeline.length, rows.length);
     assert.deepEqual(Object.keys(dto.timeline[0]).sort(), [
       "actionType",
@@ -136,6 +144,59 @@ async function run() {
       { match, rows, snapshots: [...fixture.history], room: fixture.room.state },
       before,
     );
+    // Events: every revision, projected for a spectator whoever asks, from revision zero.
+    const events = await get("/events");
+    assert.equal(events.statusCode, 200, events.body);
+    assert.equal(events.headers["cache-control"], "no-store");
+    const log = events.json();
+    assertDocumentedResponse("ReplayEvents", log);
+    assert.equal(log.matchId, match.id);
+    assert(log.revisions.length > 10, "a played match has public events");
+    const expected: { revision: number; events: unknown[] }[] = [];
+    const accepted: { revision: number; state: GameState; events: GameEvent[] }[] = [];
+    await engine.replayAcceptedActions(match.id, (revision, state, raw) =>
+      accepted.push({ revision, state, events: raw }),
+    );
+    for (const { revision, state, events: raw } of accepted) {
+      const projected = projectEventsForRecipient(state, raw, "spectator");
+      if (projected.length)
+        expected.push({
+          revision,
+          events: projected.map((event, index) => ({ ...event, eventId: `${revision}:${index}` })),
+        });
+    }
+    assert.deepEqual(log.revisions, JSON.parse(JSON.stringify(expected)));
+    // Figures are named from the public final position only.
+    const finalView = makeReplayView(accepted.at(-1)!.state);
+    assert.deepEqual(
+      log.units.map((unit: { id: string }) => unit.id).sort(),
+      Object.keys(finalView.units).sort(),
+    );
+    for (const unit of log.units)
+      assert.deepEqual(Object.keys(unit).filter((key) => !["id", "owner", "class", "heroId", "figureId"].includes(key)), []);
+    let previous = 0;
+    for (const entry of log.revisions) {
+      assert(entry.revision > previous && entry.revision <= match.finalRevision!);
+      previous = entry.revision;
+    }
+    assert(
+      log.revisions.some((entry: { events: { type: string }[] }) =>
+        entry.events.some((event) => event.type === "attackResolved"),
+      ),
+      "attacks and their rolls reach the replay",
+    );
+    for (const forbidden of ["rngState", "pendingRoll", "knowledge", "actionPayload", "abilityUseId"])
+      assert(!events.body.includes(`"${forbidden}"`), forbidden);
+    // Finished matches never change: a second read reuses the log.
+    let replays = 0;
+    const replayAll = engine.replayAcceptedActions.bind(engine);
+    engine.replayAcceptedActions = async (...args) => {
+      replays += 1;
+      return replayAll(...args);
+    };
+    assert.deepEqual((await get("/events")).json(), log);
+    assert.equal(replays, 0);
+    engine.replayAcceptedActions = replayAll;
     assert.equal((await engine.reconstructAtRevision(match.id, 55)).base.revision, 40);
     for (const suffix of [
       "/state",
@@ -165,7 +226,7 @@ async function run() {
     exists = true;
     for (const status of ["WAITING", "IN_PROGRESS", "CANCELLED"] as const) {
       match.status = status;
-      for (const suffix of ["", "/state?revision=0"])
+      for (const suffix of ["", "/state?revision=0", "/events"])
         assert.equal((await get(suffix)).json().error.code, "MATCH_NOT_FINISHED");
     }
     match.status = "FINISHED";

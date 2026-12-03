@@ -9,12 +9,14 @@ import { replayRevisionQuerySchema } from "../replay/querySchema";
 import { parseInput } from "../validation/parseRequest";
 import { idParamsSchema } from "../validation/commonSchemas";
 import { registerApiErrorHandler } from "./apiErrorHandler";
+import { MatchResultError } from "../persistence/matchResult";
 
 export async function replayRoutes(
   server: FastifyInstance,
   options: {
     identity: Pick<ConnectionIdentityService, "verify">;
-    replayQuery?: Pick<ReplayQueryService, "getMetadata" | "getState">;
+    replayQuery?: Pick<ReplayQueryService, "getMetadata" | "getState"> &
+      Partial<Pick<ReplayQueryService, "getEvents">>;
   },
 ) {
   registerApiErrorHandler(server);
@@ -73,6 +75,35 @@ export async function replayRoutes(
       const { id } = parseInput(idParamsSchema, request.params);
       const { revision } = parseInput(replayRevisionQuerySchema, request.query);
       return query().getState(id, revision);
+    },
+  );
+  server.get(
+    "/matches/:id/replay/events",
+    documented({
+      operationId: "getReplayEvents",
+      tag: "Replay",
+      summary: "Read the public events of every revision",
+      description:
+        "Events as a live spectator received them: hidden units, traps and private choices are projected out for every reader, participants included.",
+      auth: "bearer",
+      params: idParamsSchema,
+      response: "ReplayEvents",
+      errors: {
+        ...protectedErrors,
+        404: ["MATCH_NOT_FOUND"],
+        409: [
+          "MATCH_NOT_FINISHED",
+          "MATCH_NOT_REPLAYABLE",
+          "REPLAY_ACTION_GAP",
+          "REPLAY_FINAL_STATE_MISMATCH",
+        ],
+      },
+    }),
+    async (request) => {
+      const { id } = parseInput(idParamsSchema, request.params);
+      const reader = query();
+      if (!reader.getEvents) throw new MatchResultError("MATCH_NOT_REPLAYABLE", 409);
+      return reader.getEvents(id);
     },
   );
 }

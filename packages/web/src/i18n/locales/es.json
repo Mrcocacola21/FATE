@@ -3482,6 +3482,20 @@
     "checking": "Comprobando la disponibilidad de la repetición…",
     "invalidRevision": "Elige una revisión de la cronología de esta partida.",
     "retry": "Reintentar",
+    "player": {
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "speed": "Velocidad",
+      "effects": "Efectos",
+      "chronicle": "Crónica",
+      "setup": "Preparación",
+      "round": "Ronda {{round}}",
+      "roundTurn": "Ronda {{round}} · turno {{turn}}",
+      "step": "Acción {{index}} de {{total}}",
+      "noEvents": "Aún no ha pasado nada en el tablero.",
+      "eventsUnavailable": "No se pudieron cargar las tiradas ni los efectos; las posiciones se siguen mostrando.",
+      "spaceShortcut": "Espacio reproducir / pausar"
+    },
     "draft": {
       "title": "Draft",
       "step": "Paso {{step}} de {{total}}",

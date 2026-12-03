@@ -7,6 +7,8 @@ export interface ReplayParticipant extends MatchOpponent {
   outcome: MatchOutcome | null;
   /** The figure frame this player wore in the match; null wore none. */
   figureFrame?: string | null;
+  /** The dice the player rolls with now; matches do not record them. */
+  dice?: string | null;
 }
 export interface ReplayTimelineEntry {
   revision: number;
@@ -46,4 +48,19 @@ export interface ReplayStateResponse {
   revision: number;
   state: ReplayView;
   action: ReplayTimelineEntry | null;
+}
+/** One public event as a live spectator received it. */
+export type ReplayEvent = import("rules").DeliveredGameEvent;
+export interface ReplayEventsResponse {
+  matchId: string;
+  revisions: { revision: number; events: ReplayEvent[] }[];
+  /** Who each figure is, from the public final position. */
+  units: ReplayRosterUnit[];
+}
+export interface ReplayRosterUnit {
+  id: string;
+  owner: "P1" | "P2";
+  class: import("rules").UnitClass;
+  heroId?: string;
+  figureId?: string;
 }

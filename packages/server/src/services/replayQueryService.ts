@@ -1,6 +1,6 @@
-import { isFigureFrameId } from "rules";
+import { isDiceId, isFigureFrameId, projectEventsForRecipient } from "rules";
 import { matchTypeFromRated } from "../matches/matchType";
-import { makeReplayView, type ReplayView } from "rules";
+import { makeReplayView, type GameState, type ReplayView } from "rules";
 import type { MatchActionRepository } from "../repositories/matchActionRepository";
 import type { DetailedMatch, MatchRepository } from "../repositories/matchRepository";
 import { ReplayService } from "./replayService";
@@ -22,6 +22,21 @@ export interface ReplayStateDTO {
   state: ReplayView;
   action: ReplayTimelineEntry | null;
 }
+/** A public battle event, as a live spectator received it. */
+export interface ReplayEventDTO {
+  type: string;
+  eventId: string;
+  [field: string]: unknown;
+}
+export interface ReplayEventsDTO {
+  matchId: string;
+  /** Revisions whose command produced at least one public event, in order. */
+  revisions: { revision: number; events: ReplayEventDTO[] }[];
+  /** Who each figure is, as the public final position shows it, to name figures in events. */
+  units: { id: string; owner: "P1" | "P2"; class: string; heroId?: string; figureId?: string }[];
+}
+/** Finished matches never change; a few recent event logs spare a replay from revision zero. */
+const EVENT_LOG_CACHE_LIMIT = 8;
 const timelineEntry = (row: TimelineRow): ReplayTimelineEntry => ({
   revision: row.revision,
   actorSeat: row.actorSeat,
@@ -38,8 +53,10 @@ export class ReplayQueryService {
       "findReplayTimeline" | "findReplayAction"
     > &
       Partial<Pick<MatchActionRepository, "findReplayDraftRows">>,
-    private readonly replay: Pick<ReplayService, "reconstructAtRevision"> = new ReplayService(),
+    private readonly replay: Pick<ReplayService, "reconstructAtRevision"> &
+      Partial<Pick<ReplayService, "replayAcceptedActions">> = new ReplayService(),
   ) {}
+  private readonly eventLogs = new Map<string, Promise<ReplayEventsDTO>>();
 
   private async loadMatch(id: string): Promise<DetailedMatch & { finalRevision: number }> {
     const match = await this.matches.findByIdWithParticipants(id);
@@ -87,6 +104,8 @@ export class ReplayQueryService {
           displayName: p.displayNameSnapshot,
           username: p.user?.profile?.username ?? null,
           avatarUrl: p.user?.profile?.avatarUrl ?? null,
+          // The dice the player rolls with now: matches do not record them.
+          dice: isDiceId(p.user?.profile?.dice) ? p.user.profile.dice : null,
           figureFrame: isFigureFrameId(p.figureFrame) ? p.figureFrame : null,
           outcome: p.outcome,
         })),
@@ -128,5 +147,48 @@ export class ReplayQueryService {
       state: makeReplayView(reconstructed.state),
       action: row ? timelineEntry(row) : null,
     };
+  }
+
+  /**
+   * Every public event of the match, projected for a spectator exactly as live delivery does:
+   * stealth, hidden traps and private choices stay hidden from participants and others alike.
+   */
+  async getEvents(id: string): Promise<ReplayEventsDTO> {
+    await this.loadMatch(id);
+    const cached = this.eventLogs.get(id);
+    if (cached) {
+      this.eventLogs.delete(id);
+      this.eventLogs.set(id, cached);
+      return cached;
+    }
+    const pending = this.buildEvents(id);
+    this.eventLogs.set(id, pending);
+    while (this.eventLogs.size > EVENT_LOG_CACHE_LIMIT)
+      this.eventLogs.delete(this.eventLogs.keys().next().value!);
+    pending.catch(() => this.eventLogs.delete(id));
+    return pending;
+  }
+
+  private async buildEvents(id: string): Promise<ReplayEventsDTO> {
+    if (!this.replay.replayAcceptedActions) throw new MatchResultError("MATCH_NOT_REPLAYABLE", 409);
+    const revisions: ReplayEventsDTO["revisions"] = [];
+    let final: GameState | null = null;
+    await this.replay.replayAcceptedActions(id, (revision, state, events) => {
+      final = state;
+      const projected = projectEventsForRecipient(state, events, "spectator").map(
+        (event, index) => ({ ...event, eventId: `${revision}:${index}` }) as ReplayEventDTO,
+      );
+      if (projected.length) revisions.push({ revision, events: projected });
+    });
+    const units = final
+      ? Object.values(makeReplayView(final).units).map((unit) => ({
+          id: unit.id,
+          owner: unit.owner,
+          class: unit.class,
+          ...(unit.heroId ? { heroId: unit.heroId } : {}),
+          ...(unit.figureId ? { figureId: unit.figureId } : {}),
+        }))
+      : [];
+    return { matchId: id, revisions, units };
   }
 }
