@@ -2810,46 +2810,30 @@ export function testForeignProjectionKeepsOwnerFactsPrivate() {
   const own = makePlayerView(state, "P1").units[ally.id];
   assert(own.charges.ownCounter === 2, "the owner keeps its counters");
   assert(own.hp === ally.hp - 1, "the owner keeps its exact HP");
-  assert(own.hpBand === undefined, "the owner's figure has no band");
-
-  const maxHp = enemy.hp;
-  const lookFor = (hp: number) => {
+  // HP of a visible figure is public, like wounds on a tabletop figure: every hit moves the bar.
+  for (let hp = 1; hp <= enemy.hp; hp += 1) {
     const damaged = setUnit(state, enemy.id, { hp });
-    const seen = makePlayerView(damaged, "P1").units[enemy.id];
-    const spectated = makeSpectatorView(damaged).units[enemy.id];
-    assert(
-      seen.hp === spectated.hp && seen.hpBand === spectated.hpBand,
-      "players and spectators see the same band",
-    );
-    return { hp: seen.hp, band: seen.hpBand };
-  };
-  const full = lookFor(maxHp);
-  assert(full.band === "high", "an unhurt figure looks healthy");
-  const low = lookFor(1);
-  assert(low.band === "low", "a figure on 1 HP looks badly hurt");
-  assert(low.hp >= 1, "a live figure never looks dead");
-
-  // Every HP inside one band must look identical, or the exact value could be read back.
-  const byBand = new Map<string, number>();
-  for (let hp = 1; hp <= maxHp; hp += 1) {
-    const look = lookFor(hp);
-    if (byBand.has(look.band!)) {
-      assert(byBand.get(look.band!) === look.hp, `band ${look.band} must not vary with exact HP`);
-    }
-    byBand.set(look.band!, look.hp);
+    assert(makePlayerView(damaged, "P2").units[enemy.id].hp === hp, "the owner sees its exact HP");
+    assert(makePlayerView(damaged, "P1").units[enemy.id].hp === hp, "the opponent sees the exact HP");
+    assert(makeSpectatorView(damaged).units[enemy.id].hp === hp, "a spectator sees the exact HP");
   }
-  assert(byBand.size >= 2, "losing HP eventually changes the look");
+  assert(!("hpBand" in makePlayerView(state, "P1").units[enemy.id]), "no approximate band is sent");
+
+  // A hidden figure stays out of the opponent's and spectators' views, HP included.
+  const hidden = setUnit(state, enemy.id, { hp: 2, isStealthed: true, stealthTurnsLeft: 2 });
+  assert(!(enemy.id in makePlayerView(hidden, "P1").units), "a hidden figure is not projected");
+  assert(!(enemy.id in makeSpectatorView(hidden).units), "spectators do not see it either");
+  assert(
+    !JSON.stringify(makePlayerView(hidden, "P1").rosterUnits?.[enemy.id] ?? {}).includes('"hp"'),
+    "the roster carries no HP of another side",
+  );
+  assert(makePlayerView(hidden, "P2").units[enemy.id].hp === 2, "its owner still sees it");
 
   const dead = setUnit(state, enemy.id, { hp: 0, isAlive: false });
-  const deadView = makePlayerView(dead, "P1").units[enemy.id];
-  assert(deadView.hp === 0 && deadView.hpBand === undefined, "a dead figure needs no band");
+  assert(makePlayerView(dead, "P1").units[enemy.id].hp === 0, "a dead figure has no HP left");
 
   const ended = { ...state, phase: "ended" as const };
-  assert(
-    makePlayerView(ended, "P1").units[enemy.id].hp === enemy.hp &&
-      makePlayerView(ended, "P1").units[enemy.id].hpBand === undefined,
-    "the end of the match reveals real HP",
-  );
+  assert(makePlayerView(ended, "P1").units[enemy.id].hp === enemy.hp, "the end keeps real HP");
   assert(
     makeTestRoomView(state).units[enemy.id].charges.secretCounter === 3,
     "the sandbox controller keeps the full state",

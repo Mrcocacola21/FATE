@@ -500,7 +500,11 @@ export function projectEventsForRecipient(
   });
 }
 
-/** Damage and healing amounts are public; the HP they leave behind is the owner's alone. */
+/**
+ * Damage and healing amounts are public. The HP left behind stays off other sides' events: the
+ * game shows no HP numbers for them (the bar comes from the view), and an event can name a figure
+ * the recipient cannot see.
+ */
 function stripForeignExactHp(
   state: GameState,
   projected: ProjectedGameEvent,

@@ -16928,7 +16928,8 @@
           "type": "string"
         },
         "hp": {
-          "type": "number"
+          "type": "number",
+          "description": "Public for every figure a viewer can see: the board's health bar follows each hit."
         },
         "id": {
           "type": "string"
@@ -17759,16 +17760,8 @@
           "type": "string"
         },
         "hp": {
-          "type": "number"
-        },
-        "hpBand": {
-          "type": "string",
-          "enum": [
-            "high",
-            "low",
-            "medium"
-          ],
-          "description": "Set only on another side's live figure in a recipient projection. Its `hp` is then a\nstand-in for the band, never the real value; exact HP stays with the owner until the end."
+          "type": "number",
+          "description": "Public for every figure a viewer can see: the board's health bar follows each hit."
         },
         "id": {
           "type": "string"

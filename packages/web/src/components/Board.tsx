@@ -1023,7 +1023,6 @@ export const Board: FC<BoardProps> = ({
                     renderedUnits[unit.id]?.transformed,
                   )}
                   showText={playerId ? unit.owner === playerId : false}
-                  band={renderedUnits[unit.id]?.hpBand}
                   owner={unit.owner}
                   className="w-full"
                 />

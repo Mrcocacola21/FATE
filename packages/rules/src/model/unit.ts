@@ -65,7 +65,6 @@ export interface GroznyTyrantMovementSource {
 }
 
 /** How hurt a figure looks to anyone but its owner. */
-export type HpBand = "high" | "medium" | "low";
 
 export interface UnitState {
   id: string;
@@ -73,12 +72,8 @@ export interface UnitState {
   class: UnitClass;
   figureId?: string;
   heroId?: string;
+  /** Public for every figure a viewer can see: the board's health bar follows each hit. */
   hp: number;
-  /**
-   * Set only on another side's live figure in a recipient projection. Its `hp` is then a
-   * stand-in for the band, never the real value; exact HP stays with the owner until the end.
-   */
-  hpBand?: HpBand;
   attack: number;
   position: Coord | null;
 
