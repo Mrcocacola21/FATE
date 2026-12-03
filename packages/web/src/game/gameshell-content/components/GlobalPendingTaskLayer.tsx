@@ -9,6 +9,7 @@ import {
   pendingRollTitle,
 } from "../../pendingRollPresentation";
 import { findRollDockSlot } from "../../effects/rollDock";
+import { CombatRollPrompt, usesCombatRollPrompt } from "./CombatRollPrompt";
 import { GameShellPendingRoll } from "./GameShellPendingRoll";
 import { OpponentDecisionStatus } from "./OpponentDecisionStatus";
 
@@ -171,6 +172,8 @@ export function GlobalPendingTaskLayer({ vm }: { vm: GameShellViewModel }) {
       onRoll={roll}
       docked={!!dockSlot}
     />
+  ) : usesCombatRollPrompt(vm) ? (
+    <CombatRollPrompt vm={vm} onCollapse={collapse} />
   ) : (
     <GameShellPendingRoll vm={vm} onCollapse={collapse} />
   );

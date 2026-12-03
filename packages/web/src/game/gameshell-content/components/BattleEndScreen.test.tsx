@@ -85,6 +85,14 @@ test("battle end screen contains compact summary and supported actions", () => {
   assert.match(markup, /max-h-dvh/);
   assert.match(markup, /overflow-y-auto/);
   assert.match(markup, /min-h-12/);
+  // The summary scrolls on a short laptop screen; both buttons sit after it, in a pinned row.
+  const body = markup.indexOf("battle-result__body");
+  const actions = markup.indexOf('data-testid="battle-end-actions"');
+  assert.ok(body > 0 && actions > body, "the actions follow the scrolling summary");
+  assert.match(markup.slice(body, actions), /Survivors/);
+  assert.doesNotMatch(markup.slice(body, actions), /<button/);
+  assert.match(markup.slice(actions), /data-testid="battle-end-view-board"[\s\S]*data-testid="battle-end-leave"/);
+  assert.match(markup, /battle-result__actions grid shrink-0/);
 });
 
 test("View Board dismisses results and Results reopens them", () => {

@@ -7,6 +7,7 @@ import test from "node:test";
 import { isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { setLanguage } from "../../../i18n";
+import { CombatRollPrompt, usesCombatRollPrompt } from "./CombatRollPrompt";
 import { GameShellPendingRoll } from "./GameShellPendingRoll";
 import {
   CollapsedPendingRollChip,
@@ -19,14 +20,20 @@ import { OpponentDecisionStatus } from "./OpponentDecisionStatus";
 import { ReactionChoicePanel } from "./ReactionChoicePanel";
 
 const reactionPending: PendingRoll = {
-  id: "reaction-one", kind: "reactionChoice", player: "P1",
+  id: "reaction-one",
+  kind: "reactionChoice",
+  player: "P1",
   context: { source: "tralala", reactorUnitId: "Berserker", targetUnitIds: ["Enemy"] },
 };
 
 test("reaction owner sees Attack and Pass and sends an explicit choice", () => {
   setLanguage("en", null);
   const sent: unknown[] = [];
-  const vm = makeVm({ pendingRoll: reactionPending, pendingMeta: reactionPending, sendAction: (action: unknown) => sent.push(action) });
+  const vm = makeVm({
+    pendingRoll: reactionPending,
+    pendingMeta: reactionPending,
+    sendAction: (action: unknown) => sent.push(action),
+  });
   const markup = renderToStaticMarkup(<GlobalPendingTaskLayer vm={vm} />);
   assert.match(markup, /Reaction opportunity/);
   assert.match(markup, /Berserker can attack Enemy/);
@@ -39,26 +46,55 @@ test("reaction owner sees Attack and Pass and sends an explicit choice", () => {
   act(() => buttons[0].props.onClick());
   act(() => buttons[1].props.onClick());
   assert.deepEqual(sent, [
-    { type: "resolvePendingRoll", pendingRollId: reactionPending.id, choice: { type: "resolveReactionChoice", choice: "attack", targetId: "Enemy" } },
-    { type: "resolvePendingRoll", pendingRollId: reactionPending.id, choice: { type: "resolveReactionChoice", choice: "pass" } },
+    {
+      type: "resolvePendingRoll",
+      pendingRollId: reactionPending.id,
+      choice: { type: "resolveReactionChoice", choice: "attack", targetId: "Enemy" },
+    },
+    {
+      type: "resolvePendingRoll",
+      pendingRollId: reactionPending.id,
+      choice: { type: "resolveReactionChoice", choice: "pass" },
+    },
   ]);
   renderer.unmount();
 });
 
 test("reaction opponent sees only a waiting status", () => {
   setLanguage("en", null);
-  const markup = renderToStaticMarkup(<GlobalPendingTaskLayer vm={makeVm({
-    pendingRoll: null, pendingMeta: reactionPending, playerId: "P2",
-    view: { pendingDecision: { type: "opponentResolvingDecision", ownerPlayerId: "P1", viewerCanRespond: false,
-      opponentStatus: { key: "reaction", title: "Reaction opportunity", message: "Opponent is deciding whether to make a reaction attack." } } },
-  })} />);
+  const markup = renderToStaticMarkup(
+    <GlobalPendingTaskLayer
+      vm={makeVm({
+        pendingRoll: null,
+        pendingMeta: reactionPending,
+        playerId: "P2",
+        view: {
+          pendingDecision: {
+            type: "opponentResolvingDecision",
+            ownerPlayerId: "P1",
+            viewerCanRespond: false,
+            opponentStatus: {
+              key: "reaction",
+              title: "Reaction opportunity",
+              message: "Opponent is deciding whether to make a reaction attack.",
+            },
+          },
+        },
+      })}
+    />,
+  );
   assert.match(markup, /Opponent is deciding whether to make a reaction attack/);
   assert.doesNotMatch(markup, /<button|role="dialog"|reaction-choice-panel/);
 });
 
 test("reaction prompt supports target selection and Ukrainian copy", () => {
   setLanguage("uk", null);
-  const markup = renderToStaticMarkup(<ReactionChoicePanel context={{ ...reactionPending.context, targetUnitIds: ["Enemy", "Other enemy"] }} onResolve={() => undefined} />);
+  const markup = renderToStaticMarkup(
+    <ReactionChoicePanel
+      context={{ ...reactionPending.context, targetUnitIds: ["Enemy", "Other enemy"] }}
+      onResolve={() => undefined}
+    />,
+  );
   assert.match(markup, /Можливість реакції/);
   assert.equal((markup.match(/>Атакувати</g) ?? []).length, 2);
   assert.match(markup, />Пропустити</);
@@ -305,41 +341,108 @@ test("hidden and generic statuses have safe localized copy and action feedback",
   setLanguage("en", null);
 });
 
-test("pending roll card renders structured purpose, units, dice, and outcomes", () => {
+const defensePending: PendingRoll = {
+  id: "attack-1",
+  kind: "attack_defenderRoll",
+  player: "P1",
+  context: { attackerDice: [5, 3] },
+  presentation: {
+    title: "Defense Roll",
+    reason: "Hassan attacks Duolingo.",
+    rollKind: "defense",
+    actorUnitId: "duolingo",
+    actorName: "Duolingo",
+    sourceUnitId: "hassan",
+    sourceName: "Hassan",
+    targetUnitId: "duolingo",
+    targetName: "Duolingo",
+    diceLabel: "2d6",
+    successRule: "Roll higher than 8",
+    successText: "Block or avoid the attack.",
+    failureText: "Take 2 damage.",
+    opponentRollTotal: 8,
+    comparedAgainst: "Hassan's attack roll 8",
+    requestedPlayerId: "P1",
+  },
+};
+const defenseVm = (overrides: GameShellFixture = {}) =>
+  makeVm({
+    pendingRoll: defensePending,
+    pendingMeta: defensePending,
+    view: { phase: "battle", units: {}, initiative: { P1: 8, P2: 4 } },
+    showAttackerRoll: true,
+    attackerDice: [5, 3],
+    ...overrides,
+  });
+
+test("a plain defence roll is asked for inside the attack/defence plate, not a second window", () => {
   setLanguage("en", null);
-  const attackPending: PendingRoll = {
-    id: "attack-1",
-    kind: "attack_defenderRoll",
-    player: "P1",
-    context: { attackerDice: [5, 3] },
-    presentation: {
-      title: "Defense Roll",
-      reason: "Hassan attacks Duolingo.",
-      rollKind: "defense",
-      actorUnitId: "duolingo",
-      actorName: "Duolingo",
-      sourceUnitId: "hassan",
-      sourceName: "Hassan",
-      targetUnitId: "duolingo",
-      targetName: "Duolingo",
-      diceLabel: "2d6",
-      successRule: "Roll higher than 8",
-      successText: "Block or avoid the attack.",
-      failureText: "Take 2 damage.",
-      opponentRollTotal: 8,
-      comparedAgainst: "Hassan's attack roll 8",
-      requestedPlayerId: "P1",
-    },
-  };
+  const sent: unknown[] = [];
   const markup = renderToStaticMarkup(
     <GlobalPendingTaskLayer
-      vm={makeVm({
-        pendingRoll: attackPending,
-        pendingMeta: attackPending,
-        view: { phase: "battle", units: {}, initiative: { P1: 8, P2: 4 } },
-      })}
+      vm={defenseVm({ sendAction: (action: unknown) => sent.push(action) })}
     />,
   );
+  assert.match(markup, /data-testid="combat-roll-prompt"/);
+  assert.doesNotMatch(markup, /pending-roll-overlay|modal-backdrop/);
+  assert.match(markup, />Attack Roll</);
+  assert.match(markup, />Defense Roll</);
+  assert.match(markup, /Die 1 \(d6\): 5[\s\S]*Die 2 \(d6\): 3/, "the attacker's dice");
+  assert.match(markup, />8</, "the attacker's total");
+  assert.match(markup, /You are rolling for Duolingo/);
+  assert.match(markup, /Roll higher than 8/);
+  assert.match(markup, /Block or avoid the attack/);
+  assert.match(markup, /Take 2 damage/);
+  assert.match(markup, /Hassan attacks Duolingo/, "the reason sits behind the i button");
+  assert.match(markup, />Roll 2d6</);
+
+  let collapsed = 0;
+  const renderer = create(
+    <CombatRollPrompt
+      vm={defenseVm({ sendAction: (action: unknown) => sent.push(action) })}
+      onCollapse={() => (collapsed += 1)}
+    />,
+  );
+  const button = (testId: string) =>
+    renderer.root.find((node) => node.type === "button" && node.props["data-testid"] === testId);
+  act(() => button("combat-roll-prompt-roll").props.onClick());
+  assert.deepEqual(sent, [{ type: "resolvePendingRoll", pendingRollId: "attack-1" }]);
+  act(() =>
+    renderer.root
+      .find(
+        (node) => node.type === "button" && node.props.className === "combat-roll-prompt__collapse",
+      )
+      .props.onClick(),
+  );
+  assert.equal(collapsed, 1);
+  renderer.unmount();
+
+  // A tie-break answers the attacker's tie-break die, not the first pair.
+  const tie = renderToStaticMarkup(
+    <CombatRollPrompt vm={defenseVm({ tieBreakAttacker: [4] })} onCollapse={() => undefined} />,
+  );
+  assert.match(tie, /Die 1 \(d6\): 4/);
+  assert.doesNotMatch(tie, /Die 2 \(d6\)/);
+});
+
+test("combat rolls that offer a choice keep the full roll window", () => {
+  setLanguage("en", null);
+  assert.equal(usesCombatRollPrompt(defenseVm()), true);
+  for (const flag of [
+    "isBerserkerDefenseChoice",
+    "isOdinMuninnDefenseChoice",
+    "isChikatiloDecoyChoice",
+  ]) {
+    const vm = defenseVm({ [flag]: true });
+    assert.equal(usesCombatRollPrompt(vm), false, flag);
+    assert.match(renderToStaticMarkup(<GlobalPendingTaskLayer vm={vm} />), /pending-roll-overlay/);
+  }
+  assert.equal(usesCombatRollPrompt(makeVm()), false, "initiative is not an attack exchange");
+});
+
+test("pending roll window renders structured purpose, units, dice, and outcomes", () => {
+  setLanguage("en", null);
+  const markup = renderToStaticMarkup(<GameShellPendingRoll vm={defenseVm()} />);
 
   assert.match(markup, /Defense Roll/);
   assert.match(markup, /You are rolling for Duolingo/);
@@ -348,6 +451,30 @@ test("pending roll card renders structured purpose, units, dice, and outcomes", 
   assert.match(markup, /Block or avoid the attack/);
   assert.match(markup, /Take 2 damage/);
   assert.match(markup, />Roll 2d6</);
+
+  // On a short laptop screen the explanation scrolls, never the roll button: it sits in a footer
+  // that is pinned outside the scrolling body.
+  const renderer = create(<GameShellPendingRoll vm={defenseVm()} />);
+  const byTestId = (id: string) => renderer.root.find((node) => node.props["data-testid"] === id);
+  const label = (node: { children: unknown[] }): string =>
+    node.children
+      .map((child) => (typeof child === "string" ? child : label(child as never)))
+      .join("");
+  const body = byTestId("pending-roll-body");
+  const actions = byTestId("pending-roll-actions");
+  assert.ok(body.findAll((node) => node.props["data-testid"] === "pending-roll-context").length);
+  assert.deepEqual(body.findAllByType("button"), []);
+  assert.ok(actions.findAllByType("button").some((button) => label(button) === "Roll 2d6"));
+  const card = renderer.root.find(
+    (node) =>
+      typeof node.props.className === "string" &&
+      node.props.className.includes("game-pending-modal-card"),
+  );
+  assert.doesNotMatch(card.props.className, /overflow-y-auto/, "the whole card must not scroll");
+  renderer.unmount();
+  const styles = readFileSync(new URL("../../../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /\.pending-roll-body\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.pending-roll-footer\s*\{[^}]*flex-shrink:\s*0/s);
 });
 
 test("controlled attack context explicitly explains who the player controls", () => {

@@ -133,7 +133,8 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
             role="dialog"
           >
             <div className="battle-result__rule h-1 shrink-0 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
-            <div className="overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pb-7 sm:pt-8">
+            {/* The summary scrolls on a short screen; the two ways out stay pinned below it. */}
+            <div className="battle-result__body min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-8 sm:pt-8 [@media(max-height:820px)]:pt-4">
               <header className="text-center">
                 <p className="battle-result__kicker text-[10px] font-semibold uppercase tracking-[0.42em] text-amber-300/60">
                   {t("game.battleEnd.kicker")}
@@ -153,7 +154,10 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
               </header>
 
               <div className="my-5 grid grid-cols-2 gap-2 sm:my-6 sm:gap-3">
-                <div className="battle-result__stat rounded-xl border border-amber-400/15 bg-amber-400/[0.06] p-3" data-side="winner">
+                <div
+                  className="battle-result__stat rounded-xl border border-amber-400/15 bg-amber-400/[0.06] p-3"
+                  data-side="winner"
+                >
                   <span className="block text-[10px] uppercase tracking-[0.18em] text-stone-500">
                     {t("game.battleEnd.winnerLabel")}
                   </span>
@@ -161,7 +165,10 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
                     {winnerName}
                   </strong>
                 </div>
-                <div className="battle-result__stat rounded-xl border border-white/10 bg-white/[0.03] p-3" data-side="loser">
+                <div
+                  className="battle-result__stat rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                  data-side="loser"
+                >
                   <span className="block text-[10px] uppercase tracking-[0.18em] text-stone-500">
                     {t("game.battleEnd.loserLabel")}
                   </span>
@@ -197,28 +204,28 @@ export function BattleEndScreen({ vm }: { vm: GameShellViewModel }) {
               </div>
 
               {perspective !== "spectator" && <MatchPayout payout={payout} />}
-
-              <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                <button
-                  type="button"
-                  className="btn btn-primary min-h-12 w-full"
-                  data-testid="battle-end-view-board"
-                  onClick={() =>
-                    setOpen((current) => getBattleEndOverlayState(current, "viewBoard"))
-                  }
-                >
-                  {t("game.battleEnd.viewBoard")}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary min-h-12 w-full"
-                  data-testid="battle-end-leave"
-                  disabled={vm.leavingRoom}
-                  onClick={vm.handleLeave}
-                >
-                  {vm.leavingRoom ? t("game.leaving") : t("game.battleEnd.backToLobby")}
-                </button>
-              </div>
+            </div>
+            <div
+              className="battle-result__actions grid shrink-0 gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:grid-cols-2 sm:px-8 sm:pb-7 [@media(max-height:820px)]:pb-4 [@media(max-height:820px)]:pt-3"
+              data-testid="battle-end-actions"
+            >
+              <button
+                type="button"
+                className="btn btn-primary min-h-12 w-full"
+                data-testid="battle-end-view-board"
+                onClick={() => setOpen((current) => getBattleEndOverlayState(current, "viewBoard"))}
+              >
+                {t("game.battleEnd.viewBoard")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary min-h-12 w-full"
+                data-testid="battle-end-leave"
+                disabled={vm.leavingRoom}
+                onClick={vm.handleLeave}
+              >
+                {vm.leavingRoom ? t("game.leaving") : t("game.battleEnd.backToLobby")}
+              </button>
             </div>
           </section>
         </div>

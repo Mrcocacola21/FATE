@@ -26,18 +26,32 @@ export function useRollDockAnchor(enabled: boolean): RollDockAnchor | null {
   const [anchor, setAnchor] = useState<RollDockAnchor | null>(null);
   useIsomorphicLayoutEffect(() => {
     if (!enabled || typeof document === "undefined") return;
-    const dock = document.querySelector<HTMLElement>(ROLL_DOCK_SELECTOR);
-    if (!dock) {
-      setAnchor(null);
-      return;
-    }
+    // Look the header up on every measure: a resize can swap the desktop layout for the phone
+    // one, and a removed header measures as an empty box at the corner.
     const measure = () => {
-      const rect = dock.getBoundingClientRect();
-      setAnchor({ top: rect.bottom, left: rect.left, width: rect.width });
+      const dock = document.querySelector<HTMLElement>(ROLL_DOCK_SELECTOR);
+      const rect = dock?.getBoundingClientRect();
+      setAnchor(
+        rect && rect.width > 0 ? { top: rect.bottom, left: rect.left, width: rect.width } : null,
+      );
     };
     measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    // React swaps the layout after the resize event, so measure again once it has rendered.
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onResize = () => {
+      measure();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+      clearTimeout(timer);
+      timer = setTimeout(measure, 150);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [enabled]);
   return enabled ? anchor : null;
 }

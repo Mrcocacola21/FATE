@@ -496,13 +496,9 @@ test("real stacked stake trigger reveals once, retains both markers, and hides e
     assert.equal(p.batch.combatCues?.filter((cue) => cue.kind === "damage").length, 1);
     const hp = p.queue.find((item) => item.type === "damageHpTween")!;
     if (hp.type === "damageHpTween") {
-      if (recipient === "P2") {
-        assert.deepEqual([hp.damage.previousHp, hp.damage.nextHp], [5, 4]);
-      } else {
-        // Others animate the public damage from a band stand-in, never from the real 5 HP.
-        assert.equal(hp.damage.previousHp - hp.damage.nextHp, 1);
-        assert.equal(final.units[setup.enemy.id].hpBand, "high");
-      }
+      // The figure is revealed by the stake, so its HP is public: every side animates 5 -> 4.
+      assert.deepEqual([hp.damage.previousHp, hp.damage.nextHp], [5, 4]);
+      assert.equal(final.units[setup.enemy.id].hp, 4);
     }
     const cues = effectsFromEventBatch(
       p.batch.events,

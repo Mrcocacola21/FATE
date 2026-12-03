@@ -1331,6 +1331,12 @@ html.dark {
     left: var(--roll-dock-left);
     width: var(--roll-dock-width);
   }
+  .combat-roll-prompt-layer[data-docked] {
+    inset: auto;
+    top: calc(var(--roll-dock-top) + 0.5rem);
+    left: var(--roll-dock-left);
+    width: var(--roll-dock-width);
+  }
   body:has(.combat-roll-layer[data-docked]) {
     --combat-roll-space: 20rem;
   }

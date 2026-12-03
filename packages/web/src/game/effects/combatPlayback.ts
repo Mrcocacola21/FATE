@@ -355,7 +355,6 @@ export function buildCombatVisualPlaybackPlan(params: {
       ...previousUnit,
       ...finalUnit,
       hp: previousUnit.hp,
-      hpBand: previousUnit.hpBand,
       position: previousUnit.position,
       ...(revealIds.has(unitId) ? { isStealthed: previousUnit.isStealthed } : {}),
       ...(snareIds.has(unitId)
@@ -568,8 +567,7 @@ export function buildCombatVisualPlaybackPlan(params: {
           // while this final summary still lists every target of the use. Do not
           // synthesize those historical hits from the aggregate. A later heal can
           // legitimately restore the same HP and must retain its damage phase.
-          // A band can hide real damage, so unchanged stand-in HP proves nothing about that unit.
-          if (!params.finalView.units[unitId]?.hpBand && previousHp === playbackStartingHp[unitId] && previousHp === finalSnapshot.hp[unitId] && !params.batch.events.some(candidate =>
+          if (previousHp === playbackStartingHp[unitId] && previousHp === finalSnapshot.hp[unitId] && !params.batch.events.some(candidate =>
             candidate.type === "unitHealed" && candidate.unitId === unitId)) continue;
           // Freeze only recipient-authorized ingress geometry; never query later positions.
           const death = params.batch.events.find(candidate => candidate.type === "unitDied" &&
@@ -962,7 +960,6 @@ export function buildCombatVisualPlaybackPlan(params: {
       finalSnapshot.units[unitId] = {
         ...unit,
         hp: runningHp[unitId],
-        hpBand: previous.hpBand,
         position:
           [...movementCues]
             .reverse()

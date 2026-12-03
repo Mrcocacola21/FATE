@@ -9,11 +9,11 @@ import { HpBar } from "../../components/HpBar";
 import { createPersistentStatusFixture } from "../../features/vfx/persistentStatusPreview";
 import { setLanguage, translate } from "../../i18n";
 import { formatEventMessage } from "../../i18n/eventMessages";
-import { buildCombatVisualPlaybackPlan, combatVisualPlaybackFrame } from "./combatPlayback";
+import { buildCombatVisualPlaybackPlan } from "./combatPlayback";
 import { snapshotVisualHp, snapshotVisualUnits } from "./visualResolution";
 import type { PresentationEvent } from "./types";
 
-function enemyView(hp: number, hpBand: "high" | "medium" | "low" = "high") {
+function enemyView(hp: number) {
   return {
     boardSize: 9,
     units: {
@@ -30,7 +30,6 @@ function enemyView(hp: number, hpBand: "high" | "medium" | "low" = "high") {
         owner: "P2",
         class: "spearman",
         hp,
-        hpBand,
         isAlive: true,
         position: { col: 2, row: 2 },
       },
@@ -48,7 +47,7 @@ function plan(before: PlayerView, after: PlayerView, events: PresentationEvent[]
   });
 }
 
-// What an enemy's attack result looks like after the server removed its exact HP.
+// An enemy's attack result: the damage is public, the HP left is not in the event.
 const maskedHit = {
   type: "attackResolved",
   eventId: "hit",
@@ -62,27 +61,26 @@ const maskedHit = {
   damage: 2,
 } as PresentationEvent;
 
-test("the band bar moves in steps and never prints a number", () => {
-  const markup = (band: "high" | "medium" | "low") =>
-    renderToStaticMarkup(<HpBar current={3} max={6} showText band={band} />);
-  assert.match(markup("high"), /data-hp-band="high"/);
-  assert.match(markup("high"), /width:100%/);
-  assert.match(markup("medium"), /width:55%/);
-  assert.match(markup("low"), /width:25%/);
-  assert.match(markup("low"), /bg-rose-500/);
-  assert.doesNotMatch(markup("medium"), /3\/6/);
-  // Own figures keep the exact bar.
+test("another side's bar follows exact HP but never prints a number", () => {
+  const markup = (current: number) =>
+    renderToStaticMarkup(<HpBar current={current} max={6} showText={false} owner="P2" />);
+  assert.match(markup(6), /width:100%/);
+  assert.match(markup(5), /width:83%/, "one point of damage already moves the bar");
+  assert.match(markup(3), /width:50%/);
+  assert.equal(markup(3).replace(/<[^>]*>/g, ""), "", "no text at all for another side");
+  // Own figures keep their numbers.
   assert.match(renderToStaticMarkup(<HpBar current={3} max={6} showText />), /3\/6/);
 });
 
-test("the board draws an enemy's band and an owner's exact HP from the real projection", () => {
+test("the board prints numbers only on the viewer's own figures", () => {
   setLanguage("en", { setItem: () => undefined });
   const state = createPersistentStatusFixture(createEmptyGame());
   const ownUnit = Object.values(state.units).find((unit) => !unit.isStealthed)!;
   const viewer = ownUnit.owner;
+  const view = makePlayerView(state, viewer);
   const markup = renderToStaticMarkup(
     <Board
-      view={makePlayerView(state, viewer)}
+      view={view}
       playerId={viewer}
       selectedUnitId={null}
       highlightedCells={{}}
@@ -91,22 +89,24 @@ test("the board draws an enemy's band and an owner's exact HP from the real proj
       onCellClick={() => undefined}
     />,
   );
-  assert.match(markup, /data-hp-band="(high|medium|low)"/);
-  assert.match(markup, />\d+\/\d+</, "the viewer's own figure still prints exact HP");
+  const placed = Object.values(view.units).filter((unit) => unit.isAlive && unit.position);
+  const own = placed.filter((unit) => unit.owner === viewer).length;
+  assert(placed.length > own, "the fixture shows enemy figures too");
+  assert.equal(markup.match(/>\d+\/\d+</g)?.length ?? 0, own, "one HP label per own figure");
 });
 
-test("a masked hit still plays its damage and keeps the old band until the end", () => {
-  const p = plan(enemyView(6, "high"), enemyView(3, "medium"), [maskedHit]);
+test("a hit on an enemy plays its damage and lands on the exact HP", () => {
+  const p = plan(enemyView(6), enemyView(4), [maskedHit]);
   assert(p.batch.combatCues!.some((cue) => cue.kind === "damage" || cue.kind === "hit"));
-  assert(p.queue.some((item) => item.type === "damageHpTween"));
-  assert.equal(p.startingUnitsByUnitId.enemy.hpBand, "high", "no band change before the impact");
-  const frame = combatVisualPlaybackFrame(p, 0);
-  assert.equal(frame.visualUnitsByUnitId.enemy.hpBand, "high");
-  assert.equal(p.finalUnitsByUnitId.enemy.hpBand, "medium", "the new band lands with the result");
-  assert(Number.isFinite(p.finalHpByUnitId.enemy));
+  const tween = p.queue.find((item) => item.type === "damageHpTween");
+  assert(tween?.type === "damageHpTween");
+  assert.equal(tween.damage.previousHp, 6);
+  assert.equal(tween.damage.nextHp, 4);
+  assert.equal(p.startingHpByUnitId.enemy, 6, "the bar holds until the impact");
+  assert.equal(p.finalHpByUnitId.enemy, 4);
 });
 
-test("area damage without an attack event still shows when the band did not change", () => {
+test("area damage without an attack event still plays on an enemy", () => {
   const aggregate = {
     type: "aoeResolved",
     eventId: "aoe",
@@ -120,21 +120,21 @@ test("area damage without an attack event still shows when the band did not chan
     damagedUnitIds: ["enemy"],
     damageByUnitId: { enemy: 1 },
   } as PresentationEvent;
-  const p = plan(enemyView(6, "high"), enemyView(6, "high"), [aggregate]);
+  const p = plan(enemyView(6), enemyView(5), [aggregate]);
   assert(
     p.queue.some((item) => item.type === "damageHpTween" && item.damage.targetUnitId === "enemy"),
-    "unchanged stand-in HP must not hide the hit",
   );
+  assert.equal(p.finalHpByUnitId.enemy, 5);
 });
 
-test("a masked heal animates from the stand-in without producing NaN", () => {
+test("a heal on an enemy animates to its exact HP without producing NaN", () => {
   const heal = {
     type: "unitHealed",
     eventId: "heal",
     unitId: "enemy",
     amount: 2,
   } as PresentationEvent;
-  const p = plan(enemyView(2, "low"), enemyView(3, "medium"), [heal]);
+  const p = plan(enemyView(2), enemyView(4), [heal]);
   const tween = p.queue.find((item) => item.type === "healHpTween");
   assert(tween?.type === "healHpTween");
   assert.equal(tween.previousHp, 2);

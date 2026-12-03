@@ -79,7 +79,7 @@ export const InspectedUnitCard: FC<InspectedUnitCardProps> = ({
         name={heroName}
       >
         <div className="grimoire-hp" data-testid="inspect-hp">
-          <HpBar current={unit.hp} max={maxHp} showText={false} band={unit.hpBand} className="w-24" />
+          <HpBar current={unit.hp} max={maxHp} showText={false} className="w-24" />
           <span>{t("game.inspectMaxHp", { value: maxHp })}</span>
         </div>
       </GrimoireHead>

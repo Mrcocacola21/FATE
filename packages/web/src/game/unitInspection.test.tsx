@@ -401,12 +401,12 @@ test("the card marks the enemy, lists its abilities with runes and has no way to
   setLanguage("en", { setItem: () => undefined });
 });
 
-test("the card shows the board's stepped HP bar and no live charges", () => {
+test("the card shows the enemy's HP as a bar without numbers and no live charges", () => {
   setLanguage("en", { setItem: () => undefined });
-  const markup = card({ unit: { ...enemy, hpBand: "medium" } });
-  assert.match(markup, /data-hp-band="medium"/);
+  const markup = card({ unit: { ...enemy, hp: 3 } });
+  assert.match(markup, /data-testid="inspect-hp"[\s\S]*?width:\d+%/, "the bar follows the exact HP");
   assert.match(markup, /Max HP: \d+/);
-  assert.doesNotMatch(markup, /3\/\d+/, "exact current HP stays with the owner");
+  assert.doesNotMatch(markup, /3\/\d+/, "the current HP is not printed for another side");
   assert.doesNotMatch(markup, /someCounter|Charges: 2/);
 });
 
