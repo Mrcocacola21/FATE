@@ -1351,3 +1351,9 @@
     opacity: 0;
   }
 }
+
+/* Signed in, the book no longer opens onto the page left as a guest: that copy is put away and
+   the leaf under the cover is the plain page with its seal, until the app appears on it. */
+.auth-stage[data-loading] .auth-book__copy {
+  visibility: hidden;
+}

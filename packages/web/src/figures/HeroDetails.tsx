@@ -9,7 +9,6 @@ import { getClassLabel, getHeroDisplayName, getStatLabel } from "../i18n/display
 import { LECHY_ID } from "../rulesHints";
 import { type FrameId } from "./frames";
 import { FrameArt } from "../cosmetics/motion";
-import { FitPages } from "../ui/FitPages";
 
 export function HeroPortrait({
   heroId,
@@ -80,94 +79,89 @@ export function HeroDetails({
       aria-label={label}
     >
       <div className="figure-details-scroll unit-grimoire grimoire-sheet" ref={scrollRef}>
-        {/* On a laptop screen the hero's page turns in leaves instead of scrolling. */}
-        <FitPages key={hero.id} className="figure-details-pages" label={label}>
-          <GrimoireHead
-            layout="stacked"
-            portrait={<HeroPortrait heroId={hero.id} label={label} />}
-            kicker={getClassLabel(hero.mainClass, t)}
-            name={label}
-            hp={
-              metadata ? { current: metadata.baseStats.hp, max: metadata.baseStats.hp } : undefined
-            }
-            hpLabel={
-              metadata
-                ? `${metadata.baseStats.hp} ${t("game.healthShort")}${
-                    metadata.id === LECHY_ID ? ` (${t("figureSet.giantBonus")})` : ""
-                  }`
-                : undefined
-            }
-          />
-          {loading ? (
-            <div role="status" className="figure-details-loading">
-              <p>{t("figureSet.loadingHeroes")}</p>
-              <div className="figure-skeleton" />
-              <div className="figure-skeleton" />
-            </div>
-          ) : failed ? (
-            <div role="alert" className="figure-details-error">
-              <p>{t("figureSet.loadError")}</p>
-              <button type="button" className="btn btn-secondary btn-sm mt-3" onClick={onRetry}>
-                {t("figureSet.retry")}
-              </button>
-            </div>
-          ) : metadata ? (
-            <>
-              {metadata.description && (
-                <p className="grimoire-lore">
-                  {metadata.description === "Base unit."
-                    ? t("figureSet.baseDescription")
-                    : metadata.description}
-                </p>
-              )}
-              <section className="grimoire-section" aria-label={t("figureSet.stats")}>
-                <h4 className="grimoire-section__title">{t("figureSet.stats")}</h4>
-                <div className="grimoire-effects">
-                  <span className="status-pill border-rose-200 text-rose-700">
-                    {t("figureSet.damage", { value: metadata.baseStats.damage })}
-                  </span>
-                  <span className="status-pill border-slate-200 text-slate-700">
-                    {t("figureSet.movement", {
-                      value: getClassLabel(metadata.baseStats.moveType, t),
-                    })}
-                  </span>
-                  <span className="status-pill border-slate-200 text-slate-700">
-                    {t("figureSet.attack", {
-                      value: getStatLabel(metadata.baseStats.attackRange, t),
-                    })}
-                  </span>
+        <GrimoireHead
+          layout="stacked"
+          portrait={<HeroPortrait heroId={hero.id} label={label} />}
+          kicker={getClassLabel(hero.mainClass, t)}
+          name={label}
+          hp={metadata ? { current: metadata.baseStats.hp, max: metadata.baseStats.hp } : undefined}
+          hpLabel={
+            metadata
+              ? `${metadata.baseStats.hp} ${t("game.healthShort")}${
+                  metadata.id === LECHY_ID ? ` (${t("figureSet.giantBonus")})` : ""
+                }`
+              : undefined
+          }
+        />
+        {loading ? (
+          <div role="status" className="figure-details-loading">
+            <p>{t("figureSet.loadingHeroes")}</p>
+            <div className="figure-skeleton" />
+            <div className="figure-skeleton" />
+          </div>
+        ) : failed ? (
+          <div role="alert" className="figure-details-error">
+            <p>{t("figureSet.loadError")}</p>
+            <button type="button" className="btn btn-secondary btn-sm mt-3" onClick={onRetry}>
+              {t("figureSet.retry")}
+            </button>
+          </div>
+        ) : metadata ? (
+          <>
+            {metadata.description && (
+              <p className="grimoire-lore">
+                {metadata.description === "Base unit."
+                  ? t("figureSet.baseDescription")
+                  : metadata.description}
+              </p>
+            )}
+            <section className="grimoire-section" aria-label={t("figureSet.stats")}>
+              <h4 className="grimoire-section__title">{t("figureSet.stats")}</h4>
+              <div className="grimoire-effects">
+                <span className="status-pill border-rose-200 text-rose-700">
+                  {t("figureSet.damage", { value: metadata.baseStats.damage })}
+                </span>
+                <span className="status-pill border-slate-200 text-slate-700">
+                  {t("figureSet.movement", {
+                    value: getClassLabel(metadata.baseStats.moveType, t),
+                  })}
+                </span>
+                <span className="status-pill border-slate-200 text-slate-700">
+                  {t("figureSet.attack", {
+                    value: getStatLabel(metadata.baseStats.attackRange, t),
+                  })}
+                </span>
+              </div>
+            </section>
+            {variants.length > 0 && (
+              <section className="grimoire-section">
+                <h4 className="grimoire-section__title">{t("figureSet.availableForms")}</h4>
+                <div className="grimoire-forms">
+                  {variants.map((variant) => (
+                    <div key={variant.id}>
+                      <img src={variant.arch} alt="" loading="lazy" />
+                      <span>{t(variant.labelKey)}</span>
+                    </div>
+                  ))}
                 </div>
               </section>
-              {variants.length > 0 && (
-                <section className="grimoire-section">
-                  <h4 className="grimoire-section__title">{t("figureSet.availableForms")}</h4>
-                  <div className="grimoire-forms">
-                    {variants.map((variant) => (
-                      <div key={variant.id}>
-                        <img src={variant.arch} alt="" loading="lazy" />
-                        <span>{t(variant.labelKey)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+            )}
+            <section className="grimoire-section" aria-label={t("game.abilities")}>
+              <h4 className="grimoire-section__title">{t("game.abilities")}</h4>
+              {metadata.abilities.length === 0 ? (
+                <p className="grimoire-ability__text">{t("figureSet.noAbilities")}</p>
+              ) : (
+                <div className="grimoire-abilities">
+                  {metadata.abilities.map((ability) => (
+                    <FigureSetAbilityCard key={ability.id} ability={ability} />
+                  ))}
+                </div>
               )}
-              <section className="grimoire-section" aria-label={t("game.abilities")}>
-                <h4 className="grimoire-section__title">{t("game.abilities")}</h4>
-                {metadata.abilities.length === 0 ? (
-                  <p className="grimoire-ability__text">{t("figureSet.noAbilities")}</p>
-                ) : (
-                  <div className="grimoire-abilities">
-                    {metadata.abilities.map((ability) => (
-                      <FigureSetAbilityCard key={ability.id} ability={ability} />
-                    ))}
-                  </div>
-                )}
-              </section>
-            </>
-          ) : (
-            <p className="text-sm text-muted">{t("figureSet.unavailableDetails")}</p>
-          )}
-        </FitPages>
+            </section>
+          </>
+        ) : (
+          <p className="text-sm text-muted">{t("figureSet.unavailableDetails")}</p>
+        )}
       </div>
       <footer className="figure-details-actions">
         <button

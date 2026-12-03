@@ -331,32 +331,8 @@
   flex: 1;
   padding: 14px 18px 18px;
 }
-.figure-details-scroll > * + *,
-.figure-details-pages .fit-pages__flow > * + * {
+.figure-details-scroll > * + * {
   margin-top: 20px;
-}
-/* A laptop screen: the details turn in leaves, whole abilities to a leaf, never a scroll. */
-@media (min-width: 1024px) and (min-height: 600px) {
-  .figure-set-page .figure-details-scroll {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .figure-details-pages .grimoire-head,
-  .figure-details-pages .grimoire-lore,
-  .figure-details-pages .grimoire-ability,
-  .figure-details-pages .grimoire-section__title,
-  .figure-details-pages .grimoire-effects,
-  .figure-details-pages .grimoire-forms {
-    break-inside: avoid;
-  }
-  .figure-details-pages .grimoire-section__title {
-    break-after: avoid;
-  }
-  /* The portrait, name and health stand together on the first leaf. */
-  .figure-details .figure-details-pages .grimoire-head--stacked .grimoire-portrait {
-    width: min(100%, 15rem, calc(100dvh - 620px));
-  }
 }
 .figure-details-actions {
   display: grid;

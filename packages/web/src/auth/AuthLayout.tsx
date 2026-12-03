@@ -350,7 +350,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="app-shell auth-stage">
+    <div className="app-shell auth-stage" data-loading={loading.active || undefined}>
       {/* Embers drifting up through the dark behind the book. */}
       <div className="auth-stage__embers" aria-hidden="true">
         {Array.from({ length: 14 }, (_, index) => (
