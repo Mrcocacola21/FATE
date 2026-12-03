@@ -25,6 +25,7 @@ import { Avatar } from "../profile/Avatar";
 import { BackdropMotion, FrameArt, useBackdropStill } from "../cosmetics/motion";
 import { FitPages } from "../ui/FitPages";
 import { RunePage } from "../features/runes/RunePage";
+import { conjure, streamRunes } from "../features/runes/runeMagic";
 
 const SLOTS = ["frame", "seal", "dice", "backdrop", "title", "sticker"] as const;
 type Slot = (typeof SLOTS)[number];
@@ -91,6 +92,7 @@ export function RegaliaPage() {
             tone="gold"
             id="regalia-panel"
             className="regalia-panel"
+            onClickCapture={(event) => carryToMirror(event.target, slot)}
             role="tabpanel"
             aria-labelledby={`regalia-slot-${slot}`}
           >
@@ -129,6 +131,7 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
       <div className="regalia-card">
         <div
           className="regalia-card__backdrop"
+          data-mirror="backdrop"
           style={backdropStill ? { backgroundImage: backdropStill } : undefined}
           role="img"
           aria-label={backdrop ? t(backdropLabelKey(backdrop)) : t("cosmetics.none")}
@@ -144,7 +147,7 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
               arch
             />
           </span>
-          <span className="min-w-0">
+          <span className="min-w-0" data-mirror="title">
             <span className="regalia-card__name">{name}</span>
             {title && <span className="regalia-card__title">{t(titleLabelKey(title))}</span>}
           </span>
@@ -153,7 +156,11 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
       <p className="section-kicker">{t("regalia.inBattle")}</p>
       <div className="regalia-battle">
         <span className="regalia-tile">
-          <span className="frame-preview regalia-figure" data-framed={frame ?? undefined}>
+          <span
+            className="frame-preview regalia-figure"
+            data-framed={frame ?? undefined}
+            data-mirror="frame"
+          >
             <img
               className="frame-preview__art"
               src={getTokenArchSrc(heroId)}
@@ -165,14 +172,16 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
         </span>
         <div className="regalia-bits">
           <div className="regalia-bit">
-            <img src={SEAL_ART[seal]} alt="" draggable={false} />
+            <img src={SEAL_ART[seal]} alt="" draggable={false} data-mirror="seal" />
             <span>
               <strong>{t(SEAL_LABEL_KEYS[seal])}</strong>
               {t("regalia.sealCaption")}
             </span>
           </div>
           <div className="regalia-bit">
-            <Die value={6} dice={dice} className="regalia-die" />
+            <span data-mirror="dice">
+              <Die value={6} dice={dice} className="regalia-die" />
+            </span>
             <span>
               <strong>{t(diceLabelKey(dice ?? DEFAULT_DICE))}</strong>
               {t("regalia.diceCaption")}
@@ -187,5 +196,23 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
         </div>
       </div>
     </aside>
+  );
+}
+
+/**
+ * A piece chosen in the slot's grid is carried to the mirror: runes leave its card and stream to
+ * where it is worn (the figure's frame, the seal, the die, the banner, the title), which then
+ * takes it with a whirl. Locked pieces and the one already worn are left alone.
+ */
+function carryToMirror(target: EventTarget, slot: string) {
+  if (!(target instanceof Element)) return;
+  const card = target.closest<HTMLElement>("button[aria-pressed]");
+  if (!card || card.matches("[aria-pressed='true'], [data-locked], :disabled")) return;
+  const to = document.querySelector<HTMLElement>(`.regalia-mirror [data-mirror="${slot}"]`);
+  if (!to) return;
+  card.dataset.chosen = "";
+  window.setTimeout(() => delete card.dataset.chosen, 700);
+  void streamRunes(card, to, { tone: "gold", count: 16, duration: 760 }).then(() =>
+    conjure(to, { tone: "gold", count: 10 }),
   );
 }

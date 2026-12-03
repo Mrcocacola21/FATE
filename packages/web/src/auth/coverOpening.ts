@@ -130,6 +130,17 @@ export function prepareCoverOpening(): CoverOpening {
           ],
           { duration: total, fill: "forwards" },
         );
+        // As the clasp comes undone the app is already rendered underneath: the leaf under the
+        // cover becomes a copy of the very page the book opens onto, so it flies onto itself.
+        timers.push(
+          window.setTimeout(
+            () => {
+              if (done) return;
+              fillLeaf(scene, page, sheet);
+            },
+            Math.max(0, unfastened - 60),
+          ),
+        );
         // The cover creaks open as it lifts off the clasp.
         timers.push(window.setTimeout(() => playUiSfx("bookOpen"), unfastened));
         leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(172deg)" }], {
@@ -180,4 +191,26 @@ export function prepareCoverOpening(): CoverOpening {
   } catch {
     return noop;
   }
+}
+
+/** Lays a copy of the app's page (now under the opening book) on the book's leaf, at its scale. */
+function fillLeaf(scene: HTMLElement, page: HTMLElement, sheet: DOMRect) {
+  const content = document.querySelector<HTMLElement>("#app-content");
+  const host = page.querySelector<HTMLElement>(".auth-book__copy");
+  const rect = content?.getBoundingClientRect();
+  if (!content || !host || !rect?.width || !sheet.width) return;
+  const scale = rect.width / sheet.width;
+  const copy = content.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("id");
+  copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  copy.classList.add("auth-book__copy-page");
+  Object.assign(copy.style, {
+    width: `${rect.width}px`,
+    minHeight: `${sheet.height * scale}px`,
+    transform: `translateY(${Math.min(0, rect.top)}px)`,
+  });
+  host.style.transform = `scale(${1 / scale})`;
+  host.replaceChildren(copy);
+  scene.removeAttribute("data-loading");
+  scene.querySelector<HTMLElement>(".auth-book")?.setAttribute("data-copy", "");
 }
