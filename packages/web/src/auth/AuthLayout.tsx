@@ -160,7 +160,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     if (!link || !form || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
       return;
     const target = new URL(link.href, window.location.href);
-    if (!/^\/(login|register)$/.test(target.pathname) || target.pathname === pathname) return;
+    if (
+      !/^\/(login|register|forgot-password)$/.test(target.pathname) ||
+      target.pathname === pathname
+    )
+      return;
     const burning = burnOut(form);
     if (!burning) return;
     event.preventDefault();

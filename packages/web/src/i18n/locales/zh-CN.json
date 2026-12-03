@@ -1366,7 +1366,22 @@
     "cropReset": "重置",
     "cropPickAnother": "换一张",
     "cropBack": "返回",
-    "cropApply": "应用"
+    "cropApply": "应用",
+    "security": {
+      "title": "安全",
+      "devices": "受信任的设备",
+      "devicesHelp": "已确认过登录的浏览器。移除后该设备会被退出，下次需要邮箱验证码。",
+      "current": "此设备",
+      "lastSeen": "最近活动 {{date}}",
+      "unknownDevice": "未知浏览器",
+      "remove": "移除",
+      "empty": "暂无受信任的设备。",
+      "loadError": "无法加载设备列表。",
+      "signOutAll": "在所有设备上退出",
+      "signOutAllHelp": "结束此账号的所有会话，包括当前会话。",
+      "signOutAllConfirm": "要在所有设备上退出吗？此设备也需要重新登录。",
+      "signOutAllDone": "已在所有设备上退出。"
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "服务器暂不可用，请重试。",
       "logoutFailed": "已在此页面退出登录。服务器无法确认退出；重新加载前请重试。",
       "inProgress": "请等待当前请求完成。",
-      "fallback": "无法完成请求，请重试。"
+      "fallback": "无法完成请求，请重试。",
+      "mailUnavailable": "邮件发送失败，请稍后再试。"
     },
     "loading": {
       "scroll": "展开卷轴",
@@ -1412,6 +1428,59 @@
       "figuresNote": "纹章与英雄",
       "candles": "点燃蜡烛",
       "candlesNote": "稍等片刻，书即将打开"
+    },
+    "forgotLink": "忘记密码？",
+    "forgot": {
+      "title": "找回访问权限",
+      "description": "输入账号的邮箱，我们会发送一个设置新密码的链接。",
+      "submit": "发送链接",
+      "sentTitle": "请查收邮件",
+      "sent": "如果有账号使用此地址，设置新密码的链接已在路上。链接仅能使用一次，30 分钟内有效。",
+      "back": "返回登录"
+    },
+    "reset": {
+      "title": "新密码",
+      "description": "请设置新密码。账号下所有已登录的设备都会被退出。",
+      "newPassword": "新密码",
+      "submit": "保存密码",
+      "doneTitle": "密码已更改",
+      "done": "请使用新密码登录。其他所有会话均已结束。",
+      "invalid": "此链接无效、已被使用或已过期。",
+      "requestNew": "重新获取链接"
+    },
+    "device": {
+      "title": "确认此设备",
+      "description": "我们已向 {{email}} 发送六位验证码。输入验证码即可在此设备上完成登录。",
+      "code": "验证码",
+      "submit": "确认",
+      "resend": "重新发送验证码",
+      "resent": "新的验证码已发送。",
+      "linkUsed": "我已通过链接确认",
+      "back": "使用其他账号",
+      "invalidCode": "验证码不正确。请查看最新邮件后重试。",
+      "expired": "验证码已过期或尝试次数已用完。请重新登录以获取新的验证码。",
+      "linkTitle": "正在确认设备",
+      "linkWorking": "正在检查链接…",
+      "approvedTitle": "设备已确认",
+      "approved": "请回到正在登录的标签页，重新登录。",
+      "linkExpired": "此链接无效、已被使用或已过期。请重新登录以获取新的链接。"
+    },
+    "verifyEmail": {
+      "title": "验证邮箱",
+      "description": "我们已向 {{email}} 发送了六位数验证码。输入验证码即可完成账号创建。",
+      "submit": "验证邮箱",
+      "back": "返回注册",
+      "resendWait": "每分钟只能发送一次新验证码。请先检查收件箱和垃圾邮件文件夹。"
+    },
+    "fieldErrors": {
+      "emailInvalid": "请输入有效的邮箱地址，例如 name@example.com。",
+      "emailUndeliverable": "该邮箱域名无法接收邮件，请检查地址是否有误。",
+      "usernameInvalid": "3–32 个字符：拉丁字母、数字、_ 或 -。",
+      "passwordTooShort": "至少 8 个字符。",
+      "passwordTooLong": "最多 128 个字符。",
+      "passwordTooCommon": "这是最常见的密码之一，请换一个不易猜到的密码。",
+      "passwordMatchesIdentity": "密码不能包含你的邮箱或用户名。",
+      "passwordTooSimple": "密码过于简单：请使用更多样的字符，避免重复或连续字符。"
     }
   },
   "language": {

@@ -151,6 +151,9 @@ model User {
   role         UserRole @default(USER)
   blockedAt    DateTime? @db.Timestamptz(3)
   blockedReason String? @db.VarChar(500)
+  /// When the owner proved the address with an emailed code; null blocks sign-in while account email is on.
+  /// Accounts that existed before verification were marked verified by the migration.
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
   /// A moderator's chat restriction: no room chat or private messages until then.
   chatMutedUntil DateTime? @db.Timestamptz(3)
   chatMuteReason String?   @db.VarChar(500)
@@ -182,6 +185,10 @@ model User {
   lostMatches       Match[]            @relation("MatchLoser")
   matchActions      MatchAction[]      @relation("MatchActionActor")
   authSessions      AuthSession[]
+  devices           UserDevice[]
+  loginChallenges   LoginChallenge[]
+  passwordResetTokens PasswordResetToken[]
+  emailVerificationCodes EmailVerificationCode[]
   essenceTransactions EssenceTransaction[]
   ownedCosmetics    OwnedCosmetic[]
   dailyTaskRerolls  DailyTaskReroll[]
@@ -290,10 +297,67 @@ model AuthSession {
   createdAt        DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The browser this session was issued to; null for sessions older than device tracking.
+  deviceId         String?   @db.Uuid
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device UserDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([deviceId])
+}
+
+/// A browser seen signing in to an account. The browser keeps a random id in the HttpOnly
+/// fate_device cookie; only its SHA-256 is stored. One browser has one row per account.
+model UserDevice {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @db.Char(64)
+  userAgent   String?   @db.VarChar(400)
+  /// Set once the account owner confirmed this browser (email code, link, or an existing session).
+  trustedAt   DateTime? @db.Timestamptz(3)
+  firstSeenAt DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions   AuthSession[]
+  challenges LoginChallenge[]
+
+  @@unique([userId, tokenHash])
+}
+
+/// A sign-in from an untrusted browser, waiting for the emailed code or link.
+/// codeHash is an HMAC of the six digits; linkTokenHash is a SHA-256 of the link token.
+model LoginChallenge {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @db.Uuid
+  deviceId      String    @db.Uuid
+  codeHash      String    @db.Char(64)
+  linkTokenHash String    @unique @db.Char(64)
+  attempts      Int       @default(0)
+  expiresAt     DateTime  @db.Timestamptz(3)
+  consumedAt    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device UserDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// A single-use password reset link; only the SHA-256 of its token is stored.
+model PasswordResetToken {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model Profile {
@@ -597,4 +661,19 @@ model RatingHistory {
   @@index([userId, gameMode, createdAt])
   @@index([matchId])
   @@index([opponentUserId])
+}
+
+/// A six-digit code proving a new account owns its email address. codeHash is an HMAC.
+model EmailVerificationCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @db.Uuid
+  codeHash   String    @db.Char(64)
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

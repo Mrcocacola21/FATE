@@ -1366,7 +1366,22 @@
     "cropReset": "Redefinir",
     "cropPickAnother": "Outra imagem",
     "cropBack": "Voltar",
-    "cropApply": "Aplicar"
+    "cropApply": "Aplicar",
+    "security": {
+      "title": "Segurança",
+      "devices": "Dispositivos confiáveis",
+      "devicesHelp": "Navegadores que confirmaram um login. Remover um desconecta esse navegador, e na próxima vez ele precisará de um código por e-mail.",
+      "current": "Este dispositivo",
+      "lastSeen": "Ativo por último {{date}}",
+      "unknownDevice": "Navegador desconhecido",
+      "remove": "Remover",
+      "empty": "Nenhum dispositivo confiável ainda.",
+      "loadError": "Não foi possível carregar seus dispositivos.",
+      "signOutAll": "Sair de todos os lugares",
+      "signOutAllHelp": "Encerra todas as sessões desta conta, incluindo esta.",
+      "signOutAllConfirm": "Sair em todos os dispositivos? Você também terá que entrar de novo aqui.",
+      "signOutAllDone": "Você saiu em todos os lugares."
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "O servidor está indisponível. Tente novamente.",
       "logoutFailed": "Você saiu nesta página. O servidor não confirmou a saída; tente novamente antes de recarregar.",
       "inProgress": "Aguarde a solicitação atual terminar.",
-      "fallback": "Não foi possível concluir a solicitação. Tente novamente."
+      "fallback": "Não foi possível concluir a solicitação. Tente novamente.",
+      "mailUnavailable": "Não foi possível enviar o e-mail. Tente mais tarde."
     },
     "loading": {
       "scroll": "Desenrolando o pergaminho",
@@ -1412,6 +1428,59 @@
       "figuresNote": "Emblemas e heróis",
       "candles": "Acendendo as velas",
       "candlesNote": "Só mais um instante e o livro se abre"
+    },
+    "forgotLink": "Esqueceu a senha?",
+    "forgot": {
+      "title": "Recuperar acesso",
+      "description": "Digite o e-mail da sua conta e enviaremos um link para criar uma nova senha.",
+      "submit": "Enviar link",
+      "sentTitle": "Confira seu e-mail",
+      "sent": "Se alguma conta usa este endereço, um link para criar uma nova senha está a caminho. Ele funciona uma vez, por 30 minutos.",
+      "back": "Voltar ao login"
+    },
+    "reset": {
+      "title": "Nova senha",
+      "description": "Escolha uma nova senha. Todos os dispositivos conectados à conta serão desconectados.",
+      "newPassword": "Nova senha",
+      "submit": "Salvar senha",
+      "doneTitle": "Senha alterada",
+      "done": "Entre com sua nova senha. Todas as outras sessões foram encerradas.",
+      "invalid": "Este link é inválido, já foi usado ou expirou.",
+      "requestNew": "Pedir um novo link"
+    },
+    "device": {
+      "title": "Confirme este dispositivo",
+      "description": "Enviamos um código de seis dígitos para {{email}}. Digite-o para concluir o login neste dispositivo.",
+      "code": "Código",
+      "submit": "Confirmar",
+      "resend": "Enviar novo código",
+      "resent": "Um novo código está a caminho.",
+      "linkUsed": "Já confirmei pelo link",
+      "back": "Usar outra conta",
+      "invalidCode": "Esse código não está certo. Confira o e-mail mais recente e tente de novo.",
+      "expired": "Este código expirou ou as tentativas acabaram. Entre de novo para receber outro.",
+      "linkTitle": "Confirmando o dispositivo",
+      "linkWorking": "Verificando o link…",
+      "approvedTitle": "Dispositivo confirmado",
+      "approved": "Volte à aba em que você estava entrando e entre de novo.",
+      "linkExpired": "Este link é inválido, já foi usado ou expirou. Entre de novo para receber outro."
+    },
+    "verifyEmail": {
+      "title": "Confirme seu e-mail",
+      "description": "Enviamos um código de seis dígitos para {{email}}. Digite-o para concluir a criação da conta.",
+      "submit": "Confirmar e-mail",
+      "back": "Voltar ao cadastro",
+      "resendWait": "Um novo código pode ser enviado uma vez por minuto. Confira antes a caixa de entrada e o spam."
+    },
+    "fieldErrors": {
+      "emailInvalid": "Digite um e-mail válido, como name@example.com.",
+      "emailUndeliverable": "Este domínio não pode receber e-mails. Verifique se há erros no endereço.",
+      "usernameInvalid": "De 3 a 32 caracteres: letras latinas, números, _ ou -.",
+      "passwordTooShort": "Use pelo menos 8 caracteres.",
+      "passwordTooLong": "Use no máximo 128 caracteres.",
+      "passwordTooCommon": "Esta senha é uma das mais comuns. Escolha algo menos previsível.",
+      "passwordMatchesIdentity": "A senha não pode conter seu e-mail nem seu nome de usuário.",
+      "passwordTooSimple": "A senha é simples demais: use caracteres mais variados, sem repetições ou sequências."
     }
   },
   "language": {

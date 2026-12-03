@@ -1357,3 +1357,60 @@
 .auth-stage[data-loading] .auth-book__copy {
   visibility: hidden;
 }
+
+/* Account email steps (forgot password, emailed code, new password) on the cover. */
+.auth-cover__plate .auth-cover__forgot {
+  justify-self: end;
+  margin-top: -4px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+/* The emailed code: six wide-set figures, centred, like the number on a seal. */
+.auth-cover__plate .field-control.auth-code-input {
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 0.55em;
+  padding-inline-start: 0.55em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.auth-cover__plate [role="status"] {
+  color: #9a938a;
+  font-style: italic;
+}
+/* Secondary steps under a form: quiet gilt links, wrapping on narrow covers. */
+.auth-cover__aside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+}
+.auth-cover__aside button {
+  color: #debe84;
+  text-underline-offset: 3px;
+}
+.auth-cover__aside button:disabled {
+  opacity: 0.55;
+}
+.auth-cover__plate a.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3ece0;
+  text-decoration: none;
+}
+:root:not(.dark) .auth-cover__plate [role="status"] {
+  color: #5e4a34;
+}
+:root:not(.dark) .auth-cover__aside button {
+  color: #6a1a2a;
+}
+/* A sign-up refusal sits under its own field, in the help line's hand. */
+.auth-cover__plate .auth-field-error {
+  margin-top: 6px;
+  font-family: var(--grim-serif);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}

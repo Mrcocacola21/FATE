@@ -1366,7 +1366,22 @@
     "cropReset": "Réinitialiser",
     "cropPickAnother": "Autre image",
     "cropBack": "Retour",
-    "cropApply": "Appliquer"
+    "cropApply": "Appliquer",
+    "security": {
+      "title": "Sécurité",
+      "devices": "Appareils de confiance",
+      "devicesHelp": "Navigateurs qui ont confirmé une connexion. En retirer un le déconnecte ; la prochaine fois, il lui faudra un code par e-mail.",
+      "current": "Cet appareil",
+      "lastSeen": "Dernière activité {{date}}",
+      "unknownDevice": "Navigateur inconnu",
+      "remove": "Retirer",
+      "empty": "Aucun appareil de confiance pour l’instant.",
+      "loadError": "Impossible de charger tes appareils.",
+      "signOutAll": "Se déconnecter partout",
+      "signOutAllHelp": "Ferme toutes les sessions de ce compte, y compris celle-ci.",
+      "signOutAllConfirm": "Se déconnecter sur tous les appareils ? Il faudra aussi te reconnecter ici.",
+      "signOutAllDone": "Déconnecté partout."
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "Le serveur est indisponible. Veuillez réessayer.",
       "logoutFailed": "Déconnecté sur cette page. Le serveur n'a pas pu confirmer la déconnexion ; réessayez avant de recharger.",
       "inProgress": "Veuillez patienter jusqu'à la fin de la requête en cours.",
-      "fallback": "Impossible de terminer la demande. Veuillez réessayer."
+      "fallback": "Impossible de terminer la demande. Veuillez réessayer.",
+      "mailUnavailable": "L’e-mail n’a pas pu être envoyé. Réessaie plus tard."
     },
     "loading": {
       "scroll": "Déroulement du parchemin",
@@ -1412,6 +1428,59 @@
       "figuresNote": "Emblèmes et héros",
       "candles": "Allumage des bougies",
       "candlesNote": "Encore un instant et le livre s’ouvre"
+    },
+    "forgotLink": "Mot de passe oublié ?",
+    "forgot": {
+      "title": "Retrouver l’accès",
+      "description": "Saisis l’e-mail de ton compte et nous t’enverrons un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "sentTitle": "Consulte tes e-mails",
+      "sent": "Si un compte utilise cette adresse, un lien pour choisir un nouveau mot de passe est en route. Il fonctionne une fois, pendant 30 minutes.",
+      "back": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "description": "Choisis un nouveau mot de passe. Tous les appareils connectés au compte seront déconnectés.",
+      "newPassword": "Nouveau mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "doneTitle": "Mot de passe modifié",
+      "done": "Connecte-toi avec ton nouveau mot de passe. Toutes les autres sessions ont été fermées.",
+      "invalid": "Ce lien est invalide, déjà utilisé ou expiré.",
+      "requestNew": "Demander un nouveau lien"
+    },
+    "device": {
+      "title": "Confirme cet appareil",
+      "description": "Nous avons envoyé un code à six chiffres à {{email}}. Saisis-le pour terminer la connexion sur cet appareil.",
+      "code": "Code",
+      "submit": "Confirmer",
+      "resend": "Envoyer un nouveau code",
+      "resent": "Un nouveau code est en route.",
+      "linkUsed": "J’ai confirmé par le lien",
+      "back": "Utiliser un autre compte",
+      "invalidCode": "Ce code n’est pas bon. Vérifie le dernier e-mail et réessaie.",
+      "expired": "Ce code a expiré ou les essais sont épuisés. Reconnecte-toi pour en recevoir un nouveau.",
+      "linkTitle": "Confirmation de l’appareil",
+      "linkWorking": "Vérification du lien…",
+      "approvedTitle": "Appareil confirmé",
+      "approved": "Retourne à l’onglet où tu te connectais et connecte-toi à nouveau.",
+      "linkExpired": "Ce lien est invalide, déjà utilisé ou expiré. Reconnecte-toi pour en recevoir un nouveau."
+    },
+    "verifyEmail": {
+      "title": "Confirme ton e-mail",
+      "description": "Nous avons envoyé un code à six chiffres à {{email}}. Saisis-le pour terminer la création de ton compte.",
+      "submit": "Confirmer l’e-mail",
+      "back": "Retour à l’inscription",
+      "resendWait": "Un nouveau code peut être envoyé une fois par minute. Vérifie d’abord ta boîte de réception et tes spams."
+    },
+    "fieldErrors": {
+      "emailInvalid": "Saisis une adresse e-mail valide, par exemple name@example.com.",
+      "emailUndeliverable": "Ce domaine ne peut pas recevoir d’e-mails. Vérifie l’adresse.",
+      "usernameInvalid": "3 à 32 caractères : lettres latines, chiffres, _ ou -.",
+      "passwordTooShort": "Au moins 8 caractères.",
+      "passwordTooLong": "128 caractères au maximum.",
+      "passwordTooCommon": "Ce mot de passe fait partie des plus courants. Choisis quelque chose de moins prévisible.",
+      "passwordMatchesIdentity": "Le mot de passe ne doit contenir ni ton e-mail ni ton nom d’utilisateur.",
+      "passwordTooSimple": "Le mot de passe est trop simple : varie davantage les caractères, sans répétitions ni suites."
     }
   },
   "language": {

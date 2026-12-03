@@ -1,10 +1,14 @@
 import type { AuthStore } from "../auth/createAuthStore";
 import { ApiError, type ApiClient, type Decoder } from "./client";
 
+/** The only auth endpoints that take a Bearer token; the rest work from the refresh cookie. */
+const bearerAuthRoutes = /^\/api\/auth\/(me|devices(\/[^/]+)?|sessions\/revoke-all)$/;
+
 export function createAuthenticatedClient(client: ApiClient, store: AuthStore) {
   return {
     async request<T>(path: string, decode: Decoder<T>, options: RequestInit = {}): Promise<T> {
-      if (path.split("?")[0].startsWith("/api/auth/") && path.split("?")[0] !== "/api/auth/me") {
+      const route = path.split("?")[0];
+      if (route.startsWith("/api/auth/") && !bearerAuthRoutes.test(route)) {
         throw new ApiError("INVALID_REQUEST");
       }
       await store.getState().initializeSession();

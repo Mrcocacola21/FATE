@@ -7,6 +7,7 @@ export interface CreateAuthSessionInput {
   userId: string;
   refreshTokenHash: string;
   expiresAt: Date;
+  deviceId?: string | null;
 }
 
 export class AuthSessionRepository {
@@ -53,5 +54,18 @@ export class AuthSessionRepository {
       where: { id, userId, revokedAt: null },
       data: { revokedAt: now },
     });
+  }
+
+  async bindDevice(id: string, userId: string, deviceId: string): Promise<void> {
+    await this.database.authSession.updateMany({ where: { id, userId }, data: { deviceId } });
+  }
+
+  /** Ends every refresh session of the account; returns how many were still active. */
+  async revokeAll(userId: string, now: Date): Promise<number> {
+    const result = await this.database.authSession.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+    return result.count;
   }
 }

@@ -29,9 +29,26 @@ export interface AccountCredentials extends AccessCredentials {
   user: AuthUser;
 }
 
+/** A correct password from a browser the account has not trusted yet: a code was emailed. */
+export interface LoginVerification {
+  challengeId: string;
+  /** Masked, e.g. pl****@example.com. */
+  email: string;
+  expiresIn: number;
+}
+export type LoginResult =
+  | AccountCredentials
+  | { verification: LoginVerification }
+  | { emailVerification: LoginVerification };
+
+/** A code step on the cover: a new browser, or an account whose email is not confirmed yet. */
+export interface PendingVerification extends LoginVerification {
+  purpose: "device" | "email";
+}
+
 export interface AuthApi {
-  login(input: LoginInput): Promise<AccountCredentials>;
-  register(input: RegisterInput): Promise<AccountCredentials>;
+  login(input: LoginInput): Promise<LoginResult>;
+  register(input: RegisterInput): Promise<LoginResult>;
   refresh(): Promise<AccessCredentials>;
   logout(): Promise<void>;
   getMe(token: string): Promise<AuthUser>;

@@ -1,6 +1,14 @@
 import { createStore } from "zustand/vanilla";
 import { ApiError } from "../api/client";
-import type { AuthApi, AuthUser, LoginInput, RegisterInput } from "./types";
+import type {
+  AccountCredentials,
+  AuthApi,
+  AuthUser,
+  LoginInput,
+  LoginResult,
+  PendingVerification,
+  RegisterInput,
+} from "./types";
 import { type AuthLock, withAuthLock } from "./refreshLock";
 
 export interface AuthState {
@@ -14,8 +22,15 @@ export interface AuthState {
   initializeSession(): Promise<void>;
   refreshSession(): Promise<string>;
   getValidAccessToken(): Promise<string | null>;
-  login(input: LoginInput): Promise<void>;
-  register(input: RegisterInput): Promise<void>;
+  /**
+   * Resolves with an emailed-code step when this browser is new to the account ("device") or
+   * the account's email is not confirmed yet ("email"); null once signed in.
+   */
+  login(input: LoginInput): Promise<PendingVerification | null>;
+  /** With account email on, a new account first confirms its address with an emailed code. */
+  register(input: RegisterInput): Promise<PendingVerification | null>;
+  /** Signs in with credentials obtained another way (an emailed code or link). */
+  completeSignIn(request: () => Promise<AccountCredentials>): Promise<void>;
   logout(): Promise<void>;
   clearSession(): void;
 }
@@ -24,7 +39,7 @@ export function createAuthStore(api: AuthApi, lock: AuthLock = withAuthLock) {
   let version = 0;
   let refreshFlight: Promise<string> | null = null;
   let initialization: Promise<void> | null = null;
-  let mutation: Promise<void> | null = null;
+  let mutation: Promise<unknown> | null = null;
   const store = createStore<AuthState>()((set, get) => {
     const clear = () => {
       version++;
@@ -101,17 +116,20 @@ export function createAuthStore(api: AuthApi, lock: AuthLock = withAuthLock) {
     };
     const signIn = (
       kind: "login" | "register",
-      input: LoginInput | RegisterInput,
-    ): Promise<void> => {
+      request: () => Promise<LoginResult>,
+    ): Promise<PendingVerification | null> => {
       if (mutation) return Promise.reject(new ApiError("REQUEST_IN_PROGRESS"));
       const expected = ++version;
       refreshFlight = null;
       set({ operation: kind, error: null });
       const flight = lock(async () => {
         isCurrent(expected);
-        const result =
-          kind === "login" ? await api.login(input) : await api.register(input as RegisterInput);
+        const result = await request();
         isCurrent(expected);
+        if ("verification" in result)
+          return { ...result.verification, purpose: "device" as const };
+        if ("emailVerification" in result)
+          return { ...result.emailVerification, purpose: "email" as const };
         set({
           accessToken: result.accessToken,
           accessTokenExpiresAt: Date.now() + result.accessTokenExpiresIn * 1000,
@@ -120,6 +138,7 @@ export function createAuthStore(api: AuthApi, lock: AuthLock = withAuthLock) {
           initialized: true,
           error: null,
         });
+        return null;
       }).finally(() => {
         if (mutation === flight) {
           mutation = null;
@@ -130,7 +149,7 @@ export function createAuthStore(api: AuthApi, lock: AuthLock = withAuthLock) {
       return flight;
     };
     const logout = (): Promise<void> => {
-      if (get().operation === "logout" && mutation) return mutation;
+      if (get().operation === "logout" && mutation) return mutation.then(() => undefined);
       clear();
       const expected = version;
       set({ operation: "logout" });
@@ -166,8 +185,9 @@ export function createAuthStore(api: AuthApi, lock: AuthLock = withAuthLock) {
           return state.accessToken;
         return refreshSession();
       },
-      login: (input) => signIn("login", input),
-      register: (input) => signIn("register", input),
+      login: (input) => signIn("login", () => api.login(input)),
+      register: (input) => signIn("register", () => api.register(input)),
+      completeSignIn: (request) => signIn("login", request).then(() => undefined),
       logout,
       clearSession: clear,
     };

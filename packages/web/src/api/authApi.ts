@@ -1,4 +1,11 @@
-import type { AccessCredentials, AccountCredentials, AuthApi, AuthUser } from "../auth/types";
+import type {
+  AccessCredentials,
+  AccountCredentials,
+  AuthApi,
+  AuthUser,
+  LoginResult,
+  LoginVerification,
+} from "../auth/types";
 import { ApiError, type ApiClient, isRecord } from "./client";
 
 function user(value: unknown): AuthUser {
@@ -44,6 +51,33 @@ function accountCredentials(value: unknown): AccountCredentials {
   return { ...credentials(value), user: user(value.user) };
 }
 
+function verification(value: unknown): LoginVerification {
+  if (
+    !isRecord(value) ||
+    typeof value.challengeId !== "string" ||
+    typeof value.email !== "string" ||
+    typeof value.expiresIn !== "number"
+  )
+    throw new ApiError("INVALID_RESPONSE");
+  return { challengeId: value.challengeId, email: value.email, expiresIn: value.expiresIn };
+}
+
+export function parseLoginResult(value: unknown): LoginResult {
+  if (isRecord(value) && "verification" in value)
+    return { verification: verification(value.verification) };
+  if (isRecord(value) && "emailVerification" in value)
+    return { emailVerification: verification(value.emailVerification) };
+  return accountCredentials(value);
+}
+
+export function parseDeviceApproval(value: unknown): AccountCredentials | { approved: true } {
+  if (isRecord(value) && value.approved === true && !("accessToken" in value))
+    return { approved: true };
+  return accountCredentials(value);
+}
+
+export { accountCredentials as parseAccountCredentials };
+
 export function parseCurrentUser(value: unknown): AuthUser {
   if (!isRecord(value)) throw new ApiError("INVALID_RESPONSE");
   return user(value.user);
@@ -52,12 +86,12 @@ export function parseCurrentUser(value: unknown): AuthUser {
 export function createAuthApi(client: ApiClient): AuthApi {
   return {
     login: (input) =>
-      client.request("/api/auth/login", accountCredentials, {
+      client.request("/api/auth/login", parseLoginResult, {
         method: "POST",
         body: JSON.stringify(input),
       }),
     register: (input) =>
-      client.request("/api/auth/register", accountCredentials, {
+      client.request("/api/auth/register", parseLoginResult, {
         method: "POST",
         body: JSON.stringify(input),
       }),
