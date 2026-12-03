@@ -15,6 +15,7 @@ import {
   attachArmy,
   createEmptyGame,
   type DraftState,
+  type GameEvent,
   type GameState,
   type SeededRngState,
   type HeroSelection,
@@ -47,6 +48,8 @@ export interface ReconstructedMatchState {
   verification: "not_checked" | "checkpoint_matched" | "checkpoint_loaded" | "no_final_checkpoint";
 }
 type MatchReader = Pick<MatchRepository, "findById">;
+/** Sees each accepted command once, with the authoritative state after it and its events. */
+export type AcceptedActionObserver = (revision: number, state: GameState, events: GameEvent[]) => void;
 type ActionReader = Pick<MatchActionRepository, "findInRevisionRange">;
 type SnapshotReader = Pick<MatchSnapshotService, "loadSnapshot" | "loadLatestSnapshotAtOrBefore"> &
   Partial<Pick<MatchSnapshotService, "loadLatestCompatibleSnapshotAtOrBefore">>;
@@ -77,6 +80,18 @@ export class ReplayService {
       const match = await this.loadMatch(matchId);
       const target = this.finalRevision(match);
       return this.reconstruct(match, target, false);
+    });
+  }
+
+  /**
+   * A finished match replayed from revision zero, reporting every accepted command to the
+   * observer. Snapshots never carry events, so this cannot start from a checkpoint.
+   */
+  async replayAcceptedActions(matchId: string, observe: AcceptedActionObserver) {
+    return this.guard(matchId, async () => {
+      const match = await this.loadMatch(matchId);
+      const target = this.finalRevision(match);
+      return this.reconstruct(match, target, true, false, observe);
     });
   }
 
@@ -154,6 +169,7 @@ export class ReplayService {
     target: number,
     fromInitial: boolean,
     recovery = false,
+    observe?: AcceptedActionObserver,
   ): Promise<ReconstructedMatchState> {
     const snapshot = fromInitial
       ? null
@@ -319,6 +335,7 @@ export class ReplayService {
           if (result.rejectionReason || (result.state === previous && result.events.length === 0))
             throw new Error();
           state = withAcceptedRevision(previous, result.state, row.revision);
+          observe?.(row.revision, state, result.events);
         }
       } catch (error) {
         if (error instanceof ReplayError) throw error;

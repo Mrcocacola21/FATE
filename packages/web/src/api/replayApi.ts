@@ -5,6 +5,8 @@ import { ApiError, isRecord, type ApiClient } from "./client";
 import type {
   ReplayDraft,
   ReplayDraftEvent,
+  ReplayEvent,
+  ReplayEventsResponse,
   ReplayMetadata,
   ReplayStateResponse,
   ReplayTimelineEntry,
@@ -104,6 +106,7 @@ export function parseReplayMetadata(value: unknown): ReplayMetadata {
       username: nullableString(p.username),
       avatarUrl: nullableString(p.avatarUrl),
       figureFrame: isFigureFrameId(p.figureFrame) ? p.figureFrame : null,
+      ...(p.dice !== undefined ? { dice: typeof p.dice === "string" ? p.dice : null } : {}),
       outcome: p.outcome === null ? null : choice(p.outcome, ["WIN", "LOSS", "DRAW"] as const),
     };
   });
@@ -221,6 +224,36 @@ export function parseReplayState(value: unknown): ReplayStateResponse {
     action: v.action === null ? null : timeline(v.action),
   };
 }
+/** Shape checks only: the presentation pipeline reads events as the live client does. */
+export function parseReplayEvents(value: unknown): ReplayEventsResponse {
+  const v = record(value);
+  if (!Array.isArray(v.revisions)) return fail();
+  let previous = 0;
+  const revisions = v.revisions.map((item: unknown) => {
+    const r = record(item);
+    const revision = integer(r.revision);
+    if (revision <= previous || !Array.isArray(r.events)) return fail();
+    previous = revision;
+    const events = r.events.map((event: unknown) => {
+      const e = record(event);
+      string(e.type);
+      string(e.eventId);
+      return e as unknown as ReplayEvent;
+    });
+    return { revision, events };
+  });
+  const units = (Array.isArray(v.units) ? v.units : []).map((value: unknown) => {
+    const u = record(value);
+    return {
+      id: string(u.id),
+      owner: seat(u.owner),
+      class: choice(u.class, unitClasses),
+      ...(typeof u.heroId === "string" ? { heroId: u.heroId } : {}),
+      ...(typeof u.figureId === "string" ? { figureId: u.figureId } : {}),
+    };
+  });
+  return { matchId: string(v.matchId), revisions, units };
+}
 export function createReplayApi(client: ApiClient) {
   return {
     async getMetadata(id: string, signal?: AbortSignal) {
@@ -239,6 +272,15 @@ export function createReplayApi(client: ApiClient) {
         { signal },
       );
       if (response.matchId !== id || response.revision !== revision) return fail();
+      return response;
+    },
+    async getEvents(id: string, signal?: AbortSignal) {
+      const response = await client.request(
+        `/api/matches/${encodeURIComponent(id)}/replay/events`,
+        parseReplayEvents,
+        { signal },
+      );
+      if (response.matchId !== id) return fail();
       return response;
     },
   };

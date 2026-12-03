@@ -3482,6 +3482,20 @@
     "checking": "다시 보기 가능 여부를 확인하는 중…",
     "invalidRevision": "이 경기의 타임라인에서 리비전을 고르세요.",
     "retry": "다시 시도",
+    "player": {
+      "play": "재생",
+      "pause": "일시정지",
+      "speed": "속도",
+      "effects": "효과",
+      "chronicle": "연대기",
+      "setup": "준비",
+      "round": "라운드 {{round}}",
+      "roundTurn": "라운드 {{round}} · 턴 {{turn}}",
+      "step": "행동 {{index}} / {{total}}",
+      "noEvents": "아직 보드에서 아무 일도 일어나지 않았습니다.",
+      "eventsUnavailable": "주사위와 효과를 불러오지 못했습니다. 위치는 계속 표시됩니다.",
+      "spaceShortcut": "Space 재생 / 일시정지"
+    },
     "draft": {
       "title": "드래프트",
       "step": "{{total}}단계 중 {{step}}단계",

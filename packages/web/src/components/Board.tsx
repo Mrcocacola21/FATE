@@ -1,6 +1,7 @@
 import type { Coord, PapyrusLineAxis, PlayerId, PlayerView, UnitClass, UnitState } from "rules";
 import { FOREST_AURA_RADIUS, getMaxHp } from "../rulesHints";
 import type { FC, ReactNode } from "react";
+import { useEffect } from "react";
 import { HpBar } from "./HpBar";
 import {
   getBoardMarkerAsset,
@@ -13,7 +14,7 @@ import { getClassLabel, getHeroDisplayName } from "../i18n/displayMetadata";
 import { BoardEffectsLayer } from "../game/effects/BoardEffectsLayer";
 import { useBoardEffects } from "../game/effects/useBoardEffects";
 import { useVisualResolution } from "../game/effects/useVisualResolution";
-import { CombatRollFeedback } from "../game/effects/CombatRollFeedback";
+import { CombatRollFeedback, type RollIdentity } from "../game/effects/CombatRollFeedback";
 import { useCombatExchange } from "../game/effects/useCombatExchange";
 import { isGameplayProjectedUnit } from "../game/effects/combatPlayback";
 import { cellToBoardPoint } from "../features/vfx/vfxGeometry";
@@ -80,6 +81,10 @@ interface BoardProps {
   onEventBatchesConsumed?: (batches: BoardEventBatch[]) => void;
   onReplayReady?: (batch: BoardEventBatch) => void;
   effectSessionKey?: string | null;
+  /** Told whenever battle effects start or finish playing; the replay paces itself on it. */
+  onPresentationActiveChange?: (active: boolean) => void;
+  /** Who rolls with what, for boards outside a live room (the replay). */
+  rollIdentity?: RollIdentity;
   previewLines?: readonly BoardPreviewLine[];
   /** A small label pinned above a cell, e.g. who the hovered preview would hit. */
   cellCallout?: { coord: Coord; content: ReactNode } | null;
@@ -231,6 +236,8 @@ export const Board: FC<BoardProps> = ({
   onEventBatchesConsumed,
   onReplayReady,
   effectSessionKey = null,
+  onPresentationActiveChange,
+  rollIdentity,
   previewLines = [],
   previewVfx,
   previewReducedMotion,
@@ -293,6 +300,10 @@ export const Board: FC<BoardProps> = ({
     enabled: presentationEnabled,
     sessionKey: effectSessionKey,
   });
+  const presentationActive = !!visualResolution.batch || !!combatExchange.display;
+  useEffect(() => {
+    onPresentationActiveChange?.(presentationActive);
+  }, [presentationActive, onPresentationActiveChange]);
   const labelFontSize = Math.max(10, Math.round(cellSize * 0.22));
   const pieceFontSize = Math.max(10, Math.round(cellSize * 0.24));
   const markerFontSize = Math.max(8, Math.round(cellSize * 0.18));
@@ -1107,7 +1118,12 @@ export const Board: FC<BoardProps> = ({
             </div>
           ) : null}
           {rows}
-          <CombatRollFeedback cue={combatExchange.display} t={t} playerId={playerId} />
+          <CombatRollFeedback
+            cue={combatExchange.display}
+            t={t}
+            playerId={playerId}
+            identity={rollIdentity}
+          />
           {cellCallout
             ? (() => {
                 const point = cellToBoardPoint(cellCallout.coord, size, cellSize, isFlipped);

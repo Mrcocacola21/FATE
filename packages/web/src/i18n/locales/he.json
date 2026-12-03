@@ -3482,6 +3482,20 @@
     "checking": "בודק זמינות הילוך חוזר…",
     "invalidRevision": "בחרו גרסה מציר הזמן של המשחק.",
     "retry": "נסו שוב",
+    "player": {
+      "play": "הפעלה",
+      "pause": "השהיה",
+      "speed": "מהירות",
+      "effects": "אפקטים",
+      "chronicle": "כרוניקה",
+      "setup": "הכנה",
+      "round": "סבב {{round}}",
+      "roundTurn": "סבב {{round}} · תור {{turn}}",
+      "step": "פעולה {{index}} מתוך {{total}}",
+      "noEvents": "עדיין לא קרה דבר על הלוח.",
+      "eventsUnavailable": "לא ניתן לטעון הטלות ואפקטים; העמדות עדיין מוצגות.",
+      "spaceShortcut": "רווח הפעלה / השהיה"
+    },
     "draft": {
       "title": "דראפט",
       "step": "שלב {{step}} מתוך {{total}}",

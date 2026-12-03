@@ -10,18 +10,38 @@ import {
 } from "../matches/presentation";
 import type { ReplayMetadata } from "./types";
 
+/** The running head of the replay: who played whom, who won, and the match in brief. */
 export function ReplayHeader({ metadata }: { metadata: ReplayMetadata }) {
   const { t, language } = useI18n();
   const winner = metadata.participants.find((p) => p.seat === metadata.winnerSeat);
   const draw = metadata.participants.every((p) => p.outcome === "DRAW");
+  const [first, second] = metadata.participants;
+  const player = (p: (typeof metadata.participants)[number]) => (
+    <article
+      key={p.seat}
+      className="replay-head__player match-participant"
+      data-seat={p.seat}
+      data-outcome={p.outcome}
+    >
+      <Avatar
+        username={p.username ?? p.displayName}
+        displayName={p.displayName}
+        avatarUrl={p.avatarUrl}
+        small
+      />
+      <div className="min-w-0">
+        <h2 className="replay-head__name">{p.displayName}</h2>
+        <p className="replay-head__outcome">
+          {p.seat} · {outcomeLabel(p.outcome, t)}
+        </p>
+      </div>
+    </article>
+  );
   return (
-    <header>
-      <MatchTypeBadge matchType={metadata.matchType} />
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 id="replay-title" className="text-2xl font-bold">
-          {t("replay.title")}
-        </h1>
-        <p className="font-semibold">
+    <header className="replay-head">
+      <div className="replay-head__title">
+        <h1 id="replay-title">{t("replay.title")}</h1>
+        <p className="replay-head__result">
           {winner
             ? t("replay.winner", { name: winner.displayName })
             : draw
@@ -29,35 +49,23 @@ export function ReplayHeader({ metadata }: { metadata: ReplayMetadata }) {
               : t("matches.unknown")}
         </p>
       </div>
-      <div className="my-4 grid grid-cols-2 gap-3">
-        {metadata.participants.map((p) => (
-          <article
-            key={p.seat}
-            className="match-participant flex min-w-0 items-center gap-3 p-3"
-            data-outcome={p.outcome}
-          >
-            <Avatar
-              username={p.username ?? p.displayName}
-              displayName={p.displayName}
-              avatarUrl={p.avatarUrl}
-              small
-            />
-            <div className="min-w-0 break-words">
-              <h2 className="font-bold">{p.displayName}</h2>
-              <p className="text-sm">
-                {p.seat} · {outcomeLabel(p.outcome, t)}
-              </p>
-            </div>
-          </article>
-        ))}
+      <div className="replay-head__versus">
+        {first && player(first)}
+        <span className="replay-head__vs" aria-hidden="true">
+          ⚔
+        </span>
+        {second && player(second)}
       </div>
-      <p className="text-xs leading-5 opacity-75">
-        {modeLabel(metadata.gameMode, t)} · {formatDuration(metadata.durationMs, t)}
-        {" · "}
-        {formatDate(metadata.finishedAt, language, t)} ·{" "}
-        {finishReasonLabel(metadata.finishReason, t)}
-      </p>
-      <p className="mt-1 text-xs opacity-75">{t("replay.readOnly")}</p>
+      <div className="replay-head__facts">
+        <MatchTypeBadge matchType={metadata.matchType} />
+        <p>
+          {modeLabel(metadata.gameMode, t)} · {formatDuration(metadata.durationMs, t)}
+          {" · "}
+          {formatDate(metadata.finishedAt, language, t)} ·{" "}
+          {finishReasonLabel(metadata.finishReason, t)}
+        </p>
+        <p className="replay-head__private">{t("replay.readOnly")}</p>
+      </div>
     </header>
   );
 }

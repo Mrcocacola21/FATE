@@ -3482,6 +3482,20 @@
     "checking": "Tekrarın kullanılabilirliği kontrol ediliyor…",
     "invalidRevision": "Bu maçın zaman çizelgesinden bir revizyon seçin.",
     "retry": "Tekrar dene",
+    "player": {
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "speed": "Hız",
+      "effects": "Efektler",
+      "chronicle": "Vakayiname",
+      "setup": "Hazırlık",
+      "round": "Tur {{round}}",
+      "roundTurn": "Tur {{round}} · hamle {{turn}}",
+      "step": "Eylem {{index}} / {{total}}",
+      "noEvents": "Tahtada henüz bir şey olmadı.",
+      "eventsUnavailable": "Zarlar ve efektler yüklenemedi; konumlar yine de gösteriliyor.",
+      "spaceShortcut": "Boşluk oynat / duraklat"
+    },
     "draft": {
       "title": "Draft",
       "step": "Adım {{step}} / {{total}}",

@@ -1217,25 +1217,39 @@ Errors use the existing `{ error: { code, message } }` envelope: 401 `UNAUTHORIZ
 (match id)/`INVALID_REPLAY_REVISION`, 500 `REPLAY_INTEGRITY_ERROR`, or sanitized 503 `REPLAY_UNAVAILABLE`.
 Corrupt or unsupported history never yields a replacement guessed board.
 
-Open `/matches/:id/replay`, or use **Watch Replay** on Match Details after its lightweight availability
-check. There is no global Replay sidebar item. The page has both historical participants, persisted
-result, a large read-only shared Board and beginning/previous/next/end/direct-revision controls.
-Previous/next and the slider use actual timeline entries; the Phase 11 journal currently requires
-contiguous revisions and treats gaps as corruption. Arrow Left/Right and Home/End work outside inputs
-and other focused controls. `?revision=N` preserves position on refresh and browser back/forward.
-Invalid URL revisions show feedback and make no state request.
+- `GET /api/matches/:id/replay/events` returns `{ matchId, revisions: [{ revision, events }], units }`:
+  every accepted action's events projected with `projectEventsForRecipient(..., "spectator")`, the same
+  projection live spectators receive, for every reader including the participants, plus the final public
+  roster for naming units. Only revisions with events are listed. The server builds it once by replaying the
+  journal and keeps an LRU of eight matches; status errors still apply before the cache.
+- Metadata participants carry `dice` (their dice cosmetic id, or null) so rolls look as they did live.
 
-React renders server-projected data only: it does not replay actions. Only the current HTTP result
-and an LRU cache of at most **five** recently viewed states are retained; there is no mass prefetch
-or server-wide all-state cache. AbortController and ignored aborted results prevent request races.
-The slider updates its local label immediately and commits after **180 ms** without further changes.
-Metadata/controls remain visible during board loading. English/Ukrainian labels and responsive board
-fit support desktop, tablet and mobile. Direct replay entry does not mount/reconnect the game runtime or read/write room tokens;
-an already running game remains mounted when navigating other pages, without replay initiating a socket.
+Open `/matches/:id/replay`, or use **Watch Replay** on Match Details after its lightweight availability
+check. There is no global Replay sidebar item. The page is a player:
+
+- **Play/pause** (Space) and speeds ½×/1×/2×/4× (remembered per browser). Playback rests on each step
+  until it is loaded and its effects are over; draft, battle and quiet steps get different base delays.
+  While playing, the next revision is read ahead.
+- A **timeline** with the draft segment, round ticks and death markers; hovering shows the round/turn and
+  what happened. It is a native range, debounced by 180 ms, so pointer, touch and keyboard share it.
+  Previous/next, Home/End and Arrow Left/Right work outside inputs.
+- The **draft** (initiative rolls with the players' dice, bans and picks) replaces the empty lobby board.
+- A **chronicle** of the match grouped by round: attacks with both sides' dice and hit/miss, abilities,
+  deaths. A line takes the replay there.
+- **Effects**: a single step forward plays its events through the live Board pipeline (VFX, SFX, the
+  combat roll overlay with the roller's name and dice), honouring the visual effects setting; seeks do not
+  replay effects. The Effects switch turns them off for the replay.
+
+`?revision=N` preserves position on refresh and browser back/forward; playback replaces the history entry
+instead of adding one per step. Invalid URL revisions show feedback and make no state request.
+
+React renders server-projected data only: it does not replay actions. Only an LRU cache of at most
+**five** recently viewed states is retained; AbortController and ignored aborted results prevent request
+races. Direct replay entry does not mount/reconnect the game runtime or read/write room tokens.
 The existing Vercel SPA fallback covers direct entry and refresh.
 
-No Phase 12 schema change or migration is required. Autoplay, speed controls, branching/export/sharing
-systems, live spectating, restart recovery, statistics and ratings are outside this replay phase.
+No schema change or migration is required. Branching/export/sharing, live spectating, statistics and
+ratings are outside the replay.
 
 ## Glicko-2 Rating (Phase 15)
 

@@ -1,6 +1,7 @@
-import { useMemo } from "react";
 import type { PlayerView, UnitState } from "rules";
 import { Board } from "../components/Board";
+import type { BoardEventBatch } from "../game/effects/types";
+import type { RollIdentity } from "../game/effects/CombatRollFeedback";
 import type { ReplayView } from "./types";
 
 /** Presentation adapter for the existing Board. Neutral placeholders have no gameplay meaning.
@@ -71,14 +72,27 @@ export function replayBoardView(state: ReplayView): PlayerView {
 }
 const ignore = () => undefined;
 export function ReplayBoard({
-  state,
+  view,
   playerFrames,
+  batches,
+  onBatchesConsumed,
+  sessionKey,
+  effects = false,
+  onPresentationActiveChange,
+  rollIdentity,
 }: {
-  state: ReplayView;
+  /** The board position, from replayBoardView. */
+  view: PlayerView;
   /** The frames the players wore in this match. */
   playerFrames?: { P1: string | null; P2: string | null };
+  /** Events of a step forward, played as in a live match. */
+  batches?: BoardEventBatch[];
+  onBatchesConsumed?: (batches: BoardEventBatch[]) => void;
+  sessionKey?: string;
+  effects?: boolean;
+  onPresentationActiveChange?: (active: boolean) => void;
+  rollIdentity?: RollIdentity;
 }) {
-  const view = useMemo(() => replayBoardView(state), [state]);
   return (
     <Board
       view={view}
@@ -88,7 +102,12 @@ export function ReplayBoard({
       highlightedCells={{}}
       disabled
       allowUnitSelection={false}
-      visualEffectsEnabled={false}
+      visualEffectsEnabled={effects}
+      eventBatches={batches}
+      onEventBatchesConsumed={onBatchesConsumed}
+      effectSessionKey={sessionKey ?? null}
+      onPresentationActiveChange={onPresentationActiveChange}
+      rollIdentity={rollIdentity}
       onSelectUnit={ignore}
       onCellClick={ignore}
       className="replay-board"

@@ -171,6 +171,9 @@
     "Relationship": {
       "$ref": "#/definitions/Relationship"
     },
+    "ReplayEvents": {
+      "$ref": "#/definitions/ReplayEvents"
+    },
     "ReplayMetadata": {
       "$ref": "#/definitions/ReplayMetadata"
     },
@@ -16421,6 +16424,99 @@
         "type"
       ]
     },
+    "ReplayEventDTO": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {},
+      "required": [
+        "eventId",
+        "type"
+      ]
+    },
+    "ReplayEvents": {
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReplayEventsRevisionsItem"
+          },
+          "description": "Revisions whose command produced at least one public event, in order."
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReplayEventsUnitsItem"
+          },
+          "description": "Who each figure is, as the public final position shows it, to name figures in events."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "revisions",
+        "units"
+      ]
+    },
+    "ReplayEventsRevisionsItem": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReplayEventDTO"
+          }
+        },
+        "revision": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "revision"
+      ]
+    },
+    "ReplayEventsUnitsItem": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": "string"
+        },
+        "figureId": {
+          "type": "string"
+        },
+        "heroId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string",
+          "enum": [
+            "P1",
+            "P2"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "id",
+        "owner"
+      ]
+    },
     "ReplayMetadata": {
       "type": "object",
       "properties": {
@@ -16562,6 +16658,55 @@
             }
           ]
         },
+        "dice": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "blood-iron"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "moonsilver"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "bone"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "obsidian"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "amber"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "runestone"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "crimson-veins"
+              ]
+            }
+          ]
+        },
         "displayName": {
           "type": "string"
         },
@@ -16664,6 +16809,7 @@
       "additionalProperties": false,
       "required": [
         "avatarUrl",
+        "dice",
         "displayName",
         "figureFrame",
         "outcome",

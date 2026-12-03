@@ -10,20 +10,31 @@ import { useGameStore } from "../../store";
 import { getMinimalPlayerName } from "../components/MinimalBattleStatus";
 import { Die } from "../../cosmetics/Die";
 
+/** Names and dice of the two players, when they do not come from a live room. */
+export interface RollIdentity {
+  names: Record<PlayerId, string>;
+  dice: Record<PlayerId, string | null | undefined>;
+}
+
 /** Displays only projected rollResolved evidence. Never guesses an outcome. */
 export function CombatRollFeedback({
   cue,
   t,
   playerId = null,
+  identity,
 }: {
   cue: CombatRollDisplay | null;
   t: Translate;
   playerId?: PlayerId | null;
+  identity?: RollIdentity;
 }) {
   const dock = useRollDockAnchor(!!cue);
   const roomMeta = useGameStore((state) => state.roomMeta);
   if (!cue) return null;
-  const rollerName = (player: PlayerId) => getMinimalPlayerName({ roomMeta }, player, t);
+  const rollerName = (player: PlayerId) =>
+    identity?.names[player] ?? getMinimalPlayerName({ roomMeta }, player, t);
+  const diceOf = (player: PlayerId) =>
+    identity ? identity.dice[player] : roomMeta?.playerDice?.[player];
   const { roll } = cue;
   const side = combatRollSide(roll.rollKind);
   // Combat attack/defense rolls are 2d6; a lone 1d6 is always the tie-break stage, including the
@@ -95,7 +106,7 @@ export function CombatRollFeedback({
                 aria-label={t("diceResult.die", { index: index + 1, sides: evidence.sides, value })}
                 value={value}
                 sides={evidence.sides}
-                dice={roomMeta?.playerDice?.[evidence.rollerPlayerId]}
+                dice={diceOf(evidence.rollerPlayerId)}
               />
             ))}
           </div>
@@ -168,7 +179,7 @@ export function CombatRollFeedback({
                   aria-label={t("diceResult.die", { index: index + 1, sides: roll.sides, value })}
                   value={value}
                   sides={roll.sides}
-                  dice={roomMeta?.playerDice?.[roll.rollerPlayerId]}
+                  dice={diceOf(roll.rollerPlayerId)}
                 />
               ))}
             </div>

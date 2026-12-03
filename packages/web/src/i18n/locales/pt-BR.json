@@ -3482,6 +3482,20 @@
     "checking": "Verificando a disponibilidade do replay…",
     "invalidRevision": "Escolha uma revisão da linha do tempo desta partida.",
     "retry": "Tentar novamente",
+    "player": {
+      "play": "Reproduzir",
+      "pause": "Pausar",
+      "speed": "Velocidade",
+      "effects": "Efeitos",
+      "chronicle": "Crônica",
+      "setup": "Preparação",
+      "round": "Rodada {{round}}",
+      "roundTurn": "Rodada {{round}} · turno {{turn}}",
+      "step": "Ação {{index}} de {{total}}",
+      "noEvents": "Nada aconteceu no tabuleiro ainda.",
+      "eventsUnavailable": "Não foi possível carregar rolagens e efeitos; as posições continuam visíveis.",
+      "spaceShortcut": "Espaço reproduzir / pausar"
+    },
     "draft": {
       "title": "Draft",
       "step": "Etapa {{step}} de {{total}}",

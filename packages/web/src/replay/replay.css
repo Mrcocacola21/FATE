@@ -1,9 +1,50 @@
+/* The replay player: a running head, the board (or the draft) beside the chronicle, a line of
+   narration under the board and the transport at the foot. The whole page fits one screen. */
 .replay-page {
-  max-width: 1100px;
+  max-width: 1480px;
+}
+.replay-back {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: rgb(var(--fate-muted));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.replay-viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  height: calc(100dvh - 170px);
+  min-height: 520px;
+}
+.replay-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 340px);
+  gap: 12px;
+  min-height: 0;
+}
+.replay-stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.replay-board-stage,
+.replay-stage-column > .replay-draft-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.replay-stage-column > .replay-draft-stage {
+  overflow: auto;
 }
 .replay-board-stage {
-  height: clamp(310px, 57vh, 680px);
-  min-width: 0;
+  border: 1px solid rgb(var(--fate-border) / 0.45);
+  border-radius: var(--fate-radius);
+  background: rgb(var(--fate-surface));
+  padding: 6px;
 }
 .replay-loading {
   position: absolute;
@@ -14,44 +55,566 @@
   color: white;
   pointer-events: none;
 }
-.replay-button {
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-weight: 600;
-}
-.replay-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.replay-button:focus-visible,
-.replay-jump:focus-visible {
-  outline: 2px solid #c59d5f;
-  outline-offset: 3px;
-}
-.replay-jump {
-  width: 78px;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  padding: 6px;
-  background: transparent;
+.replay-notice {
+  font-size: 13px;
+  color: rgb(var(--fate-muted));
+  text-align: center;
 }
 .replay-board button:disabled {
   cursor: default;
   opacity: 1;
 }
-.replay-controls input[type="range"] {
-  accent-color: #a88547;
+
+/* Running head */
+.replay-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+.replay-head__title h1 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.replay-head__result {
+  font-size: 13px;
+  color: rgb(var(--fate-gilt));
+}
+:root:not(.dark) .replay-head__result {
+  color: rgb(var(--fate-warm));
+}
+.replay-head__versus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-inline: auto;
+}
+.replay-head__player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.replay-head__name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.replay-head__player[data-seat="P1"] .replay-head__name {
+  color: rgb(var(--fate-p1));
+}
+.replay-head__player[data-seat="P2"] .replay-head__name {
+  color: rgb(var(--fate-p2));
+}
+.replay-head__outcome {
+  font-size: 12px;
+  color: rgb(var(--fate-muted));
+}
+.replay-head__player[data-outcome="WIN"] .replay-head__outcome {
+  color: rgb(var(--fate-gilt));
+}
+:root:not(.dark) .replay-head__player[data-outcome="WIN"] .replay-head__outcome {
+  color: rgb(var(--fate-warm));
+}
+.replay-head__vs {
+  color: rgb(var(--fate-muted));
+  font-size: 14px;
+}
+.replay-head__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 10px;
+  max-width: 420px;
+  font-size: 12px;
+  color: rgb(var(--fate-muted));
+  text-align: end;
+}
+.replay-head__private {
+  width: 100%;
+  opacity: 0.75;
+}
+
+/* Narration under the board */
+.replay-narration {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid rgb(var(--fate-border) / 0.45);
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-raised));
+  font-size: 14px;
+}
+.replay-narration__rune {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  border: 1.5px solid rgb(var(--fate-gilt));
+  box-shadow: inset 0 0 0 3px rgb(var(--fate-raised)), inset 0 0 0 8px rgb(var(--fate-gilt));
+}
+.replay-narration__who {
+  flex: none;
+  font-weight: 600;
+}
+.replay-narration[data-seat="P1"] .replay-narration__who {
+  color: rgb(var(--fate-p1));
+}
+.replay-narration[data-seat="P2"] .replay-narration__who {
+  color: rgb(var(--fate-p2));
+}
+.replay-narration__what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay-narration__when {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: rgb(var(--fate-muted));
+}
+
+/* Chronicle */
+.replay-chronicle {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid rgb(var(--fate-border) / 0.45);
+  border-radius: var(--fate-radius);
+  background: rgb(var(--fate-surface));
+  overflow: hidden;
+}
+.replay-chronicle__title {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid rgb(var(--fate-border) / 0.35);
+  font-size: 13px;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: rgb(var(--fate-gilt));
+}
+:root:not(.dark) .replay-chronicle__title {
+  color: rgb(var(--fate-warm));
+}
+.replay-chronicle__empty {
+  padding: 14px 16px;
+  font-size: 13px;
+  color: rgb(var(--fate-muted));
+}
+.replay-chronicle__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+  scrollbar-width: thin;
+}
+.replay-chronicle__round {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-muted));
+}
+.replay-chronicle__round::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgb(var(--fate-border) / 0.35);
+}
+.replay-chronicle__line {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: start;
+  color: rgb(var(--fate-text) / 0.85);
+  transition: background var(--fate-micro) var(--fate-ease), opacity var(--fate-micro);
+}
+.replay-chronicle__line:hover {
+  background: rgb(var(--fate-raised));
+}
+.replay-chronicle__line[data-future="true"] {
+  opacity: 0.4;
+}
+.replay-chronicle__line[data-current="true"] {
+  background: rgb(var(--fate-gilt) / 0.12);
+  box-shadow: inset 2px 0 0 rgb(var(--fate-gilt));
+  color: rgb(var(--fate-text));
+}
+.replay-chronicle__line:focus-visible {
+  outline: 2px solid rgb(var(--fate-gilt));
+  outline-offset: 1px;
+}
+.replay-chronicle__glyph {
+  text-align: center;
+}
+.replay-chronicle__line[data-seat="P1"] .replay-chronicle__glyph {
+  color: rgb(var(--fate-p1));
+}
+.replay-chronicle__line[data-seat="P2"] .replay-chronicle__glyph {
+  color: rgb(var(--fate-p2));
+}
+.replay-chronicle__dice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+.replay-chronicle__die.fate-die {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.replay-chronicle__dice strong {
+  margin-inline-start: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--fate-muted));
+}
+.replay-chronicle__dice strong[data-hit="true"] {
+  color: rgb(var(--fate-danger));
+}
+
+/* Transport: the primary element, so the one with gilded corners. */
+.replay-transport {
+  position: relative;
+  padding: 10px 22px 8px;
+  border: 1px solid rgb(var(--fate-warm) / 0.7);
+  border-radius: var(--fate-radius);
+  background:
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) top 5px left 5px / 18px 1.5px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) top 5px left 5px / 1.5px 18px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) top 5px right 5px / 18px 1.5px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) top 5px right 5px / 1.5px 18px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) bottom 5px left 5px / 18px 1.5px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) bottom 5px left 5px / 1.5px 18px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) bottom 5px right 5px / 18px 1.5px,
+    linear-gradient(rgb(var(--fate-gilt)), rgb(var(--fate-gilt))) bottom 5px right 5px / 1.5px 18px,
+    rgb(var(--fate-raised));
+  background-repeat: no-repeat;
+  box-shadow: var(--fate-shadow);
+}
+.replay-timeline {
+  position: relative;
+  height: 34px;
+  margin: 0 6px;
   touch-action: pan-y;
 }
-@media (max-width: 480px) {
-  .replay-board-stage {
-    height: 330px;
+.replay-timeline__rail {
+  position: absolute;
+  inset: 17px 0 auto;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(var(--fate-inset));
+  box-shadow: inset 0 0 0 1px rgb(var(--fate-border) / 0.35);
+  overflow: hidden;
+}
+.replay-timeline__draft {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  background: rgb(var(--fate-arcane) / 0.55);
+}
+.replay-timeline__played {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--played);
+  background: rgb(var(--fate-gilt));
+}
+.replay-timeline__marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.replay-timeline__round {
+  position: absolute;
+  top: 12px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: rgb(var(--fate-warm));
+}
+.replay-timeline__label {
+  position: absolute;
+  top: -3px;
+  margin-left: 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgb(var(--fate-muted));
+  white-space: nowrap;
+}
+.replay-timeline__label--draft {
+  margin-left: 0;
+  color: rgb(var(--fate-arcane));
+}
+.replay-timeline__death {
+  position: absolute;
+  top: 27px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  transform: rotate(45deg);
+  background: rgb(var(--fate-crimson));
+}
+.replay-timeline__head {
+  position: absolute;
+  top: 12px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  transform: rotate(45deg);
+  border: 2px solid rgb(var(--fate-raised));
+  background: rgb(var(--fate-gilt));
+  box-shadow: 0 0 0 1px rgb(var(--fate-gilt)), 0 0 12px rgb(var(--fate-gilt) / 0.55);
+  transition: left 240ms var(--fate-ease);
+}
+.replay-timeline__tip {
+  position: absolute;
+  bottom: 36px;
+  transform: translateX(-50%);
+  max-width: 420px;
+  padding: 4px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid rgb(var(--fate-border) / 0.5);
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-surface));
+  box-shadow: var(--fate-shadow);
+  font-size: 12px;
+  color: rgb(var(--fate-text));
+  z-index: 2;
+}
+.replay-timeline__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.replay-timeline:has(.replay-timeline__input:focus-visible) .replay-timeline__head {
+  outline: 2px solid rgb(var(--fate-gilt));
+  outline-offset: 3px;
+}
+.replay-transport__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+.replay-transport__buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.replay-button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgb(var(--fate-border) / 0.55);
+  border-radius: var(--fate-radius-control);
+  color: rgb(var(--fate-muted));
+  font-weight: 600;
+  transition: color var(--fate-micro), border-color var(--fate-micro);
+}
+.replay-button:hover:not(:disabled) {
+  color: rgb(var(--fate-text));
+  border-color: rgb(var(--fate-warm));
+}
+.replay-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.replay-transport__glyph {
+  font-size: 15px;
+  line-height: 1;
+}
+.replay-play {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid rgb(var(--fate-gilt));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgb(var(--fate-gilt) / 0.32),
+    rgb(var(--fate-raised)) 70%
+  );
+  box-shadow:
+    0 0 0 4px rgb(var(--fate-gilt) / 0.14),
+    0 8px 20px rgb(0 0 0 / 0.3);
+  color: rgb(var(--fate-gilt));
+  transition: transform var(--fate-micro) var(--fate-ease);
+}
+:root:not(.dark) .replay-play {
+  color: rgb(var(--fate-warm));
+  border-color: rgb(var(--fate-warm));
+}
+.replay-play svg {
+  fill: currentColor;
+}
+.replay-play:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+.replay-play:disabled {
+  opacity: 0.4;
+}
+.replay-button:focus-visible,
+.replay-play:focus-visible,
+.replay-transport__speed button:focus-visible,
+.replay-transport__effects input:focus-visible {
+  outline: 2px solid rgb(var(--fate-gilt));
+  outline-offset: 3px;
+}
+.replay-transport__where {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  color: rgb(var(--fate-muted));
+}
+.replay-transport__where strong {
+  color: rgb(var(--fate-text));
+  font-weight: 700;
+}
+.replay-transport__effects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 14px;
+  color: rgb(var(--fate-muted));
+  cursor: pointer;
+}
+.replay-transport__effects input {
+  accent-color: rgb(var(--fate-gilt));
+}
+.replay-transport__speed {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgb(var(--fate-border) / 0.55);
+  border-radius: var(--fate-radius-control);
+}
+.replay-transport__speed button {
+  min-width: 40px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: rgb(var(--fate-muted));
+}
+.replay-transport__speed button + button {
+  border-left: 1px solid rgb(var(--fate-border) / 0.45);
+}
+.replay-transport__speed button[aria-pressed="true"] {
+  color: rgb(var(--fate-gilt));
+  background: rgb(var(--fate-gilt) / 0.12);
+}
+:root:not(.dark) .replay-transport__speed button[aria-pressed="true"] {
+  color: rgb(var(--fate-warm));
+}
+.replay-transport__hint {
+  margin-top: 2px;
+  font-size: 11px;
+  text-align: center;
+  color: rgb(var(--fate-muted));
+  opacity: 0.7;
+}
+
+/* Initiative dice in the draft */
+.replay-draft-dice {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--fate-border) / 0.4);
+  border-radius: var(--fate-radius-control);
+  background: rgb(var(--fate-raised));
+}
+.replay-draft-dice__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.replay-draft-dice__side[data-seat="P2"] {
+  flex-direction: row-reverse;
+}
+.replay-draft-dice__side[data-seat="P1"] strong {
+  color: rgb(var(--fate-p1));
+}
+.replay-draft-dice__side[data-seat="P2"] strong {
+  color: rgb(var(--fate-p2));
+}
+.replay-draft-dice__dice {
+  display: flex;
+  gap: 6px;
+}
+.replay-draft-dice__die.fate-die {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+.replay-draft-dice__sum {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Narrow screens: the chronicle goes under the board and the page scrolls. */
+@media (max-width: 900px) {
+  .replay-viewer {
+    height: auto;
   }
-  .replay-page .match-participant {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  .replay-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .replay-board-stage {
+    height: clamp(300px, 90vw, 560px);
+  }
+  .replay-chronicle {
+    max-height: 320px;
+  }
+  .replay-head__facts {
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .replay-transport {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .replay-head__versus {
+    margin-inline: 0;
+  }
+  .replay-transport__effects {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay-timeline__head {
+    transition: none;
   }
 }
 
@@ -390,4 +953,12 @@
 }
 .replay-draft-chip__kind[data-kind="pick"] {
   color: rgb(var(--fate-warm));
+}
+
+/* Inside the player the chronicle already lists the draft order; the table takes the width. */
+.replay-stage-column .replay-draft {
+  grid-template-columns: minmax(0, 1fr);
+}
+.replay-stage-column .replay-draft-order {
+  display: none;
 }

@@ -3482,6 +3482,20 @@
     "checking": "正在检查回放是否可用…",
     "invalidRevision": "请从本场比赛的时间轴中选择修订号。",
     "retry": "重试",
+    "player": {
+      "play": "播放",
+      "pause": "暂停",
+      "speed": "速度",
+      "effects": "特效",
+      "chronicle": "战记",
+      "setup": "准备",
+      "round": "第 {{round}} 轮",
+      "roundTurn": "第 {{round}} 轮 · 第 {{turn}} 回合",
+      "step": "第 {{index}} / {{total}} 个动作",
+      "noEvents": "棋盘上还没有发生任何事。",
+      "eventsUnavailable": "无法加载骰子和特效；局面仍会显示。",
+      "spaceShortcut": "空格 播放 / 暂停"
+    },
     "draft": {
       "title": "选人",
       "step": "第 {{step}} 步，共 {{total}} 步",

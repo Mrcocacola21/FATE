@@ -3482,6 +3482,20 @@
     "checking": "Verfügbarkeit der Wiederholung wird geprüft…",
     "invalidRevision": "Wähle eine Revision aus der Zeitleiste dieser Partie.",
     "retry": "Erneut versuchen",
+    "player": {
+      "play": "Abspielen",
+      "pause": "Pause",
+      "speed": "Tempo",
+      "effects": "Effekte",
+      "chronicle": "Chronik",
+      "setup": "Vorbereitung",
+      "round": "Runde {{round}}",
+      "roundTurn": "Runde {{round}} · Zug {{turn}}",
+      "step": "Aktion {{index}} von {{total}}",
+      "noEvents": "Auf dem Brett ist noch nichts geschehen.",
+      "eventsUnavailable": "Würfe und Effekte konnten nicht geladen werden; die Stellungen werden trotzdem gezeigt.",
+      "spaceShortcut": "Leertaste abspielen / pausieren"
+    },
     "draft": {
       "title": "Draft",
       "step": "Schritt {{step}} von {{total}}",
