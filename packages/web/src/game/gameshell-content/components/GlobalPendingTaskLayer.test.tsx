@@ -348,6 +348,34 @@ test("pending roll card renders structured purpose, units, dice, and outcomes", 
   assert.match(markup, /Block or avoid the attack/);
   assert.match(markup, /Take 2 damage/);
   assert.match(markup, />Roll 2d6</);
+
+  // On a short laptop screen the explanation scrolls, never the roll button: it sits in a footer
+  // that is pinned outside the scrolling body.
+  const renderer = create(
+    <GlobalPendingTaskLayer
+      vm={makeVm({
+        pendingRoll: attackPending,
+        pendingMeta: attackPending,
+        view: { phase: "battle", units: {}, initiative: { P1: 8, P2: 4 } },
+      })}
+    />,
+  );
+  const byTestId = (id: string) => renderer.root.find((node) => node.props["data-testid"] === id);
+  const label = (node: { children: unknown[] }): string =>
+    node.children.map((child) => (typeof child === "string" ? child : label(child as never))).join("");
+  const body = byTestId("pending-roll-body");
+  const actions = byTestId("pending-roll-actions");
+  assert.ok(body.findAll((node) => node.props["data-testid"] === "pending-roll-context").length);
+  assert.deepEqual(body.findAllByType("button"), []);
+  assert.ok(actions.findAllByType("button").some((button) => label(button) === "Roll 2d6"));
+  const card = renderer.root.find(
+    (node) => typeof node.props.className === "string" && node.props.className.includes("game-pending-modal-card"),
+  );
+  assert.doesNotMatch(card.props.className, /overflow-y-auto/, "the whole card must not scroll");
+  renderer.unmount();
+  const styles = readFileSync(new URL("../../../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /\.pending-roll-body\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.pending-roll-footer\s*\{[^}]*flex-shrink:\s*0/s);
 });
 
 test("controlled attack context explicitly explains who the player controls", () => {

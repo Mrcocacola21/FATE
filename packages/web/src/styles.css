@@ -776,6 +776,27 @@ html.dark {
     max-height: calc(100dvh - max(1.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
   }
 
+  /* The card is a column: the explanation scrolls when space runs out, while the buttons that
+     answer the roll stay pinned under it. Short screens and the docked dice result leave little
+     height, and a roll you have to scroll to reach was the reported problem. */
+  .pending-roll-body {
+    flex: 0 1 auto;
+    min-height: 3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pending-roll-footer {
+    flex-shrink: 0;
+    max-height: 60dvh;
+    overflow-y: auto;
+    margin-top: 1.25rem;
+  }
+
+  .pending-roll-footer > .pending-choice {
+    padding-top: 1rem;
+  }
+
   .pending-roll-context {
     @apply relative z-10 pr-8;
   }
@@ -850,6 +871,35 @@ html.dark {
 
   .pending-roll-collapse-button {
     @apply mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-stone-300/70 bg-stone-100/60 px-3 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-200 focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-stone-700 dark:bg-stone-900/55 dark:text-stone-200 dark:hover:bg-stone-800;
+  }
+
+  /* Short screens: a tighter roll window, so its explanation fits above the pinned buttons. */
+  @media (max-height: 820px) {
+    .pending-roll-context h2 {
+      font-size: 1.25rem;
+    }
+    .pending-roll-context > .mt-4 {
+      margin-top: 0.625rem;
+    }
+    .pending-roll-facts > div {
+      padding-block: 0.375rem;
+    }
+    .pending-roll-outcome {
+      padding: 0.5rem 0.625rem;
+    }
+    .pending-roll-outcome > p {
+      line-height: 1.125rem;
+    }
+    .pending-roll-footer {
+      margin-top: 0.75rem;
+    }
+    .pending-roll-footer > .pending-choice {
+      padding-top: 0.75rem;
+    }
+    /* The corner button already collapses the window; keep the height for the answer. */
+    .pending-roll-collapse-button {
+      display: none;
+    }
   }
 
   .pending-roll-chip-layer {
@@ -1042,6 +1092,12 @@ html.dark {
 
   /* Reserve space while the existing nonblocking result is visible. The next
      authoritative decision stays interactive and can scroll independently. */
+  /* The result window replaces the battle: a roll card still waiting for a defense that the
+     last hit made moot must not sit on top of it. */
+  body:has([data-testid="battle-end-overlay"]) .combat-roll-layer {
+    display: none;
+  }
+
   body:has(.combat-roll-layer) .game-pending-modal-layer {
     padding-top: calc(var(--combat-roll-space) + env(safe-area-inset-top));
   }
