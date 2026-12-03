@@ -1,6 +1,14 @@
 /** Type-only links to the public DTO producers. Never describe database models here. */
 import type { toAuthUserDto } from "../auth/userDto";
-import type { toAccessCredentialsDto, toSessionCredentialsDto } from "../routes/authRoutes";
+import type {
+  toAccessCredentialsDto,
+  toAuthFeaturesDto,
+  toDeviceApprovalDto,
+  toLoginVerificationDto,
+  toEmailVerificationDto,
+  toSessionCredentialsDto,
+} from "../routes/authRoutes";
+import type { toTrustedDeviceDto } from "../services/accountSecurityService";
 import type { RankTier } from "../rating/rankTiers";
 import type { toOwnProfileDto, toPublicProfileDto } from "../profile/dto";
 import type { MatchService } from "../services/matchService";
@@ -33,6 +41,16 @@ import type { RewardService } from "../services/rewardService";
 export type CurrentUser = { user: ReturnType<typeof toAuthUserDto> };
 export type AuthCredentials = ReturnType<typeof toAccessCredentialsDto>;
 export type AuthSessionCredentials = ReturnType<typeof toSessionCredentialsDto>;
+export type LoginVerificationRequired = ReturnType<typeof toLoginVerificationDto>;
+export type EmailVerificationRequired = ReturnType<typeof toEmailVerificationDto>;
+export type LoginResult =
+  | AuthSessionCredentials
+  | LoginVerificationRequired
+  | EmailVerificationRequired;
+export type RegisterResult = AuthSessionCredentials | EmailVerificationRequired;
+export type DeviceApproval = AuthSessionCredentials | ReturnType<typeof toDeviceApprovalDto>;
+export type AuthFeatures = ReturnType<typeof toAuthFeaturesDto>;
+export type TrustedDevices = { devices: ReturnType<typeof toTrustedDeviceDto>[] };
 export type RatingRankTier = RankTier;
 export type OwnProfile = { profile: ReturnType<typeof toOwnProfileDto> };
 export type PublicProfile = { profile: ReturnType<typeof toPublicProfileDto> };
@@ -127,6 +145,12 @@ export interface ApiResponses {
   CurrentUser: CurrentUser;
   AuthCredentials: AuthCredentials;
   AuthSessionCredentials: AuthSessionCredentials;
+  LoginResult: LoginResult;
+  RegisterResult: RegisterResult;
+  EmailVerificationRequired: EmailVerificationRequired;
+  DeviceApproval: DeviceApproval;
+  AuthFeatures: AuthFeatures;
+  TrustedDevices: TrustedDevices;
   RankTier: RatingRankTier;
   OwnProfile: OwnProfile;
   PublicProfile: PublicProfile;

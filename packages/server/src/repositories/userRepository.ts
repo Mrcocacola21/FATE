@@ -23,7 +23,10 @@ export interface CreateAccountInput {
   passwordHash: string;
   preferredLanguage?: PublicProfileLanguage;
   preferredTheme?: ProfileTheme;
-  session: { id: string; refreshTokenHash: string; expiresAt: Date };
+  /** Null while the address still has to be confirmed with an emailed code. */
+  emailVerifiedAt: Date | null;
+  /** Absent for an unverified account: it gets a session only after the code. */
+  session?: { id: string; refreshTokenHash: string; expiresAt: Date };
 }
 
 export class UserRepository {
@@ -45,6 +48,15 @@ export class UserRepository {
     return this.database.user.findUnique({ where: { email }, include: { profile: true } });
   }
 
+  /** Which of a sign-up's identifiers already belong to an account (exact match, as stored). */
+  async findTakenIdentity(email: string, username: string) {
+    const [byEmail, byUsername] = await Promise.all([
+      this.database.user.findUnique({ where: { email }, select: { id: true } }),
+      this.database.profile.findUnique({ where: { username }, select: { userId: true } }),
+    ]);
+    return { email: byEmail !== null, username: byUsername !== null };
+  }
+
   createAccount(input: CreateAccountInput): Promise<UserWithProfile> {
     // Prisma nested writes run in one transaction, including the initial session.
     return this.database.user.create({
@@ -52,6 +64,7 @@ export class UserRepository {
         id: input.id,
         email: input.email,
         passwordHash: input.passwordHash,
+        emailVerifiedAt: input.emailVerifiedAt,
         profile: {
           create: {
             username: input.username,
@@ -62,7 +75,7 @@ export class UserRepository {
           },
         },
         ratings: { create: GAME_MODE_IDS.map((gameMode) => ({ gameMode, ...INITIAL_RATING })) },
-        authSessions: { create: input.session },
+        ...(input.session ? { authSessions: { create: input.session } } : {}),
       },
       include: { profile: true },
     });
@@ -73,6 +86,8 @@ export class UserRepository {
       data: {
         email: input.email,
         passwordHash: input.passwordHash,
+        // Seeded and administrative accounts do not go through the emailed code.
+        emailVerifiedAt: new Date(),
         profile: input.profile ? { create: input.profile } : undefined,
       },
     });

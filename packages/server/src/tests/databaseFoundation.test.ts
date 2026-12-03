@@ -28,6 +28,7 @@ async function testUserRepositoryDelegatesTypedQueries() {
     role: "USER",
     blockedAt: null,
     blockedReason: null,
+    emailVerifiedAt: null,
     chatMutedUntil: null,
     chatMuteReason: null,
     essence: 0,
@@ -58,6 +59,10 @@ async function testUserRepositoryDelegatesTypedQueries() {
     }),
     user,
   );
+  // Seeded and administrative accounts start with a confirmed email.
+  const created = calls[2].args as { data: { emailVerifiedAt?: unknown } };
+  assert(created.data.emailVerifiedAt instanceof Date);
+  delete created.data.emailVerifiedAt;
   assert.deepEqual(calls, [
     { method: "findUnique", args: { where: { id: user.id } } },
     { method: "findUnique", args: { where: { email: user.email } } },

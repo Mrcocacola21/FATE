@@ -53,7 +53,11 @@ export function contractSchema(contract: ApiContract): FastifySchema {
   response[success] = {
     ...(contract.response ? responseRef(contract.response) : { type: "null" }),
     description:
-      success === 204 ? "Session cookie cleared; no response body." : "Successful response.",
+      success === 204
+        ? contract.cookie === "clear"
+          ? "Session cookie cleared; no response body."
+          : "No response body."
+        : "Successful response.",
     ...(contract.responseExample === undefined ? {} : { example: contract.responseExample }),
     ...(contract.cookie
       ? {

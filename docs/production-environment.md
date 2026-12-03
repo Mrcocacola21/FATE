@@ -23,6 +23,10 @@ tokens in frontend variables, image build arguments, source, or committed env fi
 | `AUTH_COOKIE_SAME_SITE` | Optional | `none` in production; `none`, `lax`, `strict` allowed | Refresh cookie policy; `none` supports separate frontend origin | No |
 | `JWT_ACCESS_TTL_SECONDS` | Optional | `900` | Access lifetime, positive integer up to 31536000 | No |
 | `JWT_REFRESH_TTL_SECONDS` | Optional | `2592000` | Refresh lifetime, positive integer up to 31536000 | No |
+| `ACCOUNT_EMAIL_ENABLED` | Optional | `false` | Exactly true/false; emailed sign-up confirmation codes, password reset by email and emailed codes for new devices. `true` in production requires SMTP and `MAIL_FROM` | No |
+| `MAIL_FROM` | When account email is on | `FATE <no-reply@fate.example.com>` | Sender of account email; domain verified at the provider | No |
+| `SMTP_URL` | When account email is on (or `SMTP_HOST`…) | `smtps://USER:ENCODED_PASSWORD@smtp.example.com:465` | SMTP relay (Resend, Postmark or any provider); see production-deployment.md | Yes |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE` | Alternative to `SMTP_URL` | Port `587`; secure only on 465 unless set | Same relay as separate fields | `SMTP_PASS`: yes |
 | `ENABLE_TEST_ROOMS` | Optional | Disabled unless exactly `true` in production; Compose fixes `false` | Sandbox/Test rooms | No |
 | `FATE_DEBUG_TOKEN` | Only for deliberately enabled debug operations | Unset; no example token | Existing protected REST debug access; required with production test rooms; deliberately not passed by base Compose | Yes |
 | `LOG_LEVEL` | Optional | `info` | Validated Pino level: fatal/error/warn/info/debug/trace/silent; JSON stdout logging | No |

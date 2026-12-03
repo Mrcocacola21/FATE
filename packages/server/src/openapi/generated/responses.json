@@ -48,6 +48,9 @@
     "AuthCredentials": {
       "$ref": "#/definitions/AuthCredentials"
     },
+    "AuthFeatures": {
+      "$ref": "#/definitions/AuthFeatures"
+    },
     "AuthSessionCredentials": {
       "$ref": "#/definitions/AuthSessionCredentials"
     },
@@ -81,6 +84,9 @@
     "DailyTasks": {
       "$ref": "#/definitions/DailyTasks"
     },
+    "DeviceApproval": {
+      "$ref": "#/definitions/DeviceApproval"
+    },
     "DirectMessage": {
       "$ref": "#/definitions/DirectMessage"
     },
@@ -89,6 +95,9 @@
     },
     "DirectMessageUnread": {
       "$ref": "#/definitions/DirectMessageUnread"
+    },
+    "EmailVerificationRequired": {
+      "$ref": "#/definitions/EmailVerificationRequired"
     },
     "EssenceWallet": {
       "$ref": "#/definitions/EssenceWallet"
@@ -122,6 +131,9 @@
     },
     "LobbyInvites": {
       "$ref": "#/definitions/LobbyInvites"
+    },
+    "LoginResult": {
+      "$ref": "#/definitions/LoginResult"
     },
     "MatchActions": {
       "$ref": "#/definitions/MatchActions"
@@ -168,6 +180,9 @@
     "RatingHistory": {
       "$ref": "#/definitions/RatingHistory"
     },
+    "RegisterResult": {
+      "$ref": "#/definitions/RegisterResult"
+    },
     "Relationship": {
       "$ref": "#/definitions/Relationship"
     },
@@ -197,6 +212,9 @@
     },
     "ShopPurchase": {
       "$ref": "#/definitions/ShopPurchase"
+    },
+    "TrustedDevices": {
+      "$ref": "#/definitions/TrustedDevices"
     }
   },
   "definitions": {
@@ -2859,6 +2877,18 @@
       "required": [
         "accessToken",
         "accessTokenExpiresIn"
+      ]
+    },
+    "AuthFeatures": {
+      "type": "object",
+      "properties": {
+        "emailFlows": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "emailFlows"
       ]
     },
     "AuthSessionCredentials": {
@@ -11307,6 +11337,31 @@
         "tier"
       ]
     },
+    "DeviceApproval": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AuthSessionCredentials"
+        },
+        {
+          "$ref": "#/definitions/DeviceApproval2"
+        }
+      ]
+    },
+    "DeviceApproval2": {
+      "type": "object",
+      "properties": {
+        "approved": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "approved"
+      ]
+    },
     "DiceRoll": {
       "type": "object",
       "properties": {
@@ -12374,6 +12429,38 @@
         "to"
       ]
     },
+    "EmailVerificationRequired": {
+      "type": "object",
+      "properties": {
+        "emailVerification": {
+          "$ref": "#/definitions/EmailVerificationRequiredEmailVerification"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "emailVerification"
+      ]
+    },
+    "EmailVerificationRequiredEmailVerification": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "challengeId",
+        "email",
+        "expiresIn"
+      ]
+    },
     "EssenceWallet": {
       "type": "object",
       "properties": {
@@ -13168,6 +13255,51 @@
       "required": [
         "incoming",
         "outgoing"
+      ]
+    },
+    "LoginResult": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AuthSessionCredentials"
+        },
+        {
+          "$ref": "#/definitions/LoginResult2"
+        },
+        {
+          "$ref": "#/definitions/EmailVerificationRequired"
+        }
+      ]
+    },
+    "LoginResult2": {
+      "type": "object",
+      "properties": {
+        "verification": {
+          "$ref": "#/definitions/LoginResult2Verification"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "verification"
+      ]
+    },
+    "LoginResult2Verification": {
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "challengeId",
+        "email",
+        "expiresIn"
       ]
     },
     "MatchActions": {
@@ -15993,6 +16125,16 @@
         "totalPages"
       ]
     },
+    "RegisterResult": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AuthSessionCredentials"
+        },
+        {
+          "$ref": "#/definitions/EmailVerificationRequired"
+        }
+      ]
+    },
     "Relationship": {
       "type": "object",
       "properties": {
@@ -17642,6 +17784,60 @@
       "required": [
         "enabled",
         "requiresToken"
+      ]
+    },
+    "TrustedDevices": {
+      "type": "object",
+      "properties": {
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrustedDevicesDevicesItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "devices"
+      ]
+    },
+    "TrustedDevicesDevicesItem": {
+      "type": "object",
+      "properties": {
+        "current": {
+          "type": "boolean"
+        },
+        "firstSeenAt": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": "string"
+        },
+        "trustedAt": {
+          "type": "string"
+        },
+        "userAgent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "firstSeenAt",
+        "id",
+        "lastSeenAt",
+        "trustedAt",
+        "userAgent"
       ]
     },
     "TurnEconomy": {

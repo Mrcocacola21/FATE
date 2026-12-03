@@ -66,8 +66,18 @@ test("OpenAPI validates, covers production routes, reuses Zod and has no private
       assert.equal(operation.operationId, route.contract.operationId);
       ids.push(operation.operationId!);
     }
-    assert.equal(ids.length, 88);
+    assert.equal(ids.length, 98);
     for (const id of [
+      "verifyEmailCode",
+      "resendEmailCode",
+      "verifyLoginCode",
+      "verifyLoginLink",
+      "getAuthFeatures",
+      "requestPasswordReset",
+      "resetPassword",
+      "listTrustedDevices",
+      "removeTrustedDevice",
+      "signOutEverywhere",
       "getOwnEssence",
       "getOwnInventory",
       "getShop",
@@ -159,6 +169,7 @@ test("real auth handlers document separate session/access DTOs, cookies, errors 
     passwordHash: null,
     blockedAt: null,
     blockedReason: null,
+    emailVerifiedAt: null,
     chatMutedUntil: null,
     chatMuteReason: null,
     essence: 0,
@@ -175,12 +186,33 @@ test("real auth handlers document separate session/access DTOs, cookies, errors 
   };
   const originalLogin = AuthService.prototype.login;
   const originalRefresh = AuthService.prototype.refresh;
+  const originalRegister = AuthService.prototype.register;
+  const emailStep = {
+    kind: "emailVerification" as const,
+    verification: { challengeId: randomUUID(), email: "pl****@example.com", expiresIn: 900 },
+    deviceToken: "d".repeat(43),
+  };
+  AuthService.prototype.register = async () => emailStep;
   let rejectLogin = false;
+  let unverified = false;
+  let askForCode = false;
   AuthService.prototype.login = async () => {
     if (rejectLogin) throw new AuthError("INVALID_CREDENTIALS");
-    return { user: toAuthUserDto(user), ...credentials };
+    if (unverified) return emailStep;
+    if (askForCode)
+      return {
+        kind: "verification" as const,
+        verification: { challengeId: randomUUID(), email: "pl****@example.com", expiresIn: 900 },
+        deviceToken: "d".repeat(43),
+      };
+    return {
+      kind: "session" as const,
+      user: toAuthUserDto(user),
+      ...credentials,
+      deviceToken: "d".repeat(43),
+    };
   };
-  AuthService.prototype.refresh = async () => credentials;
+  AuthService.prototype.refresh = async () => ({ ...credentials, deviceToken: undefined });
   const server = Fastify();
   registerQueryValidation(server);
   await server.register(authRoutes, { prefix: "/api/auth" });
@@ -192,8 +224,48 @@ test("real auth handlers document separate session/access DTOs, cookies, errors 
     });
     assert.equal(login.statusCode, 200);
     assertDocumentedResponse("AuthSessionCredentials", login.json());
+    assertDocumentedResponse("LoginResult", login.json());
     assert.match(String(login.headers["set-cookie"]), /fate_refresh=.*HttpOnly/);
+    assert.match(String(login.headers["set-cookie"]), /fate_device=.*HttpOnly/);
     assert(!("refreshToken" in login.json()));
+    assert(!("deviceToken" in login.json()));
+    askForCode = true;
+    const challenged = await server.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "player@example.com", password: "example-password" },
+    });
+    askForCode = false;
+    assert.equal(challenged.statusCode, 200);
+    assertDocumentedResponse("LoginResult", challenged.json());
+    assert(!("accessToken" in challenged.json()));
+    assert.doesNotMatch(String(challenged.headers["set-cookie"]), /fate_refresh=/);
+    assert.match(String(challenged.headers["set-cookie"]), /fate_device=.*HttpOnly/);
+    unverified = true;
+    const needsEmail = await server.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { email: "player@example.com", password: "example-password" },
+    });
+    unverified = false;
+    assert.equal(needsEmail.statusCode, 200);
+    assertDocumentedResponse("LoginResult", needsEmail.json());
+    assert.equal(needsEmail.json().emailVerification.email, "pl****@example.com");
+    assert(!("accessToken" in needsEmail.json()));
+    const registered = await server.inject({
+      method: "POST",
+      url: "/api/auth/register",
+      payload: {
+        email: "player@example.com",
+        username: "player_one",
+        password: "example-password",
+      },
+    });
+    assert.equal(registered.statusCode, 201);
+    assertDocumentedResponse("RegisterResult", registered.json());
+    assertDocumentedResponse("EmailVerificationRequired", registered.json());
+    assert.doesNotMatch(String(registered.headers["set-cookie"]), /fate_refresh=/);
+    assert.match(String(registered.headers["set-cookie"]), /fate_device=.*HttpOnly/);
     const refresh = await server.inject({
       method: "POST",
       url: "/api/auth/refresh",
@@ -230,6 +302,7 @@ test("real auth handlers document separate session/access DTOs, cookies, errors 
   } finally {
     AuthService.prototype.login = originalLogin;
     AuthService.prototype.refresh = originalRefresh;
+    AuthService.prototype.register = originalRegister;
     await server.close();
     await disconnectDatabase();
     process.env = saved;
@@ -249,6 +322,7 @@ test("real admin DTO and audit reader responses conform, while persisted RBAC re
     role: "USER" as const,
     blockedAt: null,
     blockedReason: null,
+    emailVerifiedAt: null,
     chatMutedUntil: null,
     chatMuteReason: null,
     createdAt: new Date(),

@@ -1366,7 +1366,22 @@
     "cropReset": "Zurücksetzen",
     "cropPickAnother": "Anderes Bild",
     "cropBack": "Zurück",
-    "cropApply": "Übernehmen"
+    "cropApply": "Übernehmen",
+    "security": {
+      "title": "Sicherheit",
+      "devices": "Vertrauenswürdige Geräte",
+      "devicesHelp": "Browser, die eine Anmeldung bestätigt haben. Entfernst du einen, wird er abgemeldet und braucht beim nächsten Mal einen Code per E-Mail.",
+      "current": "Dieses Gerät",
+      "lastSeen": "Zuletzt aktiv {{date}}",
+      "unknownDevice": "Unbekannter Browser",
+      "remove": "Entfernen",
+      "empty": "Noch keine vertrauenswürdigen Geräte.",
+      "loadError": "Geräte konnten nicht geladen werden.",
+      "signOutAll": "Überall abmelden",
+      "signOutAllHelp": "Beendet alle Sitzungen dieses Kontos, auch diese.",
+      "signOutAllConfirm": "Auf allen Geräten abmelden? Auch hier musst du dich erneut anmelden.",
+      "signOutAllDone": "Überall abgemeldet."
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "Der Server ist nicht verfügbar. Bitte versuche es erneut.",
       "logoutFailed": "Auf dieser Seite abgemeldet. Der Server konnte die Abmeldung nicht bestätigen; versuche es vor dem Neuladen erneut.",
       "inProgress": "Bitte warte, bis die aktuelle Anfrage abgeschlossen ist.",
-      "fallback": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+      "fallback": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+      "mailUnavailable": "Die E-Mail konnte nicht gesendet werden. Bitte versuche es später erneut."
     },
     "loading": {
       "scroll": "Die Schriftrolle wird entrollt",
@@ -1412,6 +1428,59 @@
       "figuresNote": "Wappen und Helden",
       "candles": "Die Kerzen werden entzündet",
       "candlesNote": "Noch einen Augenblick, dann öffnet sich das Buch"
+    },
+    "forgotLink": "Passwort vergessen?",
+    "forgot": {
+      "title": "Zugang wiederherstellen",
+      "description": "Gib die E-Mail deines Kontos ein, und wir senden dir einen Link für ein neues Passwort.",
+      "submit": "Link senden",
+      "sentTitle": "Prüfe dein Postfach",
+      "sent": "Wenn ein Konto diese Adresse nutzt, ist ein Link für ein neues Passwort unterwegs. Er funktioniert einmal und 30 Minuten lang.",
+      "back": "Zurück zur Anmeldung"
+    },
+    "reset": {
+      "title": "Neues Passwort",
+      "description": "Wähle ein neues Passwort. Alle angemeldeten Geräte werden abgemeldet.",
+      "newPassword": "Neues Passwort",
+      "submit": "Passwort speichern",
+      "doneTitle": "Passwort geändert",
+      "done": "Melde dich mit deinem neuen Passwort an. Alle anderen Sitzungen wurden beendet.",
+      "invalid": "Dieser Link ist ungültig, schon benutzt oder abgelaufen.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "device": {
+      "title": "Dieses Gerät bestätigen",
+      "description": "Wir haben einen sechsstelligen Code an {{email}} gesendet. Gib ihn ein, um die Anmeldung auf diesem Gerät abzuschließen.",
+      "code": "Code",
+      "submit": "Bestätigen",
+      "resend": "Neuen Code senden",
+      "resent": "Ein neuer Code ist unterwegs.",
+      "linkUsed": "Ich habe per Link bestätigt",
+      "back": "Anderes Konto verwenden",
+      "invalidCode": "Der Code stimmt nicht. Prüfe die neueste E-Mail und versuche es erneut.",
+      "expired": "Dieser Code ist abgelaufen oder aufgebraucht. Melde dich erneut an, um einen neuen zu erhalten.",
+      "linkTitle": "Gerät wird bestätigt",
+      "linkWorking": "Link wird geprüft…",
+      "approvedTitle": "Gerät bestätigt",
+      "approved": "Kehre zu dem Tab zurück, in dem du dich angemeldet hast, und melde dich erneut an.",
+      "linkExpired": "Dieser Link ist ungültig, schon benutzt oder abgelaufen. Melde dich erneut an, um einen neuen zu erhalten."
+    },
+    "verifyEmail": {
+      "title": "E-Mail bestätigen",
+      "description": "Wir haben einen sechsstelligen Code an {{email}} gesendet. Gib ihn ein, um dein Konto fertig anzulegen.",
+      "submit": "E-Mail bestätigen",
+      "back": "Zurück zur Registrierung",
+      "resendWait": "Ein neuer Code kann einmal pro Minute gesendet werden. Sieh zuerst im Posteingang und Spam-Ordner nach."
+    },
+    "fieldErrors": {
+      "emailInvalid": "Gib eine gültige E-Mail-Adresse ein, z. B. name@example.com.",
+      "emailUndeliverable": "Diese E-Mail-Domain kann keine Mails empfangen. Prüfe die Adresse auf Tippfehler.",
+      "usernameInvalid": "3–32 Zeichen: lateinische Buchstaben, Ziffern, _ oder -.",
+      "passwordTooShort": "Mindestens 8 Zeichen.",
+      "passwordTooLong": "Höchstens 128 Zeichen.",
+      "passwordTooCommon": "Dieses Passwort gehört zu den häufigsten. Wähle etwas weniger Vorhersehbares.",
+      "passwordMatchesIdentity": "Das Passwort darf weder deine E-Mail noch deinen Benutzernamen enthalten.",
+      "passwordTooSimple": "Das Passwort ist zu einfach: nutze abwechslungsreichere Zeichen statt Wiederholungen oder Folgen."
     }
   },
   "language": {

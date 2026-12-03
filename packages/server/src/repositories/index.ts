@@ -3,6 +3,8 @@ export * from "./matchActionRepository";
 export * from "./matchSnapshotRepository";
 export * from "./userRepository";
 export * from "./authSessionRepository";
+export * from "./deviceRepository";
+export * from "./accountRecoveryRepository";
 export * from "./profileRepository";
 export * from "./ratingRepository";
 export { LeaderboardRepository } from "./leaderboardRepository";

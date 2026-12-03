@@ -1,4 +1,6 @@
 import { readAuthConfig } from "./auth/config";
+import { readAccountEmailConfig } from "./auth/accountEmail";
+import { readMailConfig } from "./mail/mailer";
 import { refreshCookieOptions } from "./auth/httpSecurity";
 import { readLeaderboardConfig } from "./leaderboard/config";
 import { readMatchmakingConfig } from "./matchmaking/config";
@@ -25,12 +27,25 @@ export function readMatchSnapshotConfig(env: NodeJS.ProcessEnv = process.env): M
   return { interval: Number(raw) };
 }
 
+/** Mail settings matter only once account email is on; until then the deploy needs none. */
+function readAccountEmailOrFail(env: NodeJS.ProcessEnv) {
+  try {
+    const config = readAccountEmailConfig(env);
+    return { ...config, mail: config.enabled ? readMailConfig(env) : undefined };
+  } catch (error) {
+    throw new ProductionConfigurationError(
+      error instanceof Error ? error.message : "Invalid account email configuration",
+    );
+  }
+}
+
 // Only fixed messages and variable names may escape this validator.
 export function validateProductionEnvironment(env: NodeJS.ProcessEnv = process.env): void {
   readObservabilityConfig(env);
   readMatchSnapshotConfig(env);
   readLeaderboardConfig(env);
   readMatchmakingConfig(env);
+  const accountEmail = readAccountEmailOrFail(env);
   if (env.NODE_ENV !== "production") return;
 
   for (const name of [
@@ -85,6 +100,11 @@ export function validateProductionEnvironment(env: NodeJS.ProcessEnv = process.e
   } catch {
     throw new ProductionConfigurationError(
       "Invalid production environment variable: AUTH_COOKIE_SAME_SITE",
+    );
+  }
+  if (accountEmail.enabled && accountEmail.mail?.driver !== "smtp") {
+    throw new ProductionConfigurationError(
+      "ACCOUNT_EMAIL_ENABLED=true requires a real mailer in production: set SMTP_URL (or SMTP_HOST) and MAIL_FROM",
     );
   }
 }

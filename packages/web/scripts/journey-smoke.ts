@@ -17,6 +17,7 @@ import { MatchActionRepository } from "../../server/src/repositories/matchAction
 import { MatchSnapshotRepository } from "../../server/src/repositories/matchSnapshotRepository";
 import { MatchSnapshotService } from "../../server/src/services/matchSnapshotService";
 import { makeReplayView } from "rules";
+import { mailOutbox } from "../../server/src/mail/mailer";
 
 async function stopVite(child?: ChildProcess) {
   if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
@@ -66,6 +67,9 @@ async function run() {
   process.env.JWT_REFRESH_SECRET = "fate-journey-refresh-secret-01234567890123456789";
   process.env.NODE_ENV = "test";
   process.env.LOG_LEVEL = "silent";
+  // Sign-up confirms the email with a code; the dev mailer keeps it in an in-process outbox.
+  process.env.ACCOUNT_EMAIL_ENABLED = "true";
+  delete process.env.MAIL_DRIVER; delete process.env.SMTP_URL; delete process.env.SMTP_HOST;
   storeTestHooks.reset(); wsTestHooks.resetWsStateForTests();
   let browser: Browser | undefined, vite: ChildProcess | undefined;
   let server: Awaited<ReturnType<typeof buildServer>> | undefined;
@@ -112,7 +116,17 @@ async function run() {
       await page.getByLabel("Email", { exact: true }).fill(email);
       await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByLabel("Confirm password", { exact: true }).fill(password);
+      const outboxMark = mailOutbox.length;
       await page.getByRole("button", { name: "Create account", exact: true }).click();
+      stage = `confirm email P${index + 1}`;
+      await page.getByRole("heading", { name: "Confirm your email", exact: true }).waitFor();
+      const unverified = await fixture.db.user.findUniqueOrThrow({ where: { email } });
+      assert.equal(unverified.emailVerifiedAt, null, "a new account starts unverified");
+      const mail = await eventually(async () => mailOutbox.slice(outboxMark).find(message => message.to === email), "sign-up code email");
+      const code = /: (\d{6})$/m.exec(mail.text)?.[1];
+      assert(code, "the sign-up email carries a six-digit code");
+      await page.getByLabel("Code", { exact: true }).fill(code);
+      await page.getByRole("button", { name: "Confirm email", exact: true }).click();
       await page.waitForURL(web + "/");
       const user = await fixture.db.user.findUniqueOrThrow({ where: { email } }); fixture.users.push(user.id);
       await page.getByRole("button", { name: "Account menu", exact: true }).click();

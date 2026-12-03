@@ -794,6 +794,58 @@
 .profile-form__fields .grimoire-kicker {
   margin-top: 6px;
 }
+/* Security: trusted browsers as plain ruled rows, then the one heavier action. */
+.account-security {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.account-security .grimoire-kicker {
+  margin: 6px 0 4px;
+}
+.account-security__devices {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.account-security__device {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(var(--fate-border) / 0.25);
+}
+.account-security__device-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  font-weight: 600;
+}
+.account-security__current {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-warm));
+}
+.account-security__seen {
+  grid-column: 1;
+}
+.account-security__remove {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.account-security__everywhere {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+}
 .profile-form__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

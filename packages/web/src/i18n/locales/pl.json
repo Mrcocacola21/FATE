@@ -1366,7 +1366,22 @@
     "cropReset": "Resetuj",
     "cropPickAnother": "Inne zdjęcie",
     "cropBack": "Wstecz",
-    "cropApply": "Zastosuj"
+    "cropApply": "Zastosuj",
+    "security": {
+      "title": "Bezpieczeństwo",
+      "devices": "Zaufane urządzenia",
+      "devicesHelp": "Przeglądarki, które potwierdziły logowanie. Usunięte urządzenie zostanie wylogowane, a następnym razem będzie potrzebować kodu z e-maila.",
+      "current": "To urządzenie",
+      "lastSeen": "Ostatnio aktywne {{date}}",
+      "unknownDevice": "Nieznana przeglądarka",
+      "remove": "Usuń",
+      "empty": "Brak zaufanych urządzeń.",
+      "loadError": "Nie udało się wczytać urządzeń.",
+      "signOutAll": "Wyloguj wszędzie",
+      "signOutAllHelp": "Kończy wszystkie sesje tego konta, także tę.",
+      "signOutAllConfirm": "Wylogować na wszystkich urządzeniach? Tutaj też trzeba będzie zalogować się ponownie.",
+      "signOutAllDone": "Wylogowano wszędzie."
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "Serwer jest niedostępny. Spróbuj ponownie.",
       "logoutFailed": "Wylogowano na tej stronie. Serwer nie potwierdził wylogowania; spróbuj ponownie przed odświeżeniem.",
       "inProgress": "Poczekaj na zakończenie bieżącego żądania.",
-      "fallback": "Nie można zrealizować żądania. Spróbuj ponownie."
+      "fallback": "Nie można zrealizować żądania. Spróbuj ponownie.",
+      "mailUnavailable": "Nie udało się wysłać e-maila. Spróbuj później."
     },
     "loading": {
       "scroll": "Rozwijamy zwój",
@@ -1412,6 +1428,59 @@
       "figuresNote": "Herby i bohaterowie",
       "candles": "Zapalamy świece",
       "candlesNote": "Jeszcze chwila i księga się otworzy"
+    },
+    "forgotLink": "Nie pamiętasz hasła?",
+    "forgot": {
+      "title": "Odzyskaj dostęp",
+      "description": "Podaj e-mail konta, a wyślemy link do ustawienia nowego hasła.",
+      "submit": "Wyślij link",
+      "sentTitle": "Sprawdź pocztę",
+      "sent": "Jeśli to adres jakiegoś konta, link do ustawienia nowego hasła jest już w drodze. Działa raz, przez 30 minut.",
+      "back": "Wróć do logowania"
+    },
+    "reset": {
+      "title": "Nowe hasło",
+      "description": "Wybierz nowe hasło. Wszystkie zalogowane urządzenia zostaną wylogowane.",
+      "newPassword": "Nowe hasło",
+      "submit": "Zapisz hasło",
+      "doneTitle": "Hasło zmienione",
+      "done": "Zaloguj się nowym hasłem. Wszystkie inne sesje zostały zakończone.",
+      "invalid": "Ten link jest nieprawidłowy, już użyty lub wygasł.",
+      "requestNew": "Poproś o nowy link"
+    },
+    "device": {
+      "title": "Potwierdź to urządzenie",
+      "description": "Wysłaliśmy sześciocyfrowy kod na {{email}}. Wpisz go, aby dokończyć logowanie na tym urządzeniu.",
+      "code": "Kod",
+      "submit": "Potwierdź",
+      "resend": "Wyślij nowy kod",
+      "resent": "Nowy kod jest w drodze.",
+      "linkUsed": "Potwierdziłem linkiem",
+      "back": "Użyj innego konta",
+      "invalidCode": "Ten kod jest nieprawidłowy. Sprawdź najnowszy e-mail i spróbuj ponownie.",
+      "expired": "Kod wygasł lub wyczerpano próby. Zaloguj się ponownie, aby dostać nowy.",
+      "linkTitle": "Potwierdzanie urządzenia",
+      "linkWorking": "Sprawdzamy link…",
+      "approvedTitle": "Urządzenie potwierdzone",
+      "approved": "Wróć do karty, w której się logowałeś, i zaloguj się ponownie.",
+      "linkExpired": "Ten link jest nieprawidłowy, już użyty lub wygasł. Zaloguj się ponownie, aby dostać nowy."
+    },
+    "verifyEmail": {
+      "title": "Potwierdź e-mail",
+      "description": "Wysłaliśmy sześciocyfrowy kod na {{email}}. Wpisz go, aby dokończyć zakładanie konta.",
+      "submit": "Potwierdź e-mail",
+      "back": "Wróć do rejestracji",
+      "resendWait": "Nowy kod można wysłać raz na minutę. Najpierw sprawdź skrzynkę odbiorczą i spam."
+    },
+    "fieldErrors": {
+      "emailInvalid": "Podaj poprawny adres e-mail, np. name@example.com.",
+      "emailUndeliverable": "Ta domena nie może odbierać poczty. Sprawdź, czy w adresie nie ma literówki.",
+      "usernameInvalid": "3–32 znaki: litery łacińskie, cyfry, _ lub -.",
+      "passwordTooShort": "Co najmniej 8 znaków.",
+      "passwordTooLong": "Najwyżej 128 znaków.",
+      "passwordTooCommon": "To jedno z najpopularniejszych haseł. Wybierz coś mniej przewidywalnego.",
+      "passwordMatchesIdentity": "Hasło nie może zawierać twojego e-maila ani nazwy użytkownika.",
+      "passwordTooSimple": "Hasło jest zbyt proste: użyj bardziej zróżnicowanych znaków, bez powtórzeń i sekwencji."
     }
   },
   "language": {

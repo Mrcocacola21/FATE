@@ -104,6 +104,7 @@ export function ProfileEditDialog({
   onClose,
   onUploadAvatar,
   onRemoveAvatar,
+  security,
 }: {
   profile: OwnProfile;
   disabled?: boolean;
@@ -111,6 +112,8 @@ export function ProfileEditDialog({
   onClose(): void;
   onUploadAvatar(image: Blob): Promise<OwnProfile>;
   onRemoveAvatar(): Promise<OwnProfile>;
+  /** Account security (trusted devices, sign out everywhere), shown before the buttons. */
+  security?: ReactNode;
 }) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
@@ -201,6 +204,7 @@ export function ProfileEditDialog({
             disabled={disabled || busy}
             onSave={onSave}
             onCancel={onClose}
+            security={security}
             avatar={
               <AvatarControls
                 profile={profile}
@@ -223,11 +227,13 @@ export function ProfileForm({
   onSave,
   onCancel,
   avatar,
+  security,
   disabled = false,
 }: {
   profile: OwnProfile;
   onSave(patch: ProfilePatch): Promise<OwnProfile>;
   onCancel(): void;
+  security?: ReactNode;
   /** The picture controls; the picture itself is uploaded, never typed in as a link. */
   avatar?: ReactNode;
   disabled?: boolean;
@@ -479,6 +485,7 @@ export function ProfileForm({
             {error}
           </p>
         )}
+        {security}
         <div className="profile-dialog__footer">
           <button type="button" className="btn btn-secondary" onClick={onCancel}>
             {t("common.cancel")}

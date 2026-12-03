@@ -98,6 +98,52 @@ configuration or failed connectivity exits nonzero with a fixed safe message, wi
 printing values, underlying Prisma errors, or stacks. This entrypoint validation does
 not force database/auth configuration on development startup or injected unit-test servers.
 
+## Account email: sign-up confirmation, password reset and new-device codes
+
+Off by default. While `ACCOUNT_EMAIL_ENABLED` is unset or `false`, sign-in works exactly as
+before, "Forgot password?" is hidden and the email endpoints answer `404 EMAIL_FLOWS_DISABLED`.
+Browsers are still recorded (HttpOnly `fate_device` cookie) and trusted on every sign-in, and on
+every refresh of an existing session, so switching the feature on later asks for a code only on
+browsers that have never signed in.
+
+| Variable | Value |
+| --- | --- |
+| `ACCOUNT_EMAIL_ENABLED` | `true` turns on sign-up confirmation, password reset and new-device codes. |
+| `MAIL_FROM` | Sender, e.g. `FATE <no-reply@your-domain>`. The domain must be verified at the provider. |
+| `SMTP_URL` | `smtp://user:pass@host:587` (STARTTLS) or `smtps://user:pass@host:465`. URL-encode the password. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE` | Alternative to `SMTP_URL`. Port defaults to 587; `SMTP_SECURE` defaults to `true` only on 465. |
+| `MAIL_DRIVER` | Optional: `smtp` or `log`. Defaults to `smtp` when `SMTP_URL`/`SMTP_HOST` is set, otherwise `log`. |
+
+With `NODE_ENV=production` and `ACCOUNT_EMAIL_ENABLED=true` the server refuses to start unless an
+SMTP mailer and `MAIL_FROM` are configured. The `log` driver (development and tests) sends nothing:
+it writes each message, code and link to the server log and keeps it in memory for tests.
+
+Any provider with SMTP works. Resend: `SMTP_URL=smtps://resend:<API key>@smtp.resend.com:465`.
+Postmark: `SMTP_URL=smtp://<server token>:<server token>@smtp.postmarkapp.com:587`. Links in
+the emails point at `WEB_ORIGIN` (`/reset-password#token=...`, `/verify-device#token=...`); the
+token travels in the fragment, so it never reaches server logs or referrers.
+
+Limits: reset links work once and expire in 30 minutes, at most three per account per 15 minutes,
+and every refresh session is revoked when the password changes. Sign-in codes are six digits,
+expire in 15 minutes, allow five attempts, at most five per account per 15 minutes. Codes are
+stored as an HMAC keyed by `JWT_REFRESH_SECRET`, tokens and device ids as SHA-256. The forgot
+password endpoint answers 204 whether or not the address exists.
+
+Sign-up confirmation: with the feature on, a new account is created unverified and gets no
+session; a six-digit code goes to its address (same limits as sign-in codes, plus at most one new
+code a minute). Until the code is entered, a correct password returns the code step again instead
+of signing in. The browser that enters the code is trusted. Accounts that existed before the
+`20261203160825_email_verification` migration are marked verified by it, a completed password
+reset also verifies the address, and with the feature off new accounts are verified at once.
+
+Sign-up refusals name the field: `EMAIL_ALREADY_REGISTERED`, `USERNAME_ALREADY_TAKEN`,
+`EMAIL_UNDELIVERABLE`, `PASSWORD_TOO_COMMON`, `PASSWORD_MATCHES_IDENTITY`, `PASSWORD_TOO_SIMPLE`
+(the last three also apply to password reset). Unlike password reset, sign-up does say that an
+address is taken. `EMAIL_UNDELIVERABLE` comes from a DNS lookup (MX, then A/AAAA) with a 2.5 s
+limit: only a definite "no such domain / no records" refuses, lookup errors and timeouts let the
+sign-up through, and reserved test names (`.test`, `.example`, `.localhost`, `example.com`) are
+never looked up. The password list is local; no password leaves the server.
+
 ## Health and readiness
 
 | Endpoint | Check | Response |

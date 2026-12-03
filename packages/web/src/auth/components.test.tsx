@@ -66,6 +66,7 @@ test("login renders accessible fields and submits only email/password", async ()
     login: async (input) => {
       submitted = input;
       authStore.setState({ status: "authenticated", user, accessToken: "token" });
+      return null;
     },
   });
   const renderer = mount(<LoginPage />);
@@ -143,8 +144,8 @@ test("form prevents two submissions in the same render cycle", async () => {
   authStore.setState({
     login: () => {
       calls++;
-      return new Promise<void>((resolve) => {
-        finish = resolve;
+      return new Promise<null>((resolve) => {
+        finish = () => resolve(null);
       });
     },
   });
@@ -184,6 +185,7 @@ test("register validates confirmation and never sends it to the backend", async 
       calls++;
       submitted = input;
       authStore.setState({ status: "authenticated", user, accessToken: "token" });
+      return null;
     },
   });
   const renderer = mount(<RegisterPage />, "/register");
@@ -250,6 +252,97 @@ test("registration maps duplicate email and username errors", async () => {
       act(() => renderer.unmount());
       reset();
     }
+  }
+});
+
+test("sign-up shows each refusal under its own field", async () => {
+  const signUp = {
+    email: user.email,
+    username: "Player",
+    password: "lantern-hills",
+    confirmation: "lantern-hills",
+  };
+  const cases: [Record<string, string>, ApiError | null, string, string][] = [
+    [{ username: "x" }, null, "username", "3–32 characters: Latin letters, digits, _ or -."],
+    [{ email: "nobody" }, null, "email", "Enter a valid email address, like name@example.com."],
+    [{ password: "short", confirmation: "short" }, null, "password", "Use at least 8 characters."],
+    [{ confirmation: "other" }, null, "confirmation", "Passwords do not match."],
+    [
+      {},
+      new ApiError("EMAIL_UNDELIVERABLE", 400),
+      "email",
+      "This email domain cannot receive mail. Check the address for typos.",
+    ],
+    [{}, new ApiError("USERNAME_ALREADY_TAKEN", 409), "username", "This username is already taken."],
+    [
+      {},
+      new ApiError("PASSWORD_TOO_COMMON", 400),
+      "password",
+      "This password is one of the most common ones. Choose something less predictable.",
+    ],
+    [
+      {},
+      new ApiError("PASSWORD_MATCHES_IDENTITY", 400),
+      "password",
+      "The password must not contain your email or username.",
+    ],
+  ];
+  for (const [fields, failure, name, message] of cases) {
+    reset();
+    let calls = 0;
+    authStore.setState({
+      register: async () => {
+        calls++;
+        if (failure) throw failure;
+        return null;
+      },
+    });
+    const renderer = mount(<RegisterPage />, "/register");
+    try {
+      await submit(renderer, { ...signUp, ...fields });
+      assert.equal(calls, failure ? 1 : 0, message);
+      const alert = renderer.root.findByProps({ role: "alert" });
+      assert.equal(alert.children.join(""), message);
+      assert.equal(alert.props.id, `auth-${name}-error`);
+      const input = renderer.root.findByProps({ name });
+      assert.equal(input.props["aria-invalid"], true, name);
+      assert.match(input.props["aria-describedby"], new RegExp(`auth-${name}-error`));
+      for (const other of ["email", "username", "password", "confirmation"].filter((n) => n !== name))
+        assert.equal(renderer.root.findByProps({ name: other }).props["aria-invalid"], false, other);
+    } finally {
+      act(() => renderer.unmount());
+      reset();
+    }
+  }
+});
+
+test("a new account asks for the emailed code on the cover", async () => {
+  reset();
+  authStore.setState({
+    register: async () => ({
+      challengeId: "c1",
+      email: "pl****@example.test",
+      expiresIn: 900,
+      purpose: "email" as const,
+    }),
+  });
+  const renderer = mount(<RegisterPage />, "/register");
+  try {
+    await submit(renderer, {
+      email: user.email,
+      username: "Player",
+      password: "lantern-hills",
+      confirmation: "lantern-hills",
+    });
+    assert.equal(renderer.root.findByType("h1").children.join(""), "Confirm your email");
+    const text = JSON.stringify(renderer.toJSON());
+    assert.match(text, /pl\*\*\*\*@example\.test/);
+    assert.equal(renderer.root.findByProps({ name: "code" }).props.autoComplete, "one-time-code");
+    assert.doesNotMatch(text, /I confirmed with the link/);
+    assert.match(text, /Back to sign up/);
+  } finally {
+    act(() => renderer.unmount());
+    reset();
   }
 });
 

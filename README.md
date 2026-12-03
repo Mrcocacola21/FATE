@@ -436,6 +436,18 @@ for the separate Render/Vercel sites. Override SameSite using `AUTH_COOKIE_SAME_
 `none` requires production HTTPS. Browser privacy settings may still block third-party cookies.
 Browser auth requests use `credentials: "include"`.
 
+Each browser also gets a `fate_device` cookie (HttpOnly, same path and SameSite, 400 days) holding a
+random id; the server stores its SHA-256 per account in `UserDevice`. With `ACCOUNT_EMAIL_ENABLED=true`
+a correct password from a browser not trusted for the account returns `{ verification }` instead of
+credentials and emails a six-digit code plus a link (`POST /api/auth/login/verify`,
+`/login/verify-link`); the code works only with the same device cookie. Password reset is
+`POST /api/auth/password/forgot` (always 204) and `/password/reset`, which revokes every session.
+`GET /api/auth/devices`, `DELETE /api/auth/devices/:id` and `POST /api/auth/sessions/revoke-all`
+back the account settings. Sessions from before device tracking trust their browser on the next
+refresh. Sign-up then answers `{ emailVerification }`: the account stays unverified, and cannot
+sign in, until the emailed code is sent to `POST /api/auth/register/verify` (new code:
+`/register/resend`). Details and limits: `docs/production-deployment.md`.
+
 Auth CORS grants credentials only to the exact configured `WEB_ORIGIN` (development defaults to
 `http://localhost:5173`). All auth POST endpoints independently reject an untrusted Origin with
 `403 FORBIDDEN_ORIGIN`; CORS alone is not the CSRF defense. Originless CLI/native clients are

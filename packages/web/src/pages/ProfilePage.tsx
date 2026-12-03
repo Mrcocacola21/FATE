@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { languageName, useI18n } from "../i18n";
 import { ProfileEditDialog } from "../profile/ProfileForm";
+import { AccountSecurity } from "../profile/AccountSecurity";
 import { profileStore, useProfileStore } from "../profile/profileStore";
 import { profileErrorMessage } from "../profile/errorMessage";
 import { ProfileOverview, ShareProfileButton, publicProfilePath } from "../profile/ProfileOverview";
@@ -121,6 +122,7 @@ export function ProfilePage() {
                   onClose={() => setEditing(false)}
                   onUploadAvatar={uploadAvatar}
                   onRemoveAvatar={() => save({ avatarUrl: null })}
+                  security={<AccountSecurity />}
                   onSave={async (patch) => {
                     const result = await save(patch);
                     setEditing(false);

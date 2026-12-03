@@ -1366,7 +1366,22 @@
     "cropReset": "Restablecer",
     "cropPickAnother": "Otra imagen",
     "cropBack": "Atrás",
-    "cropApply": "Aplicar"
+    "cropApply": "Aplicar",
+    "security": {
+      "title": "Seguridad",
+      "devices": "Dispositivos de confianza",
+      "devicesHelp": "Navegadores que confirmaron un inicio de sesión. Si quitas uno, se cerrará su sesión y la próxima vez necesitará un código por correo.",
+      "current": "Este dispositivo",
+      "lastSeen": "Última actividad {{date}}",
+      "unknownDevice": "Navegador desconocido",
+      "remove": "Quitar",
+      "empty": "Aún no hay dispositivos de confianza.",
+      "loadError": "No se pudieron cargar tus dispositivos.",
+      "signOutAll": "Cerrar sesión en todas partes",
+      "signOutAllHelp": "Cierra todas las sesiones de esta cuenta, incluida esta.",
+      "signOutAllConfirm": "¿Cerrar sesión en todos los dispositivos? También tendrás que volver a entrar aquí.",
+      "signOutAllDone": "Sesión cerrada en todas partes."
+    }
   },
   "auth": {
     "brand": "FATE",
@@ -1403,7 +1418,8 @@
       "unavailable": "El servidor no está disponible. Inténtalo de nuevo.",
       "logoutFailed": "Sesión cerrada en esta página. El servidor no pudo confirmar el cierre; inténtalo de nuevo antes de recargar.",
       "inProgress": "Espera a que termine la solicitud actual.",
-      "fallback": "No se pudo completar la solicitud. Inténtalo de nuevo."
+      "fallback": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+      "mailUnavailable": "No se pudo enviar el correo. Inténtalo más tarde."
     },
     "loading": {
       "scroll": "Desenrollando el pergamino",
@@ -1412,6 +1428,59 @@
       "figuresNote": "Emblemas y héroes",
       "candles": "Encendiendo las velas",
       "candlesNote": "Un momento más y el libro se abre"
+    },
+    "forgotLink": "¿Olvidaste tu contraseña?",
+    "forgot": {
+      "title": "Recuperar el acceso",
+      "description": "Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.",
+      "submit": "Enviar enlace",
+      "sentTitle": "Revisa tu correo",
+      "sent": "Si una cuenta usa esta dirección, ya va en camino un enlace para crear una contraseña nueva. Funciona una vez, durante 30 minutos.",
+      "back": "Volver a iniciar sesión"
+    },
+    "reset": {
+      "title": "Nueva contraseña",
+      "description": "Elige una contraseña nueva. Se cerrará la sesión en todos los dispositivos de la cuenta.",
+      "newPassword": "Nueva contraseña",
+      "submit": "Guardar contraseña",
+      "doneTitle": "Contraseña cambiada",
+      "done": "Inicia sesión con tu nueva contraseña. Todas las demás sesiones se han cerrado.",
+      "invalid": "Este enlace no es válido, ya se usó o ha caducado.",
+      "requestNew": "Pedir un enlace nuevo"
+    },
+    "device": {
+      "title": "Confirma este dispositivo",
+      "description": "Enviamos un código de seis dígitos a {{email}}. Escríbelo para terminar de iniciar sesión en este dispositivo.",
+      "code": "Código",
+      "submit": "Confirmar",
+      "resend": "Enviar un código nuevo",
+      "resent": "Ya va en camino un código nuevo.",
+      "linkUsed": "Ya lo confirmé con el enlace",
+      "back": "Usar otra cuenta",
+      "invalidCode": "Ese código no es correcto. Revisa el correo más reciente e inténtalo de nuevo.",
+      "expired": "Este código caducó o se agotaron los intentos. Inicia sesión de nuevo para recibir otro.",
+      "linkTitle": "Confirmando el dispositivo",
+      "linkWorking": "Comprobando el enlace…",
+      "approvedTitle": "Dispositivo confirmado",
+      "approved": "Vuelve a la pestaña donde estabas iniciando sesión e inicia sesión de nuevo.",
+      "linkExpired": "Este enlace no es válido, ya se usó o ha caducado. Inicia sesión de nuevo para recibir otro."
+    },
+    "verifyEmail": {
+      "title": "Confirma tu correo",
+      "description": "Enviamos un código de seis dígitos a {{email}}. Escríbelo para terminar de crear tu cuenta.",
+      "submit": "Confirmar correo",
+      "back": "Volver al registro",
+      "resendWait": "Se puede enviar un código nuevo una vez por minuto. Revisa primero la bandeja de entrada y el spam."
+    },
+    "fieldErrors": {
+      "emailInvalid": "Escribe un correo válido, por ejemplo name@example.com.",
+      "emailUndeliverable": "Este dominio no puede recibir correo. Revisa si la dirección tiene errores.",
+      "usernameInvalid": "De 3 a 32 caracteres: letras latinas, números, _ o -.",
+      "passwordTooShort": "Usa al menos 8 caracteres.",
+      "passwordTooLong": "Usa como máximo 128 caracteres.",
+      "passwordTooCommon": "Esta contraseña es de las más comunes. Elige algo menos predecible.",
+      "passwordMatchesIdentity": "La contraseña no debe contener tu correo ni tu nombre de usuario.",
+      "passwordTooSimple": "La contraseña es demasiado simple: usa caracteres más variados, sin repeticiones ni secuencias."
     }
   },
   "language": {

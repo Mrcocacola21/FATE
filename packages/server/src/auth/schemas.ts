@@ -24,3 +24,21 @@ export const registerSchema = z
   .strict();
 
 export const loginSchema = z.object({ email, password }).strict();
+
+export const loginCodeSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    code: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/),
+  })
+  .strict();
+
+export const emailCodeSchema = loginCodeSchema;
+export const emailResendSchema = z.object({ challengeId: z.string().uuid() }).strict();
+
+const linkToken = z.string().min(1).max(128);
+export const loginLinkSchema = z.object({ token: linkToken }).strict();
+export const forgotPasswordSchema = z.object({ email }).strict();
+export const resetPasswordSchema = z.object({ token: linkToken, password }).strict();

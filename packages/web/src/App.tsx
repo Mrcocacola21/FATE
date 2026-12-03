@@ -7,6 +7,7 @@ import { authStore, useAuthStore } from "./auth/authStore";
 import { AuthLayout } from "./auth/AuthLayout";
 import { RequireAuth } from "./auth/RequireAuth";
 import { LoginPage } from "./pages/LoginPage";
+import { ForgotPasswordForm, ResetPasswordForm, VerifyDeviceForm } from "./auth/RecoveryForms";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ProfileSync } from "./profile/ProfileSync";
 import { PlayPage } from "./pages/PlayPage";
@@ -50,7 +51,13 @@ import {
 export default function App() {
   const location = useLocation();
   const path = location.pathname.replace(/\/$/, "") || "/";
-  const authPage = ["/login", "/register"].includes(path);
+  const authPage = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-device",
+  ].includes(path);
   const runtimePage = path === "/" || path === "/lobby" || path === VFX_PREVIEW_ROUTE;
   // Defer reconnect/runtime mounting until a gameplay route is visited. Once mounted,
   // preserve an existing live game while navigating account/history/replay pages.
@@ -102,6 +109,9 @@ export default function App() {
                   </Route>
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordForm />} />
+                  <Route path="/reset-password" element={<ResetPasswordForm />} />
+                  <Route path="/verify-device" element={<VerifyDeviceForm />} />
                   <Route path="/figures" element={<FigureSetPage />} />
                   <Route path="/regalia" element={<RegaliaPage />} />
                   <Route path="/shop" element={<ShopPage />} />

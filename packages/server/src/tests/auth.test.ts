@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
+import type { LightMyRequestResponse } from "fastify";
 import { AuthError } from "../auth/authErrors";
 import { readAuthConfig } from "../auth/config";
 import { hashPassword, PasswordVerifier, verifyPassword } from "../auth/password";
@@ -130,7 +131,19 @@ async function run() {
       assert.equal(response.statusCode, 401);
       assert.equal(response.json().error.code, "UNAUTHORIZED");
     }
-    for (const endpoint of ["register", "login", "refresh", "logout"]) {
+    for (const endpoint of [
+      "register",
+      "login",
+      "refresh",
+      "logout",
+      "login/verify",
+      "login/verify-link",
+      "register/verify",
+      "register/resend",
+      "password/forgot",
+      "password/reset",
+      "sessions/revoke-all",
+    ]) {
       const response = await server.inject({
         method: "POST",
         url: `/api/auth/${endpoint}`,
@@ -178,6 +191,38 @@ async function run() {
       );
       if (origin === process.env.WEB_ORIGIN)
         assert.equal(response.headers["access-control-allow-credentials"], "true");
+    }
+    // Account email is off unless configured: the deploy behaves exactly as before.
+    const features = await server.inject({ method: "GET", url: "/api/auth/features" });
+    assert.deepEqual(features.json(), { emailFlows: false });
+    for (const [endpoint, payload] of [
+      ["password/forgot", { email: "player@example.com" }],
+      ["password/reset", { token: "x".repeat(43), password: "long enough password" }],
+      ["login/verify", { challengeId: randomUUID(), code: "123456" }],
+      ["login/verify-link", { token: "x".repeat(43) }],
+      ["register/verify", { challengeId: randomUUID(), code: "123456" }],
+      ["register/resend", { challengeId: randomUUID() }],
+    ] as const) {
+      const response: LightMyRequestResponse = await server.inject({
+        method: "POST",
+        url: `/api/auth/${endpoint}`,
+        payload,
+        headers: { origin: process.env.WEB_ORIGIN },
+      });
+      assert.equal(response.statusCode, 404, `${endpoint}: ${response.body}`);
+      assert.equal(response.json().error.code, "EMAIL_FLOWS_DISABLED");
+    }
+    for (const [method, url] of [
+      ["GET", "/api/auth/devices"],
+      ["DELETE", `/api/auth/devices/${randomUUID()}`],
+      ["POST", "/api/auth/sessions/revoke-all"],
+    ] as const) {
+      const response: LightMyRequestResponse = await server.inject({
+        method,
+        url,
+        headers: { origin: process.env.WEB_ORIGIN },
+      });
+      assert.equal(response.statusCode, 401, `${url}: ${response.body}`);
     }
     let rateLimited = false;
     for (let i = 0; i < 11; i++) {
