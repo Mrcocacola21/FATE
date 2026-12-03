@@ -112,7 +112,8 @@ browsers that have never signed in.
 | `MAIL_FROM` | Sender, e.g. `FATE <no-reply@your-domain>`. The domain must be verified at the provider. |
 | `SMTP_URL` | `smtp://user:pass@host:587` (STARTTLS) or `smtps://user:pass@host:465`. URL-encode the password. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE` | Alternative to `SMTP_URL`. Port defaults to 587; `SMTP_SECURE` defaults to `true` only on 465. |
-| `MAIL_DRIVER` | Optional: `smtp` or `log`. Defaults to `smtp` when `SMTP_URL`/`SMTP_HOST` is set, otherwise `log`. |
+| `BREVO_API_KEY` | Brevo API key: sends through Brevo's HTTPS API instead of SMTP. Use it on hosts that block outbound SMTP ports (Render's free instances do). |
+| `MAIL_DRIVER` | Optional: `brevo`, `smtp` or `log`. Defaults to `brevo` when `BREVO_API_KEY` is set, else `smtp` when `SMTP_URL`/`SMTP_HOST` is set, otherwise `log`. |
 
 With `NODE_ENV=production` and `ACCOUNT_EMAIL_ENABLED=true` the server refuses to start unless an
 SMTP mailer and `MAIL_FROM` are configured. The `log` driver (development and tests) sends nothing:

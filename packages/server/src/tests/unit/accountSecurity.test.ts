@@ -27,7 +27,14 @@ import {
 import { AuthError } from "../../auth/authErrors";
 import { TokenService } from "../../auth/tokens";
 import { validateProductionEnvironment } from "../../config";
-import { LogMailer, mailOutbox, readMailConfig, type Mailer } from "../../mail/mailer";
+import {
+  BrevoMailer,
+  LogMailer,
+  mailOutbox,
+  parseAddress,
+  readMailConfig,
+  type Mailer,
+} from "../../mail/mailer";
 import { newDeviceMail, passwordResetMail } from "../../mail/templates";
 import type {
   AccountRecoveryRepository,
@@ -75,6 +82,41 @@ test("mail config picks log in development and validates SMTP settings", () => {
     { MAIL_DRIVER: "carrier-pigeon" },
   ])
     assert.throws(() => readMailConfig(env), Error, JSON.stringify(env));
+});
+
+test("the Brevo driver is chosen by its API key and posts the email over HTTPS", async () => {
+  const config = readMailConfig({ BREVO_API_KEY: "xkeysib-test", MAIL_FROM: "FATE <a@b.test>" });
+  assert.deepEqual(config, {
+    driver: "brevo",
+    from: "FATE <a@b.test>",
+    brevoApiKey: "xkeysib-test",
+  });
+  assert.throws(() => readMailConfig({ MAIL_DRIVER: "brevo", MAIL_FROM: "a@b.test" }));
+  assert.throws(() => readMailConfig({ BREVO_API_KEY: "k", MAIL_FROM: "no address" }));
+  assert.deepEqual(parseAddress("FATE <a@b.test>"), { name: "FATE", email: "a@b.test" });
+  assert.deepEqual(parseAddress("a@b.test"), { email: "a@b.test" });
+
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const ok = new BrevoMailer("FATE <a@b.test>", "key", (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return new Response("{}", { status: 201 });
+  }) as typeof fetch);
+  await ok.send({ to: "p@q.test", subject: "S", text: "T", html: "<p>H</p>" });
+  assert.equal(calls[0].url, "https://api.brevo.com/v3/smtp/email");
+  assert.equal((calls[0].init.headers as Record<string, string>)["api-key"], "key");
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), {
+    sender: { name: "FATE", email: "a@b.test" },
+    to: [{ email: "p@q.test" }],
+    subject: "S",
+    htmlContent: "<p>H</p>",
+    textContent: "T",
+  });
+  const refused = new BrevoMailer(
+    "a@b.test",
+    "key",
+    (async () => new Response("unauthorized", { status: 401 })) as unknown as typeof fetch,
+  );
+  await assert.rejects(refused.send({ to: "p@q.test", subject: "S", text: "T", html: "H" }), /401/);
 });
 
 test("production refuses account email without a real mailer, and only then", () => {

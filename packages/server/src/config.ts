@@ -10,19 +10,25 @@ export class ProductionConfigurationError extends Error {}
 export function readObservabilityConfig(env: NodeJS.ProcessEnv = process.env) {
   const logLevel = env.LOG_LEVEL ?? "info";
   if (!["fatal", "error", "warn", "info", "debug", "trace", "silent"].includes(logLevel))
-    throw new ProductionConfigurationError("LOG_LEVEL must be fatal, error, warn, info, debug, trace or silent");
+    throw new ProductionConfigurationError(
+      "LOG_LEVEL must be fatal, error, warn, info, debug, trace or silent",
+    );
   if (env.METRICS_ENABLED !== undefined && !["true", "false"].includes(env.METRICS_ENABLED))
     throw new ProductionConfigurationError("METRICS_ENABLED must be true or false");
   return { logLevel, metricsEnabled: env.METRICS_ENABLED !== "false" };
 }
 
-export interface MatchSnapshotConfig { interval: number }
+export interface MatchSnapshotConfig {
+  interval: number;
+}
 /** Parse once per server/lifecycle; zero disables periodic checkpoints only. */
 export function readMatchSnapshotConfig(env: NodeJS.ProcessEnv = process.env): MatchSnapshotConfig {
   const raw = env.MATCH_SNAPSHOT_INTERVAL;
   if (raw === undefined) return { interval: 20 };
   if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) > 2147483647) {
-    throw new ProductionConfigurationError("MATCH_SNAPSHOT_INTERVAL must be a nonnegative integer (0 disables periodic snapshots)");
+    throw new ProductionConfigurationError(
+      "MATCH_SNAPSHOT_INTERVAL must be a nonnegative integer (0 disables periodic snapshots)",
+    );
   }
   return { interval: Number(raw) };
 }
@@ -102,9 +108,9 @@ export function validateProductionEnvironment(env: NodeJS.ProcessEnv = process.e
       "Invalid production environment variable: AUTH_COOKIE_SAME_SITE",
     );
   }
-  if (accountEmail.enabled && accountEmail.mail?.driver !== "smtp") {
+  if (accountEmail.enabled && accountEmail.mail?.driver === "log") {
     throw new ProductionConfigurationError(
-      "ACCOUNT_EMAIL_ENABLED=true requires a real mailer in production: set SMTP_URL (or SMTP_HOST) and MAIL_FROM",
+      "ACCOUNT_EMAIL_ENABLED=true requires a real mailer in production: set BREVO_API_KEY or SMTP_URL (or SMTP_HOST), and MAIL_FROM",
     );
   }
 }
