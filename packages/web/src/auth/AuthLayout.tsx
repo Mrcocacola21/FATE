@@ -5,6 +5,7 @@ import { changePreference } from "../profile/profileStore";
 import { scheduleUiSfx } from "../features/sfx/uiSfx";
 import { useTheme } from "../theme";
 import { FateSigil } from "../ui/FateSigil";
+import { LegalLinks } from "../ui/LegalLinks";
 import { useAppLoading } from "./appLoading";
 import { claspSnapAt, fastenClasp } from "./clasp";
 import { prepareCoverOpening } from "./coverOpening";
@@ -202,7 +203,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       // The book takes the shape of the page being closed, filling the room under the bar, so the
       // page stays easy to see as it pulls back and its bottom stays on screen.
       const aspect = page.rect.width / Math.max(1, shown);
-      const room = window.innerHeight - Math.max(0, whole.getBoundingClientRect().top) - 20;
+      // The colophon under the book keeps its line on screen.
+      const colophon = stage.querySelector<HTMLElement>(".auth-stage__colophon");
+      const foot = colophon ? colophon.offsetHeight + 14 : 0;
+      const room =
+        window.innerHeight - Math.max(0, whole.getBoundingClientRect().top) - 20 - foot;
       const height = Math.max(240, Math.min(room, window.innerHeight * 0.86));
       const width = Math.min(height * aspect, window.innerWidth * 0.92, 1180);
       stage.style.setProperty("--book-width", `${Math.round(width)}px`);
@@ -300,16 +305,18 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           fill: "backwards",
         }),
       );
-    // The way back to the game belongs to the cover at rest: it stays out of the closing and
-    // comes in once the book is shut.
-    const bar = stage?.querySelector<HTMLElement>(".auth-stage__bar");
-    if (bar)
-      running.push(
-        bar.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 320,
-          delay: BOOK_CLOSE_DELAY_MS + BOOK_CLOSE_MS,
-          fill: "backwards",
-        }),
+    // The way back to the game and the colophon belong to the cover at rest: they stay out of
+    // the closing and come in once the book is shut.
+    stage
+      ?.querySelectorAll<HTMLElement>(".auth-stage__bar, .auth-stage__colophon")
+      .forEach((part) =>
+        running.push(
+          part.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: BOOK_CLOSE_DELAY_MS + BOOK_CLOSE_MS,
+            fill: "backwards",
+          }),
+        ),
       );
     const shut = element.querySelector<HTMLElement>(".auth-cover");
     const claspAt = BOOK_CLOSE_DELAY_MS + BOOK_CLOSE_MS - 60;
@@ -448,6 +455,17 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
+      <LegalLinks
+        className="auth-stage__colophon"
+        withImprint
+        onFollow={(to, event) => {
+          // Like the way back to the game: the book opens onto the document.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+          event.preventDefault();
+          prepareCoverOpening().play();
+          void navigate(to);
+        }}
+      />
     </div>
   );
 }

@@ -97,13 +97,15 @@ export function prepareCoverOpening(): CoverOpening {
         const from = book.getBoundingClientRect();
         const sheet = page.getBoundingClientRect();
         const unfastened = unfastenClasp(cover);
-        // The way back to the game is not part of the book: it leaves as the book opens.
+        // The way back to the game and the colophon are not part of the book: they leave as it opens.
         scene
-          .querySelector<HTMLElement>(".auth-stage__bar")
-          ?.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 220,
-            fill: "forwards",
-          });
+          .querySelectorAll<HTMLElement>(".auth-stage__bar, .auth-stage__colophon")
+          .forEach((part) =>
+            part.animate([{ opacity: 1 }, { opacity: 0 }], {
+              duration: 220,
+              fill: "forwards",
+            }),
+          );
         // Like the closing: the book sinks back a little and leans away, as a book does on a
         // table when you open it; it rights itself again as it comes forward to the page.
         const forward = unfastened + COVER_OPEN_MS * 0.72;
