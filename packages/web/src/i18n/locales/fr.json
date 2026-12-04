@@ -2830,11 +2830,18 @@
     "paymentFailed": "Le paiement n’a pas abouti. Rien n’a été débité.",
     "paymentRefunded": "Ce paiement a été remboursé.",
     "paymentLost": "Cette commande est introuvable.",
+    "packsFirstBonus": "Premier achat : essence doublée dans n’importe quel pack.",
     "onlyToday": "Aujourd’hui seulement",
     "vitrine": "Vitrine",
     "candlesOut": "les bougies s’éteignent",
     "packContents": "Autocollants : {{count}}. Les émotions de chaque pack, à la manière de ce héros, et des autocollants qu’il est seul à avoir.",
     "look": "Voir"
+  },
+  "legal": {
+    "kicker": "Documents",
+    "terms": "Conditions",
+    "refunds": "Remboursements",
+    "privacy": "Confidentialité"
   },
   "achievements": {
     "kicker": "Profil",

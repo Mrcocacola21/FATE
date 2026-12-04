@@ -2289,9 +2289,16 @@ export const en = {
     paymentFailed: "The payment did not go through. Nothing was charged.",
     paymentRefunded: "This payment was refunded.",
     paymentLost: "This order could not be found.",
+    packsFirstBonus: "First purchase: double essence in any pack.",
     onlyToday: "Only today",
     vitrine: "Vitrine",
     candlesOut: "candles burn out",
+  },
+  legal: {
+    kicker: "Documents",
+    terms: "Terms",
+    refunds: "Refunds",
+    privacy: "Privacy",
   },
   achievements: {
     kicker: "Profile",

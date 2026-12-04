@@ -2830,11 +2830,18 @@
     "paymentFailed": "Płatność nie przeszła. Nic nie pobrano.",
     "paymentRefunded": "Ta płatność została zwrócona.",
     "paymentLost": "Nie znaleziono tego zamówienia.",
+    "packsFirstBonus": "Pierwszy zakup: podwójna esencja w każdym pakiecie.",
     "onlyToday": "Tylko dziś",
     "vitrine": "Witryna",
     "candlesOut": "świece zgasną",
     "packContents": "Naklejki: {{count}}. Emocje, które ma każda paczka, w stylu tego bohatera, i naklejki, które ma tylko on.",
     "look": "Zobacz"
+  },
+  "legal": {
+    "kicker": "Dokumenty",
+    "terms": "Regulamin",
+    "refunds": "Zwroty",
+    "privacy": "Prywatność"
   },
   "achievements": {
     "kicker": "Profil",

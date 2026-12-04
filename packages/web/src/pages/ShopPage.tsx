@@ -237,7 +237,17 @@ export function ShopPage() {
           onUnavailable={load}
         />
       )}
-      {packsOpen && <EssencePackPicker onClose={() => setPacksOpen(false)} />}
+      {packsOpen && (
+        <EssencePackPicker
+          onClose={() => setPacksOpen(false)}
+          onPaid={(orderId) => {
+            setPacksOpen(false);
+            const next = new URLSearchParams(params);
+            next.set("payment", orderId);
+            setParams(next, { replace: true });
+          }}
+        />
+      )}
       {returnedOrder && userId && (
         <PaymentReturn
           orderId={returnedOrder}

@@ -2830,11 +2830,18 @@
     "paymentFailed": "O pagamento não foi concluído. Nada foi cobrado.",
     "paymentRefunded": "Este pagamento foi reembolsado.",
     "paymentLost": "Este pedido não foi encontrado.",
+    "packsFirstBonus": "Primeira compra: essência em dobro em qualquer pacote.",
     "onlyToday": "Só hoje",
     "vitrine": "Vitrine",
     "candlesOut": "as velas se apagam",
     "packContents": "Figurinhas: {{count}}. As emoções de todos os pacotes, no jeito deste herói, e figurinhas que só ele tem.",
     "look": "Ver"
+  },
+  "legal": {
+    "kicker": "Documentos",
+    "terms": "Termos",
+    "refunds": "Reembolsos",
+    "privacy": "Privacidade"
   },
   "achievements": {
     "kicker": "Perfil",

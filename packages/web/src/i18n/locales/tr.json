@@ -2830,11 +2830,18 @@
     "paymentFailed": "Ödeme gerçekleşmedi. Hiçbir ücret alınmadı.",
     "paymentRefunded": "Bu ödeme iade edildi.",
     "paymentLost": "Bu sipariş bulunamadı.",
+    "packsFirstBonus": "İlk alım: her pakette iki kat öz.",
     "onlyToday": "Yalnızca bugün",
     "vitrine": "Vitrin",
     "candlesOut": "mumlar sönecek",
     "packContents": "Çıkartma: {{count}}. Her pakette olan duygular bu kahramanın kendi tarzında, ayrıca yalnızca ona ait çıkartmalar.",
     "look": "Göz at"
+  },
+  "legal": {
+    "kicker": "Belgeler",
+    "terms": "Koşullar",
+    "refunds": "İadeler",
+    "privacy": "Gizlilik"
   },
   "achievements": {
     "kicker": "Profil",

@@ -2830,11 +2830,18 @@
     "paymentFailed": "Die Zahlung ist nicht durchgegangen. Nichts wurde belastet.",
     "paymentRefunded": "Diese Zahlung wurde erstattet.",
     "paymentLost": "Diese Bestellung wurde nicht gefunden.",
+    "packsFirstBonus": "Erster Kauf: doppelte Essenz in jedem Paket.",
     "onlyToday": "Nur heute",
     "vitrine": "Vitrine",
     "candlesOut": "Kerzen verlöschen",
     "packContents": "Sticker: {{count}}. Die Gefühle, die jedes Pack hat, in der eigenen Art dieses Helden, und Sticker, die nur er hat.",
     "look": "Ansehen"
+  },
+  "legal": {
+    "kicker": "Dokumente",
+    "terms": "AGB",
+    "refunds": "Rückerstattung",
+    "privacy": "Datenschutz"
   },
   "achievements": {
     "kicker": "Profil",

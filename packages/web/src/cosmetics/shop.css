@@ -875,6 +875,35 @@ html.dark .shop-lot__candle {
   color: rgb(var(--fate-text));
   font-weight: 600;
 }
+.essence-packs__first {
+  margin: 0.875rem 0 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--fate-radius-control, 10px);
+  border: 1px solid rgb(var(--fate-warm) / 0.45);
+  background: rgb(var(--fate-warm) / 0.08);
+  color: rgb(var(--fate-warm));
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+.essence-pack__was {
+  margin-top: -0.35rem;
+  font-size: 0.7rem;
+  color: rgb(var(--fate-muted));
+}
+.essence-packs__legal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+.essence-packs__legal a {
+  color: rgb(var(--fate-muted));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.essence-packs__legal a:hover {
+  color: rgb(var(--fate-text));
+}
 .essence-packs__fine {
   margin: 0.75rem 0 0;
   font-size: 0.72rem;

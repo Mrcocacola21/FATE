@@ -2830,11 +2830,18 @@
     "paymentFailed": "El pago no se completó. No se ha cobrado nada.",
     "paymentRefunded": "Este pago fue reembolsado.",
     "paymentLost": "No se encontró este pedido.",
+    "packsFirstBonus": "Primera compra: esencia doble en cualquier paquete.",
     "onlyToday": "Solo hoy",
     "vitrine": "Vitrina",
     "candlesOut": "las velas se apagan",
     "packContents": "Pegatinas: {{count}}. Las emociones de todos los paquetes, al estilo de este héroe, y pegatinas que solo él tiene.",
     "look": "Ver"
+  },
+  "legal": {
+    "kicker": "Documentos",
+    "terms": "Términos",
+    "refunds": "Reembolsos",
+    "privacy": "Privacidad"
   },
   "achievements": {
     "kicker": "Perfil",

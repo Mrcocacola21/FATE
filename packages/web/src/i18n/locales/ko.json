@@ -2830,11 +2830,18 @@
     "paymentFailed": "결제가 완료되지 않았습니다. 청구된 금액은 없습니다.",
     "paymentRefunded": "이 결제는 환불되었습니다.",
     "paymentLost": "주문을 찾을 수 없습니다.",
+    "packsFirstBonus": "첫 구매: 모든 팩의 에센스 2배.",
     "onlyToday": "오늘만",
     "vitrine": "진열장",
     "candlesOut": "촛불이 꺼지기까지",
     "packContents": "스티커: {{count}}. 모든 팩에 있는 감정을 이 영웅만의 방식으로 그린 것과 이 영웅만의 스티커.",
     "look": "보기"
+  },
+  "legal": {
+    "kicker": "문서",
+    "terms": "이용약관",
+    "refunds": "환불",
+    "privacy": "개인정보"
   },
   "achievements": {
     "kicker": "프로필",

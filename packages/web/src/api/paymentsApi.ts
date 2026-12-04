@@ -1,5 +1,4 @@
-import { API_BASE } from "./config";
-import { ApiError, createApiClient, isRecord, type ApiClient } from "./client";
+import { ApiError, isRecord, type ApiClient } from "./client";
 import { authClient } from "../auth/authStore";
 
 /** An essence pack sold for real money; the price is in minor units (cents) of `currency`. */
@@ -9,10 +8,26 @@ export interface EssencePack {
   bonus: number;
   amountMinor: number;
   currency: string;
+  /** What the provider would charge this buyer, formatted (local currency, tax); null if unknown. */
+  localizedPrice: string | null;
+}
+/** What the browser needs to open Paddle's overlay; the client token is public by design. */
+export interface PaddleClientConfig {
+  environment: "sandbox" | "production";
+  clientToken: string;
+}
+export interface EssencePackOffer {
+  provider: string;
+  checkout: PaddleClientConfig | null;
+  /** The player's next paid order is doubled. */
+  firstPurchaseBonus: boolean;
+  packs: EssencePack[];
 }
 export interface EssenceCheckout {
   orderId: string;
-  url: string;
+  /** A hosted page to go to, or null when the overlay opens `transactionId`. */
+  url: string | null;
+  transactionId: string | null;
   provider: string;
 }
 export type EssenceOrderStatus = "PENDING" | "PAID" | "REFUNDED" | "FAILED";
@@ -43,26 +58,53 @@ function parsePack(value: unknown): EssencePack | null {
     bonus: value.bonus,
     amountMinor: value.amountMinor,
     currency: value.currency,
+    localizedPrice: typeof value.localizedPrice === "string" ? value.localizedPrice : null,
   };
 }
 
-export function parseEssencePacks(value: unknown): EssencePack[] {
+function parseClientConfig(value: unknown): PaddleClientConfig | null {
+  if (
+    !isRecord(value) ||
+    (value.environment !== "sandbox" && value.environment !== "production") ||
+    typeof value.clientToken !== "string" ||
+    value.clientToken.length === 0
+  )
+    return null;
+  return { environment: value.environment, clientToken: value.clientToken };
+}
+
+export function parseEssencePacks(value: unknown): EssencePackOffer {
   const payments = isRecord(value) ? value.payments : undefined;
-  if (!isRecord(payments) || !Array.isArray(payments.packs)) throw new ApiError("INVALID_RESPONSE");
-  return payments.packs.map(parsePack).filter((pack): pack is EssencePack => pack !== null);
+  if (!isRecord(payments) || !Array.isArray(payments.packs) || typeof payments.provider !== "string")
+    throw new ApiError("INVALID_RESPONSE");
+  return {
+    provider: payments.provider,
+    checkout: parseClientConfig(payments.checkout),
+    firstPurchaseBonus: payments.firstPurchaseBonus === true,
+    packs: payments.packs.map(parsePack).filter((pack): pack is EssencePack => pack !== null),
+  };
 }
 
 export function parseEssenceCheckout(value: unknown): EssenceCheckout {
   const checkout = isRecord(value) ? value.checkout : undefined;
+  const url = isRecord(checkout) ? checkout.url : undefined;
+  const transactionId = isRecord(checkout) ? checkout.transactionId : undefined;
   if (
     !isRecord(checkout) ||
     typeof checkout.orderId !== "string" ||
-    typeof checkout.url !== "string" ||
-    !/^https?:\/\//.test(checkout.url) ||
-    typeof checkout.provider !== "string"
+    typeof checkout.provider !== "string" ||
+    // Only an http(s) page is ever opened.
+    !(url === null || url === undefined || (typeof url === "string" && /^https?:\/\//.test(url))) ||
+    !(transactionId === null || transactionId === undefined || typeof transactionId === "string") ||
+    (typeof url !== "string" && typeof transactionId !== "string")
   )
     throw new ApiError("INVALID_RESPONSE");
-  return { orderId: checkout.orderId, url: checkout.url, provider: checkout.provider };
+  return {
+    orderId: checkout.orderId,
+    url: typeof url === "string" ? url : null,
+    transactionId: typeof transactionId === "string" ? transactionId : null,
+    provider: checkout.provider,
+  };
 }
 
 export function parseEssenceOrder(value: unknown): EssenceOrder {
@@ -84,10 +126,10 @@ export function parseEssenceOrder(value: unknown): EssenceOrder {
   };
 }
 
-export function createPaymentsApi(publicClient: ApiClient, authenticated: ApiClient) {
+export function createPaymentsApi(authenticated: ApiClient) {
   return {
-    /** Rejects with PAYMENTS_DISABLED (404) while buying essence is off. */
-    packs: () => publicClient.request("/api/payments/packs", parseEssencePacks),
+    /** Rejects with PAYMENTS_DISABLED (404) while buying essence is off. Signed in, so the first-purchase bonus is personal. */
+    packs: () => authenticated.request("/api/payments/packs", parseEssencePacks),
     checkout: (packId: string) =>
       authenticated.request("/api/payments/checkout", parseEssenceCheckout, {
         method: "POST",
@@ -97,4 +139,4 @@ export function createPaymentsApi(publicClient: ApiClient, authenticated: ApiCli
       authenticated.request(`/api/payments/orders/${encodeURIComponent(orderId)}`, parseEssenceOrder),
   };
 }
-export const paymentsApi = createPaymentsApi(createApiClient(API_BASE), authClient);
+export const paymentsApi = createPaymentsApi(authClient);

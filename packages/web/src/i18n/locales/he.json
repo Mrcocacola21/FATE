@@ -2830,11 +2830,18 @@
     "paymentFailed": "התשלום לא עבר. לא חויבתם.",
     "paymentRefunded": "התשלום הזה הוחזר.",
     "paymentLost": "ההזמנה לא נמצאה.",
+    "packsFirstBonus": "רכישה ראשונה: תמצית כפולה בכל חבילה.",
     "onlyToday": "רק היום",
     "vitrine": "ויטרינה",
     "candlesOut": "הנרות ייכבו",
     "packContents": "מדבקות: {{count}}. הרגשות שיש בכל חבילה, בסגנון של הגיבור הזה, ומדבקות שיש רק לו.",
     "look": "צפייה"
+  },
+  "legal": {
+    "kicker": "מסמכים",
+    "terms": "תנאים",
+    "refunds": "החזרים",
+    "privacy": "פרטיות"
   },
   "achievements": {
     "kicker": "פרופיל",

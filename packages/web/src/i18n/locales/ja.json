@@ -2830,11 +2830,18 @@
     "paymentFailed": "支払いが完了しませんでした。請求はされていません。",
     "paymentRefunded": "この支払いは返金されました。",
     "paymentLost": "この注文は見つかりませんでした。",
+    "packsFirstBonus": "初回購入：どのパックもエッセンス2倍。",
     "onlyToday": "本日限り",
     "vitrine": "ショーケース",
     "candlesOut": "ろうそくが消えるまで",
     "packContents": "スタンプ：{{count}}。どのパックにもある感情をこの英雄らしく描いたものと、この英雄だけのスタンプ。",
     "look": "見る"
+  },
+  "legal": {
+    "kicker": "規約",
+    "terms": "利用規約",
+    "refunds": "返金",
+    "privacy": "プライバシー"
   },
   "achievements": {
     "kicker": "プロフィール",

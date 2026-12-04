@@ -2299,9 +2299,16 @@ export const uk = {
     paymentFailed: "Платіж не пройшов. Нічого не списано.",
     paymentRefunded: "Цей платіж повернуто.",
     paymentLost: "Замовлення не знайдено.",
+    packsFirstBonus: "Перша покупка: подвійна Есенція в будь-якому пакеті.",
     onlyToday: "Лише сьогодні",
     vitrine: "Вітрина",
     candlesOut: "свічки згаснуть",
+  },
+  legal: {
+    kicker: "Документи",
+    terms: "Умови",
+    refunds: "Повернення коштів",
+    privacy: "Конфіденційність",
   },
   achievements: {
     kicker: "Профіль",
