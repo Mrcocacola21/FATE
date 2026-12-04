@@ -193,6 +193,7 @@ model User {
   ownedCosmetics    OwnedCosmetic[]
   dailyTaskRerolls  DailyTaskReroll[]
   secretAchievements SecretAchievement[]
+  paymentOrders     PaymentOrder[]
 
   @@index([role])
   @@index([blockedAt])
@@ -200,7 +201,8 @@ model User {
 }
 
 /// Why essence moved. Credits: ACHIEVEMENT, DAILY, RATING_PEAK, PURCHASE (bought for real money),
-/// GRANT (an administrator or a migration). Debits: SHOP_PURCHASE.
+/// GRANT (an administrator or a migration). Debits: SHOP_PURCHASE, REFUND (a refunded or
+/// charged-back real-money purchase takes back what is left of its essence).
 enum EssenceReason {
   ACHIEVEMENT
   DAILY
@@ -209,6 +211,7 @@ enum EssenceReason {
   SHOP_PURCHASE
   PURCHASE
   GRANT
+  REFUND
 }
 
 enum CosmeticKind {
@@ -676,4 +679,64 @@ model EmailVerificationCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+/// Where a real-money essence order stands. PENDING: checkout opened, no money yet. PAID: the
+/// provider confirmed payment and the essence was credited. REFUNDED: refunded or charged back,
+/// and the essence taken back (see PaymentOrder.shortfall). FAILED: the provider gave up.
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+/// One essence pack bought for real money through a payment provider (docs/payments.md).
+/// Essence is credited only from the provider's signed webhook, never from the browser.
+model PaymentOrder {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String        @db.Uuid
+  packId                String        @db.VarChar(32)
+  provider              String        @db.VarChar(32)
+  providerCheckoutId    String?       @db.VarChar(200)
+  providerTransactionId String?       @db.VarChar(200)
+  status                PaymentStatus @default(PENDING)
+  /// Essence the pack gives, fixed when the order is made.
+  essence               Int
+  /// Price in the currency's minor units (cents), as listed when the order was made.
+  amountMinor           Int
+  currency              String        @db.VarChar(3)
+  /// Essence a refund could not take back because it was already spent. Above zero means
+  /// the order needs a human look (docs/payments.md, «Refunds and chargebacks»).
+  shortfall             Int           @default(0)
+  chargeback            Boolean       @default(false)
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+  paidAt                DateTime?     @db.Timestamptz(3)
+  refundedAt            DateTime?     @db.Timestamptz(3)
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  events PaymentEvent[]
+
+  @@unique([provider, providerTransactionId])
+  @@index([userId, createdAt])
+  @@index([status, shortfall])
+}
+
+/// Every webhook the provider delivered, once per provider event id: the log that makes
+/// webhooks idempotent and lets a disputed order be traced. No card or address data is kept.
+model PaymentEvent {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider   String   @db.VarChar(32)
+  eventId    String   @db.VarChar(200)
+  type       String   @db.VarChar(64)
+  orderId    String?  @db.Uuid
+  /// What the webhook did: credited, refunded, failed, ignored, unknown-order.
+  outcome    String   @db.VarChar(32)
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  order PaymentOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, eventId])
+  @@index([orderId])
 }

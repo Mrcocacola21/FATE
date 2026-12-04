@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { CosmeticKind } from "../../../rules/src/cosmetics/unlocks";
 import { COSMETIC_KINDS } from "../../../rules/src/cosmetics/unlocks";
 import { ApiError } from "../api/client";
@@ -21,6 +21,7 @@ import { STICKER_PACKS } from "../cosmetics/catalog";
 import { useCountdown, useNow } from "../ui/useCountdown";
 import { FitPages } from "../ui/FitPages";
 import { RunePage } from "../features/runes/RunePage";
+import { EssencePackPicker, PaymentReturn } from "../cosmetics/EssencePacks";
 
 /** One day of the counter, for the candle under each lot in the vitrine. */
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -49,6 +50,9 @@ export function ShopPage() {
   const [hideOwned, setHideOwned] = useState(false);
   const [confirming, setConfirming] = useState<ShopLot | null>(null);
   const [packsOpen, setPacksOpen] = useState(false);
+  // Back from the payment provider's checkout: `?payment=<orderId>`.
+  const [params, setParams] = useSearchParams();
+  const returnedOrder = params.get("payment");
 
   const load = useCallback(() => {
     setFailed(false);
@@ -233,20 +237,17 @@ export function ShopPage() {
           onUnavailable={load}
         />
       )}
-      {packsOpen && (
-        <Dialog
-          title={t("shop.packsTitle")}
-          id="shop-packs-title"
-          onClose={() => setPacksOpen(false)}
-        >
-          <p className="text-sm text-muted">{t("shop.packsBody")}</p>
-          <p className="mt-3 text-sm">{t("shop.packsSoon")}</p>
-          <div className="mt-4 flex justify-end">
-            <button type="button" className="btn btn-ghost" onClick={() => setPacksOpen(false)}>
-              {t("shop.close")}
-            </button>
-          </div>
-        </Dialog>
+      {packsOpen && <EssencePackPicker onClose={() => setPacksOpen(false)} />}
+      {returnedOrder && userId && (
+        <PaymentReturn
+          orderId={returnedOrder}
+          userId={userId}
+          onClose={() => {
+            const next = new URLSearchParams(params);
+            next.delete("payment");
+            setParams(next, { replace: true });
+          }}
+        />
       )}
     </div>
   );

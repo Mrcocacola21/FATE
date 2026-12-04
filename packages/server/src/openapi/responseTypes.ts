@@ -69,6 +69,18 @@ export type SecretDiscovery = {
   secret: Awaited<ReturnType<RewardService["discoverSecret"]>>;
 };
 export type DailyTasks = { daily: Awaited<ReturnType<RewardService["daily"]>> };
+export type EssencePacks = {
+  payments: ReturnType<import("../services/paymentService").PaymentService["packs"]>;
+};
+export type EssenceCheckout = {
+  checkout: Awaited<ReturnType<import("../services/paymentService").PaymentService["startCheckout"]>>;
+};
+export type EssenceOrder = {
+  order: ReturnType<typeof import("../services/paymentService").toPaymentOrderDto>;
+};
+export type PaymentWebhookReceipt = {
+  webhook: { outcome: import("../services/paymentService").WebhookOutcome };
+};
 export type ShopPurchase = { purchase: Awaited<ReturnType<ShopService["purchase"]>> };
 export type MatchDetails = Awaited<ReturnType<MatchService["getFinishedMatchDetails"]>>;
 export type MatchHistory = Awaited<ReturnType<MatchHistoryService["getUserMatchHistory"]>>;
@@ -158,6 +170,10 @@ export interface ApiResponses {
   CosmeticInventory: CosmeticInventory;
   ShopOffer: ShopOffer;
   ShopPurchase: ShopPurchase;
+  EssencePacks: EssencePacks;
+  EssenceCheckout: EssenceCheckout;
+  EssenceOrder: EssenceOrder;
+  PaymentWebhookReceipt: PaymentWebhookReceipt;
   Achievements: Achievements;
   AchievementClaim: AchievementClaim;
   DailyTasks: DailyTasks;

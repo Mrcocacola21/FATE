@@ -4,6 +4,7 @@ import { readMailConfig } from "./mail/mailer";
 import { refreshCookieOptions } from "./auth/httpSecurity";
 import { readLeaderboardConfig } from "./leaderboard/config";
 import { readMatchmakingConfig } from "./matchmaking/config";
+import { PaymentsConfigurationError, readPaymentsConfig } from "./payments/config";
 
 export class ProductionConfigurationError extends Error {}
 
@@ -52,6 +53,13 @@ export function validateProductionEnvironment(env: NodeJS.ProcessEnv = process.e
   readLeaderboardConfig(env);
   readMatchmakingConfig(env);
   const accountEmail = readAccountEmailOrFail(env);
+  try {
+    readPaymentsConfig(env);
+  } catch (error) {
+    if (error instanceof PaymentsConfigurationError)
+      throw new ProductionConfigurationError(error.message);
+    throw error;
+  }
   if (env.NODE_ENV !== "production") return;
 
   for (const name of [

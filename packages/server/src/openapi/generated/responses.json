@@ -99,6 +99,15 @@
     "EmailVerificationRequired": {
       "$ref": "#/definitions/EmailVerificationRequired"
     },
+    "EssenceCheckout": {
+      "$ref": "#/definitions/EssenceCheckout"
+    },
+    "EssenceOrder": {
+      "$ref": "#/definitions/EssenceOrder"
+    },
+    "EssencePacks": {
+      "$ref": "#/definitions/EssencePacks"
+    },
     "EssenceWallet": {
       "$ref": "#/definitions/EssenceWallet"
     },
@@ -155,6 +164,9 @@
     },
     "OwnProfile": {
       "$ref": "#/definitions/OwnProfile"
+    },
+    "PaymentWebhookReceipt": {
+      "$ref": "#/definitions/PaymentWebhookReceipt"
     },
     "PlayerModeRating": {
       "$ref": "#/definitions/PlayerModeRating"
@@ -12461,6 +12473,164 @@
         "expiresIn"
       ]
     },
+    "EssenceCheckout": {
+      "type": "object",
+      "properties": {
+        "checkout": {
+          "$ref": "#/definitions/EssenceCheckoutCheckout"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checkout"
+      ]
+    },
+    "EssenceCheckoutCheckout": {
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "orderId",
+        "provider",
+        "url"
+      ]
+    },
+    "EssenceOrder": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "#/definitions/EssenceOrderOrder"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "order"
+      ]
+    },
+    "EssenceOrderOrder": {
+      "type": "object",
+      "properties": {
+        "amountMinor": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "essence": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "packId": {
+          "type": "string"
+        },
+        "paidAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "FAILED",
+            "PAID",
+            "PENDING",
+            "REFUNDED"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "amountMinor",
+        "createdAt",
+        "currency",
+        "essence",
+        "id",
+        "packId",
+        "paidAt",
+        "status"
+      ]
+    },
+    "EssencePacks": {
+      "type": "object",
+      "properties": {
+        "payments": {
+          "$ref": "#/definitions/EssencePacksPayments"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "payments"
+      ]
+    },
+    "EssencePacksPayments": {
+      "type": "object",
+      "properties": {
+        "packs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EssencePacksPaymentsPacksItem"
+          }
+        },
+        "provider": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "packs",
+        "provider"
+      ]
+    },
+    "EssencePacksPaymentsPacksItem": {
+      "type": "object",
+      "properties": {
+        "amountMinor": {
+          "type": "number"
+        },
+        "bonus": {
+          "type": "number",
+          "description": "The part of `essence` that is bonus over the base rate, for the «+N%» ribbon."
+        },
+        "currency": {
+          "type": "string"
+        },
+        "essence": {
+          "type": "number",
+          "description": "Essence credited, bonus included."
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "amountMinor",
+        "bonus",
+        "currency",
+        "essence",
+        "id"
+      ]
+    },
     "EssenceWallet": {
       "type": "object",
       "properties": {
@@ -12516,6 +12686,7 @@
             "MATCH_WIN",
             "PURCHASE",
             "RATING_PEAK",
+            "REFUND",
             "SHOP_PURCHASE"
           ]
         }
@@ -14817,6 +14988,38 @@
       "required": [
         "class",
         "heroId"
+      ]
+    },
+    "PaymentWebhookReceipt": {
+      "type": "object",
+      "properties": {
+        "webhook": {
+          "$ref": "#/definitions/PaymentWebhookReceiptWebhook"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "webhook"
+      ]
+    },
+    "PaymentWebhookReceiptWebhook": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "credited",
+            "duplicate",
+            "failed",
+            "ignored",
+            "refunded",
+            "unknown-order"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "outcome"
       ]
     },
     "PendingMove": {

@@ -15,7 +15,8 @@ import type {
  * Idempotency keys name the thing being paid for, never the attempt, and start with the user:
  *   `<reason>:<userId>:<what>` e.g. `achievement:<userId>:beat-archmage`,
  *   `daily:<userId>:2026-11-28:win-3`, `rating-peak:<userId>:1500`, `match-win:<userId>:2026-11-28:2`,
- *   `shop:<userId>:dice:amber`, `purchase:<userId>:<paymentId>`, `grant:<userId>:<ticket>`.
+ *   `shop:<userId>:dice:amber`, `purchase:<userId>:<paymentId>`, `refund:<userId>:<paymentId>`,
+ *   `grant:<userId>:<ticket>`.
  * See `essenceKey` below.
  */
 export const ESSENCE_REASONS = [
@@ -26,9 +27,10 @@ export const ESSENCE_REASONS = [
   "SHOP_PURCHASE",
   "PURCHASE",
   "GRANT",
+  "REFUND",
 ] as const satisfies readonly EssenceReason[];
 
-/** Reasons that add essence; SHOP_PURCHASE is the only one that spends it. */
+/** Reasons that add essence; SHOP_PURCHASE and REFUND spend it. */
 export const CREDIT_REASONS: readonly EssenceReason[] = [
   "ACHIEVEMENT",
   "DAILY",
@@ -37,7 +39,7 @@ export const CREDIT_REASONS: readonly EssenceReason[] = [
   "PURCHASE",
   "GRANT",
 ];
-export const DEBIT_REASONS: readonly EssenceReason[] = ["SHOP_PURCHASE"];
+export const DEBIT_REASONS: readonly EssenceReason[] = ["SHOP_PURCHASE", "REFUND"];
 
 /** The largest single movement; a guard against unit mistakes, far above any real reward or price. */
 export const MAX_ESSENCE_AMOUNT = 1_000_000;
@@ -51,6 +53,7 @@ const KEY_PREFIX: Record<EssenceReason, string> = {
   SHOP_PURCHASE: "shop",
   PURCHASE: "purchase",
   GRANT: "grant",
+  REFUND: "refund",
 };
 
 /** Builds a key in the shared convention: `essenceKey("DAILY", userId, "2026-11-28", "win-3")`. */
@@ -116,6 +119,42 @@ export class EssenceService {
     if (!DEBIT_REASONS.includes(reason)) throw new Error(`${reason} does not debit essence.`);
     assertAmount(amount);
     return this.move(userId, -amount, reason, idempotencyKey, tx);
+  }
+
+  /**
+   * Takes back up to `amount`, but never more than the player holds: the balance stays at zero or
+   * above (the database CHECK). Returns what was taken and the part that could not be, or the
+   * earlier result when `idempotencyKey` was already used. For refunds, where the essence may
+   * already be spent and the shortfall is recorded instead of a negative balance.
+   */
+  async debitUpTo(
+    userId: string,
+    amount: number,
+    reason: EssenceReason,
+    idempotencyKey: string,
+    tx?: EssenceDb,
+  ): Promise<{ taken: number; shortfall: number; balance: number; applied: boolean }> {
+    if (!DEBIT_REASONS.includes(reason)) throw new Error(`${reason} does not debit essence.`);
+    assertAmount(amount);
+    return this.essence.run(async (db) => {
+      const current = await this.essence.lockBalance(db, userId);
+      if (current === null) throw new AuthError("USER_NOT_FOUND");
+      const earlier = await this.essence.findByKey(db, idempotencyKey);
+      if (earlier) {
+        if (earlier.userId !== userId || earlier.reason !== reason || -earlier.amount > amount)
+          throw new AppError(
+            "ESSENCE_KEY_CONFLICT",
+            409,
+            "This idempotency key was already used for a different movement.",
+          );
+        const taken = -earlier.amount;
+        return { taken, shortfall: amount - taken, balance: current, applied: false };
+      }
+      const taken = Math.min(current, amount);
+      if (taken === 0) return { taken: 0, shortfall: amount, balance: current, applied: true };
+      const moved = await this.move(userId, -taken, reason, idempotencyKey, db);
+      return { taken, shortfall: amount - taken, balance: moved.balance, applied: true };
+    }, tx);
   }
 
   /**

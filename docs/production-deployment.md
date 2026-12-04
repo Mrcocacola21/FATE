@@ -145,6 +145,12 @@ limit: only a definite "no such domain / no records" refuses, lookup errors and 
 sign-up through, and reserved test names (`.test`, `.example`, `.localhost`, `example.com`) are
 never looked up. The password list is local; no password leaves the server.
 
+## Buying essence (payments)
+
+Off by default: while `PAYMENTS_ENABLED` is unset, every `/api/payments/*` route answers
+`404 PAYMENTS_DISABLED`. The provider dashboard steps and the `PAYMENTS_*` variables are in
+[`payments.md`](payments.md).
+
 ## Health and readiness
 
 | Endpoint | Check | Response |

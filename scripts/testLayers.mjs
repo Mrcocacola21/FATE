@@ -10,6 +10,7 @@ export const serverContract = [
   "playerStatistics.test.ts", "rating.test.ts", "rankTiers.test.ts",
   "leaderboard.test.ts", "matchAction.test.ts", "matchRecovery.test.ts",
   "replayApi.test.ts", "testRoom.test.ts", "openapi.test.ts", "essence.test.ts", "economy.test.ts",
+  "payments.test.ts",
 ];
 export const serverWs = [
   "staleMatch.ws.test.ts", "reconnectWindow.ws.test.ts", "matchEnding.ws.test.ts",

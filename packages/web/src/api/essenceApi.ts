@@ -13,7 +13,8 @@ export type EssenceReason =
   | "MATCH_WIN"
   | "SHOP_PURCHASE"
   | "PURCHASE"
-  | "GRANT";
+  | "GRANT"
+  | "REFUND";
 
 export interface EssenceTransaction {
   id: string;

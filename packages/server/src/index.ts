@@ -24,6 +24,7 @@ import { disconnectDatabase } from "./db/client";
 import { authRoutes } from "./routes/authRoutes";
 import { profileRoutes } from "./routes/profileRoutes";
 import { economyRoutes } from "./routes/economyRoutes";
+import { paymentRoutes } from "./routes/paymentRoutes";
 import { friendRoutes } from "./routes/friendRoutes";
 import { notificationRoutes } from "./routes/notificationRoutes";
 import { NotificationRepository } from "./repositories/notificationRepository";
@@ -291,6 +292,7 @@ export async function buildServer(
   await server.register(botRoutes, { prefix: "/api", identity, matchmaking, lifecycle });
   await server.register(profileRoutes, { prefix: "/api" });
   await server.register(economyRoutes, { prefix: "/api" });
+  await server.register(paymentRoutes, { prefix: "/api" });
   await server.register(friendRoutes, {
     prefix: "/api",
     presence: presence.presenceFor.bind(presence),
