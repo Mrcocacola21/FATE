@@ -1,16 +1,14 @@
 import { useI18n } from "../i18n";
 
 /*
- * DRAFT legal pages for the payment provider's seller review (docs/payments.md).
- * TODO(maintainer): replace every [BRACKETED] placeholder, read each page through, and have it
- * checked before going live. They are in English on purpose: Paddle reviews them in English,
- * and legal wording should not be machine-translated.
+ * Terms, Refund and Privacy pages for the payment provider's seller review (docs/payments.md).
+ * They are in English on purpose: Paddle reviews them in English, and legal wording should not
+ * be machine-translated. Update UPDATED whenever the text changes.
  */
 
-const SELLER = "[YOUR FULL NAME / REGISTERED BUSINESS NAME]";
-const CONTACT = "[support@your-domain]";
-const UPDATED = "Last updated: [DATE]";
-const DRAFT_NOTE = "DRAFT — to be completed by the site owner before payments go live.";
+const SELLER = "Maksym Zienienkov";
+const CONTACT = "fatechessdev@gmail.com";
+const UPDATED = "Last updated: December 5, 2026";
 
 type LegalKind = "terms" | "privacy" | "refunds";
 
@@ -39,10 +37,7 @@ const DOCUMENTS: Record<LegalKind, { title: string; sections: Array<[string, str
           "Prices are shown before you pay. Paddle may add sales tax or VAT for your country.",
         ],
       ],
-      [
-        "4. Refunds",
-        ["Refunds are described in our Refund Policy at /refunds."],
-      ],
+      ["4. Refunds", ["Refunds are described in our Refund Policy at /refunds."]],
       [
         "5. Availability and changes",
         [
@@ -55,7 +50,12 @@ const DOCUMENTS: Record<LegalKind, { title: string; sections: Array<[string, str
           "To the extent the law allows, our liability for any claim related to FATE is limited to the amount you paid us in the 12 months before the claim. Nothing in these terms limits rights you have as a consumer under the law of your country.",
         ],
       ],
-      ["7. Governing law", ["[COUNTRY] law applies to these terms. [ADJUST TO YOUR JURISDICTION.]"]],
+      [
+        "7. Governing law",
+        [
+          "The law of Ukraine applies to these terms, without depriving you of the protection of the mandatory consumer law of the country where you live.",
+        ],
+      ],
     ],
   },
   refunds: {
@@ -66,7 +66,8 @@ const DOCUMENTS: Record<LegalKind, { title: string; sections: Array<[string, str
         [
           "Purchases are processed by Paddle.com, our Merchant of Record. You can request a refund within 14 days of purchase by contacting Paddle through the link in your receipt email, or by writing to us at " +
             `${CONTACT}.`,
-          "[CHOOSE AND STATE YOUR RULE, e.g.: We refund any Essence pack within 14 days of purchase, no questions asked.]",
+          "We refund an Essence pack in full if you ask within 14 days of purchase and the Essence it gave has not been spent. Essence received from a pack, including any bonus, counts as spent once your balance drops below that amount.",
+          "Where the law of your country gives you further refund rights, those rights apply in addition to this policy.",
           "When a purchase is refunded or charged back, the Essence it gave is removed from your balance. If some of it was already spent, the balance goes to zero and the account may be reviewed.",
         ],
       ],
@@ -102,13 +103,13 @@ const DOCUMENTS: Record<LegalKind, { title: string; sections: Array<[string, str
       [
         "Who processes it",
         [
-          "[LIST YOUR PROCESSORS, e.g.: Render (server hosting), Neon (database), Vercel (website hosting), Brevo (email), Paddle (payments).]",
+          "Render (server hosting), Neon (database), Vercel (website hosting), Brevo (email delivery) and Paddle (payments). They process data only to provide these services to us.",
         ],
       ],
       [
         "Your rights",
         [
-          `You can ask for a copy of your data, its correction or the deletion of your account by writing to ${CONTACT}. Data is kept while your account exists and deleted within [N] days after the account is deleted, except where the law requires us to keep payment records.`,
+          `You can ask for a copy of your data, its correction or the deletion of your account by writing to ${CONTACT}. Data is kept while your account exists and deleted within 90 days after the account is deleted, except where the law requires us to keep payment records.`,
         ],
       ],
     ],
@@ -124,9 +125,6 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
       <p className="section-kicker">{t("legal.kicker")}</p>
       <h1 className="fate-brand text-2xl">{document.title}</h1>
       <p className="mt-1 text-sm text-muted">{UPDATED}</p>
-      <p className="figure-import-error mt-3" role="note">
-        {DRAFT_NOTE}
-      </p>
       {document.sections.map(([heading, paragraphs]) => (
         <section key={heading} className="mt-5">
           <h2 className="font-display text-lg font-semibold">{heading}</h2>

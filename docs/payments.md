@@ -159,11 +159,12 @@ Paddle checks the website before it turns on live payments. Have these ready:
 
 - **Your own domain** serving the game. A `*.vercel.app` address is usually refused, so attach a
   domain in Vercel first. It must match the default payment link.
-- **Terms of Service, Refund Policy and Privacy Policy** pages on that domain. Draft pages exist
-  at `/terms`, `/refunds` and `/privacy` (`packages/web/src/pages/LegalPage.tsx`), and the pack
-  picker links to them. **Edit them**: fill in every `[BRACKETED]` placeholder (your name or
-  business, contact email, country, refund rule, data processors, dates). Then remove the DRAFT
-  line. Paddle requires the Terms to name Paddle as merchant of record; the draft already does.
+- **Terms of Service, Refund Policy and Privacy Policy** pages on that domain. They live at
+  `/terms`, `/refunds` and `/privacy` (`packages/web/src/pages/LegalPage.tsx`), and the pack
+  picker links to them. The seller, contact email, Ukrainian governing law, the refund rule
+  (14 days, unspent Essence) and the 90-day data deletion are filled in; update the
+  "Last updated" date with any change. The Terms name Paddle as merchant of record, as Paddle
+  requires.
 - **A clear product description.** What is sold (a virtual currency for cosmetic items only, no
   gameplay advantage, no cash value), the prices, and how it is delivered (instantly to the
   account). The Shop and the pack picker show this. Say the same in the review form.
@@ -212,4 +213,4 @@ Tests:
 - `packages/server/src/routes/paymentRoutes.ts`: `/api/payments/*`; the webhook keeps the raw body.
 - `packages/web/src/cosmetics/EssencePacks.tsx`: the pack picker and the return dialog.
 - `packages/web/src/cosmetics/paddleCheckout.ts`: Paddle.js loading and the overlay.
-- `packages/web/src/pages/LegalPage.tsx`: Terms, Refunds and Privacy drafts.
+- `packages/web/src/pages/LegalPage.tsx`: Terms, Refunds and Privacy pages.
