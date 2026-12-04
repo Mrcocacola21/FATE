@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { useAuthStore } from "../auth/authStore";
 import { useI18n } from "../i18n";
@@ -120,9 +120,13 @@ function RegaliaMirror({ heroId }: { heroId: string }) {
   const { t } = useI18n();
   useSyncedCosmetics();
   const user = useAuthStore((state) => (state.status === "authenticated" ? state.user : null));
-  const frame = useFrameChoice();
-  const seal = useSealChoice();
-  const { dice, backdrop, title } = useOwnCosmetics();
+  // The mirror changes only when the runes of a chosen piece reach it.
+  const frame = useLanded(useFrameChoice(), "frame");
+  const seal = useLanded(useSealChoice(), "seal");
+  const own = useOwnCosmetics();
+  const dice = useLanded(own.dice, "dice");
+  const backdrop = useLanded(own.backdrop, "backdrop");
+  const title = useLanded(own.title, "title");
   const backdropStill = useBackdropStill(backdrop);
   const name = user ? user.displayName || user.username : t("regalia.guest");
   return (
@@ -212,7 +216,37 @@ function carryToMirror(target: EventTarget, slot: string) {
   if (!to) return;
   card.dataset.chosen = "";
   window.setTimeout(() => delete card.dataset.chosen, 700);
-  void streamRunes(card, to, { tone: "gold", count: 16, duration: 760 }).then(() =>
-    conjure(to, { tone: "gold", count: 10 }),
-  );
+  const landed = streamRunes(card, to, { tone: "gold", count: 16, duration: 760 });
+  landing.set(slot, landed);
+  void landed.then(() => {
+    if (landing.get(slot) === landed) landing.delete(slot);
+    void conjure(to, { tone: "gold", count: 10 });
+  });
+}
+
+/** The runes of a piece on their way to the mirror, by slot. */
+const landing = new Map<string, Promise<void>>();
+
+/**
+ * What the mirror shows for a slot: the chosen value, but only once its runes have landed (at
+ * once when nothing is flying: another device's change, reduced effects, the first render).
+ */
+function useLanded<T>(value: T, slot: string): T {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (Object.is(value, shown)) return;
+    const flying = landing.get(slot);
+    if (!flying) {
+      setShown(value);
+      return;
+    }
+    let live = true;
+    void flying.then(() => {
+      if (live) setShown(value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [value, shown, slot]);
+  return shown;
 }
