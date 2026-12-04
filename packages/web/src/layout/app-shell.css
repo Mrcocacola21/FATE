@@ -304,6 +304,22 @@
   color: rgb(var(--fate-text));
   background-color: rgb(var(--fate-bg));
 }
+/* A copy of a page is a still picture of it: its entrance animations must not play again, or
+   what it shows (a rank's emblem, a list's rows) hops while the leaf turns. */
+.page-turn__sheet,
+.page-turn__sheet *,
+.page-turn__sheet *::before,
+.page-turn__sheet *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* The turn is the new page's entrance: while it turns, the page's own entrance animations are
+   already over (a negative delay puts them at their end), so nothing on it hops in after. */
+html[data-page-turning] #app-content *,
+html[data-page-turning] #app-content *::before,
+html[data-page-turning] #app-content *::after {
+  animation-delay: -60s !important;
+}
 /* A section not opened yet, in a riffle: its chapter opening on a grimoire leaf. */
 .page-turn__chapter {
   position: absolute;
