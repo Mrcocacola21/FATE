@@ -28,6 +28,8 @@ export type WebhookOutcome =
   | "failed"
   | "ignored"
   | "unknown-order"
+  | "rejected"
+  | "review"
   | "duplicate";
 
 export function toPaymentOrderDto(order: PaymentOrderRow) {
@@ -57,7 +59,12 @@ export class PaymentService {
     private readonly orders: PaymentRepository,
     private readonly essence: EssenceService,
     private readonly provider: PaymentProvider,
-    private readonly options: { priceIds: Record<string, string>; returnUrl: string },
+    private readonly options: {
+      priceIds: Record<string, string>;
+      returnUrl: string;
+      /** Doubles the essence of a player's first paid order. */
+      firstPurchaseBonus?: boolean;
+    },
     private readonly log: PaymentLog,
   ) {}
 
@@ -65,10 +72,30 @@ export class PaymentService {
     return this.provider.name;
   }
 
-  packs() {
+  /**
+   * The packs, with the checkout settings the browser needs. For a signed-in player,
+   * `firstPurchaseBonus` says whether their next paid order is doubled; with localized
+   * prices on, `localizedPrice` is what the provider would charge this buyer.
+   */
+  async packs(userId: string | null = null, customerIp: string | null = null) {
+    const priceIds = ESSENCE_PACKS.map((pack) => this.options.priceIds[pack.id]).filter(
+      (id): id is string => Boolean(id),
+    );
+    const localized =
+      customerIp && this.provider.localizedPrices && priceIds.length
+        ? await this.provider.localizedPrices(priceIds, customerIp)
+        : null;
+    const firstPurchaseBonus =
+      Boolean(this.options.firstPurchaseBonus) &&
+      (userId === null || !(await this.orders.hasPaidOrder(userId)));
     return {
       provider: this.provider.name,
-      packs: ESSENCE_PACKS.map((pack) => ({ ...pack })),
+      checkout: this.provider.clientConfig?.() ?? null,
+      firstPurchaseBonus,
+      packs: ESSENCE_PACKS.map((pack) => ({
+        ...pack,
+        localizedPrice: localized?.[this.options.priceIds[pack.id] ?? ""] ?? null,
+      })),
     };
   }
 
@@ -90,12 +117,20 @@ export class PaymentService {
       priceId: this.options.priceIds[pack.id] ?? null,
       returnUrl: this.options.returnUrl.replace("{orderId}", order.id),
     });
-    await this.orders.updateOrder(order.id, { providerCheckoutId: session.checkoutId });
+    await this.orders.updateOrder(order.id, {
+      providerCheckoutId: session.checkoutId,
+      ...(session.transactionId ? { providerTransactionId: session.transactionId } : {}),
+    });
     this.log.info(
       { tag: "payments:checkout", orderId: order.id, userId, packId: pack.id },
       "Essence checkout opened",
     );
-    return { orderId: order.id, url: session.url, provider: this.provider.name };
+    return {
+      orderId: order.id,
+      url: session.url,
+      transactionId: session.transactionId ?? null,
+      provider: this.provider.name,
+    };
   }
 
   async order(userId: string, orderId: string) {
@@ -136,7 +171,8 @@ export class PaymentService {
       orderId: result.orderId,
       outcome: result.outcome,
     };
-    if (result.outcome === "unknown-order") this.log.warn(details, "Webhook for an unknown order");
+    if (["unknown-order", "rejected", "review"].includes(result.outcome))
+      this.log.warn(details, "Webhook needs review");
     else this.log.info(details, "Webhook handled");
     return result;
   }
@@ -161,9 +197,21 @@ export class PaymentService {
       case "paid": {
         // A refund can arrive first (out-of-order delivery); such an order is never credited.
         if (order.status !== "PENDING" && order.status !== "FAILED") return "ignored";
+        // The provider says who and what was paid for; both must match the order we made.
+        const expectedPrice = this.options.priceIds[order.packId];
+        if (
+          (event.userId != null && event.userId !== order.userId) ||
+          (event.priceId != null && expectedPrice !== undefined && event.priceId !== expectedPrice)
+        )
+          return "rejected";
+        let essence = order.essence;
+        if (this.options.firstPurchaseBonus) {
+          await this.orders.lockUser(db, order.userId);
+          if (!(await this.orders.hasPaidOrder(order.userId, db))) essence *= 2;
+        }
         await this.essence.credit(
           order.userId,
-          order.essence,
+          essence,
           "PURCHASE",
           essenceKey("PURCHASE", order.userId, order.id),
           db as EssenceDb,
@@ -173,6 +221,8 @@ export class PaymentService {
           {
             status: "PAID",
             paidAt: now,
+            // What was credited, so a refund takes back the bonus too.
+            essence,
             ...(event.transactionId ? { providerTransactionId: event.transactionId } : {}),
           },
           db,
@@ -216,6 +266,8 @@ export class PaymentService {
           );
         return "refunded";
       }
+      case "review":
+        return "review";
       case "failed":
         if (order.status !== "PENDING") return "ignored";
         await this.orders.updateOrder(order.id, { status: "FAILED" }, db);

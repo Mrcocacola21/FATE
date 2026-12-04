@@ -70,7 +70,7 @@ export type SecretDiscovery = {
 };
 export type DailyTasks = { daily: Awaited<ReturnType<RewardService["daily"]>> };
 export type EssencePacks = {
-  payments: ReturnType<import("../services/paymentService").PaymentService["packs"]>;
+  payments: Awaited<ReturnType<import("../services/paymentService").PaymentService["packs"]>>;
 };
 export type EssenceCheckout = {
   checkout: Awaited<ReturnType<import("../services/paymentService").PaymentService["startCheckout"]>>;

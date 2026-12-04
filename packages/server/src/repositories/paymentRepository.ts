@@ -31,6 +31,7 @@ export type PaymentOrderUpdate = Partial<
     | "chargeback"
     | "paidAt"
     | "refundedAt"
+    | "essence"
   >
 >;
 
@@ -62,6 +63,20 @@ export class PaymentRepository {
     db: PaymentDb = this.database,
   ): Promise<PaymentOrderRow> {
     return db.paymentOrder.update({ where: { id }, data });
+  }
+
+  /** Locks the player's row, so two first orders paid at once cannot both earn the first-purchase bonus. */
+  async lockUser(db: PaymentDb, userId: string): Promise<void> {
+    await db.$queryRaw(Prisma.sql`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`);
+  }
+
+  /** Whether the player has ever been credited for an order (refunded ones count). */
+  async hasPaidOrder(userId: string, db: PaymentDb = this.database): Promise<boolean> {
+    const paid = await db.paymentOrder.findFirst({
+      where: { userId, paidAt: { not: null } },
+      select: { id: true },
+    });
+    return paid !== null;
   }
 
   findOrder(id: string): Promise<PaymentOrderRow | null> {

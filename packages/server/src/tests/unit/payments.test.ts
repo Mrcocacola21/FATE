@@ -42,7 +42,7 @@ test("webhook signatures: right secret and fresh timestamp only", () => {
 
 test("a bad signature is refused before anything is recorded", async () => {
   const { service, payments, essence } = paymentFixture();
-  const { orderId } = await service.startCheckout(ALICE, "essence-500");
+  const { orderId } = await service.startCheckout(ALICE, "essence-1200");
   const forged = JSON.stringify({ id: "evt-1", type: "payment.paid", data: { orderId, transactionId: "t" } });
   await assert.rejects(
     service.handleWebhook(forged, { "fate-signature": signPayload("wrong-secret-0123456789", forged, Date.now()) }),
@@ -55,8 +55,8 @@ test("a bad signature is refused before anything is recorded", async () => {
 
 test("paid webhooks credit once per order, however often they arrive", async () => {
   const { service, provider, payments, essence } = paymentFixture();
-  const checkout = await service.startCheckout(ALICE, "essence-1200");
-  assert.match(checkout.url, /\/api\/payments\/sandbox\//);
+  const checkout = await service.startCheckout(ALICE, "essence-2200");
+  assert.match(checkout.url ?? "", /\/api\/payments\/sandbox\//);
   assert.equal((await service.order(ALICE, checkout.orderId)).status, "PENDING");
 
   const paid = provider.signedEvent("payment.paid", { orderId: checkout.orderId, transactionId: "txn-1" }, "evt-paid");
@@ -66,7 +66,7 @@ test("paid webhooks credit once per order, however often they arrive", async () 
   const again = provider.signedEvent("payment.paid", { orderId: checkout.orderId, transactionId: "txn-1" });
   assert.equal((await service.handleWebhook(again.rawBody, again.headers)).outcome, "ignored");
 
-  assert.equal(essence.balances()[ALICE], 1200);
+  assert.equal(essence.balances()[ALICE], 2200);
   const credit = essence.ledger().filter((row) => row.reason === "PURCHASE");
   assert.equal(credit.length, 1);
   assert.equal(credit[0]!.idempotencyKey, essenceKey("PURCHASE", ALICE, checkout.orderId));
@@ -86,33 +86,33 @@ test("a refund takes the essence back; spent essence is recorded as a shortfall,
     return service.handleWebhook(event.rawBody, event.headers);
   };
 
-  const whole = await service.startCheckout(ALICE, "essence-500");
+  const whole = await service.startCheckout(ALICE, "essence-1200");
   await send("payment.paid", whole.orderId);
-  assert.equal(essence.balances()[ALICE], 600);
+  assert.equal(essence.balances()[ALICE], 1300);
   assert.equal((await send("payment.refunded", whole.orderId)).outcome, "refunded");
   assert.equal(essence.balances()[ALICE], 100);
   assert.equal(payments.orders().find((o) => o.id === whole.orderId)!.shortfall, 0);
   assert.equal((await send("payment.refunded", whole.orderId)).outcome, "ignored");
   assert.equal(essence.balances()[ALICE], 100);
 
-  // Paid, then 550 spent in the shop, then charged back: only 50 is left to take.
-  const spent = await service.startCheckout(ALICE, "essence-500");
+  // Paid, then 1250 spent in the shop, then charged back: only 50 is left to take.
+  const spent = await service.startCheckout(ALICE, "essence-1200");
   await send("payment.paid", spent.orderId);
-  await essence.service.debit(ALICE, 550, "SHOP_PURCHASE", essenceKey("SHOP_PURCHASE", ALICE, "dice", "amber"));
+  await essence.service.debit(ALICE, 1250, "SHOP_PURCHASE", essenceKey("SHOP_PURCHASE", ALICE, "dice", "amber"));
   assert.equal((await send("payment.chargeback", spent.orderId)).outcome, "refunded");
   assert.equal(essence.balances()[ALICE], 0);
   const order = payments.orders().find((o) => o.id === spent.orderId)!;
   assert.equal(order.status, "REFUNDED");
   assert.equal(order.chargeback, true);
-  assert.equal(order.shortfall, 450);
-  assert(log.lines.some((line) => line.level === "warn" && line.details.shortfall === 450));
+  assert.equal(order.shortfall, 1150);
+  assert(log.lines.some((line) => line.level === "warn" && line.details.shortfall === 1150));
   const refunds = essence.ledger().filter((row) => row.reason === "REFUND");
-  assert.deepEqual(refunds.map((row) => row.amount), [-500, -50]);
+  assert.deepEqual(refunds.map((row) => row.amount), [-1200, -50]);
 });
 
 test("a refund that arrives before payment means the order is never credited", async () => {
   const { service, provider, essence } = paymentFixture();
-  const { orderId } = await service.startCheckout(ALICE, "essence-500");
+  const { orderId } = await service.startCheckout(ALICE, "essence-1200");
   for (const type of ["payment.refunded", "payment.paid"]) {
     const event = provider.signedEvent(type, { orderId, transactionId: "late" });
     await service.handleWebhook(event.rawBody, event.headers);
@@ -129,7 +129,7 @@ test("unknown packs, unknown orders and failed checkouts", async () => {
     transactionId: null,
   });
   assert.equal((await service.handleWebhook(stray.rawBody, stray.headers)).outcome, "unknown-order");
-  const { orderId } = await service.startCheckout(ALICE, "essence-500");
+  const { orderId } = await service.startCheckout(ALICE, "essence-1200");
   const failed = provider.signedEvent("payment.failed", { orderId, transactionId: null });
   assert.equal((await service.handleWebhook(failed.rawBody, failed.headers)).outcome, "failed");
   assert.equal((await service.order(ALICE, orderId)).status, "FAILED");

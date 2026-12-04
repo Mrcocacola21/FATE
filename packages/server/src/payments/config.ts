@@ -1,6 +1,6 @@
 import { ESSENCE_PACKS } from "./catalog";
 
-export const PAYMENT_PROVIDERS = ["test"] as const;
+export const PAYMENT_PROVIDERS = ["test", "paddle"] as const;
 export type PaymentProviderName = (typeof PAYMENT_PROVIDERS)[number];
 
 export class PaymentsConfigurationError extends Error {}
@@ -17,7 +17,21 @@ export type PaymentsConfig =
       returnUrl: string;
       /** The public base URL of this server, for the test provider's sandbox checkout page. */
       publicApiUrl: string;
+      /** Doubles the essence of a player's first paid order (PAYMENTS_FIRST_PURCHASE_BONUS). */
+      firstPurchaseBonus: boolean;
+      /** Paddle Billing settings; present when provider is "paddle". */
+      paddle?: PaddleConfig;
     };
+
+export interface PaddleConfig {
+  environment: "sandbox" | "production";
+  /** Server-side API key (pdl_sdbx_apikey_… / pdl_live_apikey_…). Secret. */
+  apiKey: string;
+  /** Client-side token for Paddle.js (test_… / live_…). Public by design. */
+  clientToken: string;
+  /** Show each buyer the price Paddle would charge in their country (pricing preview). */
+  localizedPrices: boolean;
+}
 
 /**
  * PAYMENTS_ENABLED is off unless it is exactly "true", so a deploy without the payment
@@ -62,13 +76,50 @@ export function readPaymentsConfig(env: NodeJS.ProcessEnv = process.env): Paymen
   if (!isHttpUrl(publicApiUrl))
     throw new PaymentsConfigurationError("PAYMENTS_PUBLIC_API_URL must be an http(s) URL");
 
+  const firstPurchaseBonus = readBoolean(env, "PAYMENTS_FIRST_PURCHASE_BONUS");
+  const paddle = provider === "paddle" ? readPaddleConfig(env) : undefined;
+
   return {
     enabled: true,
     provider: provider as PaymentProviderName,
+    firstPurchaseBonus,
+    ...(paddle ? { paddle } : {}),
     webhookSecret,
     priceIds,
     returnUrl,
     publicApiUrl: publicApiUrl.replace(/\/+$/, ""),
+  };
+}
+
+function readBoolean(env: NodeJS.ProcessEnv, name: string): boolean {
+  const value = env[name];
+  if (value === undefined || value === "") return false;
+  if (value !== "true" && value !== "false")
+    throw new PaymentsConfigurationError(`${name} must be true or false`);
+  return value === "true";
+}
+
+function readPaddleConfig(env: NodeJS.ProcessEnv): PaddleConfig {
+  const environment = env.PADDLE_ENVIRONMENT ?? "sandbox";
+  if (environment !== "sandbox" && environment !== "production")
+    throw new PaymentsConfigurationError("PADDLE_ENVIRONMENT must be sandbox or production");
+  const apiKey = env.PADDLE_API_KEY?.trim() ?? "";
+  const clientToken = env.PADDLE_CLIENT_TOKEN?.trim() ?? "";
+  if (!apiKey) throw new PaymentsConfigurationError("PADDLE_API_KEY must be set for Paddle");
+  if (!clientToken)
+    throw new PaymentsConfigurationError("PADDLE_CLIENT_TOKEN must be set for Paddle");
+  // A sandbox key against live Paddle (or the reverse) fails every call; catch it at start-up.
+  const sandboxKey = apiKey.includes("_sdbx_");
+  const sandboxToken = clientToken.startsWith("test_");
+  if (sandboxKey !== (environment === "sandbox") || sandboxToken !== (environment === "sandbox"))
+    throw new PaymentsConfigurationError(
+      "PADDLE_API_KEY and PADDLE_CLIENT_TOKEN must both belong to PADDLE_ENVIRONMENT",
+    );
+  return {
+    environment,
+    apiKey,
+    clientToken,
+    localizedPrices: readBoolean(env, "PAYMENTS_LOCALIZED_PRICES"),
   };
 }
 

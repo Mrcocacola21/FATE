@@ -90,6 +90,7 @@
     "@fastify/swagger": "^8.15.0",
     "@fastify/swagger-ui": "^2.1.0",
     "@fastify/websocket": "^10.0.1",
+    "@paddle/paddle-node-sdk": "3.12.0",
     "@prisma/client": "^6.19.0",
     "argon2": "^0.45.1",
     "fastify": "^4.26.2",
@@ -106,8 +107,8 @@
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.0.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/nodemailer": "^6.4.17",
     "@types/node": "^20.11.30",
+    "@types/nodemailer": "^6.4.17",
     "@types/ws": "^8.18.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

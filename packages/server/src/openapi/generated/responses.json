@@ -12494,14 +12494,32 @@
         "provider": {
           "type": "string"
         },
+        "transactionId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
         "url": {
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
         }
       },
       "additionalProperties": false,
       "required": [
         "orderId",
         "provider",
+        "transactionId",
         "url"
       ]
     },
@@ -12585,6 +12603,19 @@
     "EssencePacksPayments": {
       "type": "object",
       "properties": {
+        "checkout": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/EssencePacksPaymentsCheckout"
+            }
+          ]
+        },
+        "firstPurchaseBonus": {
+          "type": "boolean"
+        },
         "packs": {
           "type": "array",
           "items": {
@@ -12597,9 +12628,17 @@
       },
       "additionalProperties": false,
       "required": [
+        "checkout",
+        "firstPurchaseBonus",
         "packs",
         "provider"
       ]
+    },
+    "EssencePacksPaymentsCheckout": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "EssencePacksPaymentsPacksItem": {
       "type": "object",
@@ -12620,6 +12659,16 @@
         },
         "id": {
           "type": "string"
+        },
+        "localizedPrice": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -12628,7 +12677,8 @@
         "bonus",
         "currency",
         "essence",
-        "id"
+        "id",
+        "localizedPrice"
       ]
     },
     "EssenceWallet": {
@@ -15013,6 +15063,8 @@
             "failed",
             "ignored",
             "refunded",
+            "rejected",
+            "review",
             "unknown-order"
           ]
         }

@@ -14,6 +14,9 @@ import { PaymentRepository } from "../repositories/paymentRepository";
 import { PaymentService, paymentOrderNotFound, paymentsDisabled } from "../services/paymentService";
 import { readPaymentsConfig, type PaymentsConfig } from "../payments/config";
 import { TestPaymentProvider } from "../payments/testProvider";
+import { PaddlePaymentProvider, paddleSdkApi } from "../payments/paddleProvider";
+import type { PaymentProvider } from "../payments/provider";
+import { bearerToken } from "../auth/bearer";
 import { findPack } from "../payments/catalog";
 import { registerApiErrorHandler } from "./apiErrorHandler";
 
@@ -54,16 +57,25 @@ export async function paymentRoutes(
   const getPayments = (): PaymentService => {
     if (!config.enabled) throw paymentsDisabled();
     if (payments) return payments;
-    const provider =
-      config.provider === "test"
-        ? (testProvider ??= new TestPaymentProvider(config.webhookSecret, config.publicApiUrl))
-        : undefined;
+    let provider: PaymentProvider | undefined;
+    if (config.provider === "test")
+      provider = testProvider ??= new TestPaymentProvider(config.webhookSecret, config.publicApiUrl);
+    else if (config.provider === "paddle" && config.paddle)
+      provider = new PaddlePaymentProvider(
+        config.webhookSecret,
+        paddleSdkApi(config.paddle),
+        config.paddle,
+      );
     if (!provider) throw paymentsDisabled();
     payments = new PaymentService(
       new PaymentRepository(),
       options.essence ?? new EssenceService(new EssenceRepository()),
       provider,
-      { priceIds: config.priceIds, returnUrl: config.returnUrl },
+      {
+        priceIds: config.priceIds,
+        returnUrl: config.returnUrl,
+        firstPurchaseBonus: config.firstPurchaseBonus,
+      },
       server.log,
     );
     return payments;
@@ -80,16 +92,27 @@ export async function paymentRoutes(
 
   server.get(
     "/payments/packs",
-    documented({
+    documented(
+      {
       operationId: "getEssencePacks",
       tag: "Economy",
       summary: "Return the essence packs sold for real money",
       description:
-        "Prices are in minor units (cents) of `currency`; the provider's checkout may show them converted to the buyer's currency, with tax. 404 PAYMENTS_DISABLED while buying essence is off.",
-      response: "EssencePacks",
-      errors: { 404: ["PAYMENTS_DISABLED"] },
-    }),
-    async () => ({ payments: getPayments().packs() }),
+        "Prices are in minor units (cents) of `currency`; the provider's checkout may show them converted to the buyer's currency, with tax (`localizedPrice`, when the provider can tell). `checkout` holds what the browser needs to open the provider's overlay. With a bearer token, `firstPurchaseBonus` says whether your next order is doubled. 404 PAYMENTS_DISABLED while buying essence is off.",
+        response: "EssencePacks",
+        auth: "optionalBearer",
+        errors: { 401: ["UNAUTHORIZED"], 404: ["PAYMENTS_DISABLED"], 429: ["RATE_LIMITED"] },
+      },
+      { rateLimit: { max: 30, timeWindow: "1 minute" } },
+    ),
+    async (request) => {
+      const service = getPayments();
+      const token = bearerToken(request.headers.authorization, false);
+      const userId = token
+        ? (tokens ??= new TokenService(readAuthConfig())).verifyAccessToken(token).sub
+        : null;
+      return { payments: await service.packs(userId, clientIp(request)) };
+    },
   );
 
   server.post(
@@ -203,6 +226,13 @@ export async function paymentRoutes(
       });
     });
   }
+}
+
+/** The buyer's address for price localization only; never trusted for anything else. */
+function clientIp(request: { headers: Record<string, unknown>; ip: string }): string {
+  const forwarded = request.headers["x-forwarded-for"];
+  const first = typeof forwarded === "string" ? forwarded.split(",")[0]?.trim() : undefined;
+  return first || request.ip;
 }
 
 /**

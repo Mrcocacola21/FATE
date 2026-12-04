@@ -16,11 +16,12 @@ export interface EssencePack {
   currency: string;
 }
 
+/** About 400 essence per dollar; larger packs add a bonus. The smallest stays at $2.99 or more, below which the provider's fixed fee eats the price. */
 export const ESSENCE_PACKS: readonly EssencePack[] = [
-  { id: "essence-500", essence: 500, bonus: 0, amountMinor: 499, currency: PAYMENT_CURRENCY },
-  { id: "essence-1200", essence: 1200, bonus: 200, amountMinor: 999, currency: PAYMENT_CURRENCY },
-  { id: "essence-2600", essence: 2600, bonus: 600, amountMinor: 1999, currency: PAYMENT_CURRENCY },
-  { id: "essence-6000", essence: 6000, bonus: 2000, amountMinor: 3999, currency: PAYMENT_CURRENCY },
+  { id: "essence-1200", essence: 1200, bonus: 0, amountMinor: 299, currency: PAYMENT_CURRENCY },
+  { id: "essence-2200", essence: 2200, bonus: 200, amountMinor: 499, currency: PAYMENT_CURRENCY },
+  { id: "essence-4800", essence: 4800, bonus: 800, amountMinor: 999, currency: PAYMENT_CURRENCY },
+  { id: "essence-10000", essence: 10000, bonus: 2000, amountMinor: 1999, currency: PAYMENT_CURRENCY },
 ];
 
 export const PACK_IDS = ESSENCE_PACKS.map((pack) => pack.id) as [string, ...string[]];

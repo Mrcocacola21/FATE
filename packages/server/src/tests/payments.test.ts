@@ -29,7 +29,7 @@ test("with payments off every payment route answers 404 PAYMENTS_DISABLED", asyn
   try {
     const calls = [
       server.inject({ url: "/api/payments/packs" }),
-      server.inject({ method: "POST", url: "/api/payments/checkout", headers, payload: { packId: "essence-500" } }),
+      server.inject({ method: "POST", url: "/api/payments/checkout", headers, payload: { packId: "essence-1200" } }),
       server.inject({ url: "/api/payments/orders/00000000-0000-4000-8000-000000000001", headers }),
       server.inject({ method: "POST", url: "/api/payments/webhook", payload: "{}", headers: { "content-type": "application/json" } }),
       server.inject({ url: "/api/payments/sandbox/00000000-0000-4000-8000-000000000001" }),
@@ -70,15 +70,15 @@ test("packs, checkout, order polling and the signed webhook over HTTP", async ()
     assertDocumentedResponse("EssencePacks", packs.json());
     assert.deepEqual(
       packs.json().payments.packs.map((pack: { essence: number }) => pack.essence),
-      [500, 1200, 2600, 6000],
+      [1200, 2200, 4800, 10000],
     );
 
-    const anonymous = await server.inject({ method: "POST", url: "/api/payments/checkout", payload: { packId: "essence-500" } });
+    const anonymous = await server.inject({ method: "POST", url: "/api/payments/checkout", payload: { packId: "essence-1200" } });
     assert.equal(anonymous.statusCode, 401);
     const unknown = await server.inject({ method: "POST", url: "/api/payments/checkout", headers, payload: { packId: "nope" } });
     assert.equal(unknown.json().error.code, "PAYMENT_PACK_NOT_FOUND");
 
-    const checkout = await server.inject({ method: "POST", url: "/api/payments/checkout", headers, payload: { packId: "essence-2600" } });
+    const checkout = await server.inject({ method: "POST", url: "/api/payments/checkout", headers, payload: { packId: "essence-4800" } });
     assert.equal(checkout.statusCode, 200, checkout.body);
     assertDocumentedResponse("EssenceCheckout", checkout.json());
     const { orderId } = checkout.json().checkout;
@@ -112,7 +112,7 @@ test("packs, checkout, order polling and the signed webhook over HTTP", async ()
       assertDocumentedResponse("PaymentWebhookReceipt", delivered.json());
       assert.equal(delivered.json().webhook.outcome, expected);
     }
-    assert.equal(fixture.essence.balances()[ALICE], 2600);
+    assert.equal(fixture.essence.balances()[ALICE], 4800);
     const paid = await server.inject({ url: `/api/payments/orders/${orderId}`, headers });
     assert.equal(paid.json().order.status, "PAID");
   } finally {

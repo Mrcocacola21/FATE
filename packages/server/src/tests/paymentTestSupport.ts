@@ -53,6 +53,10 @@ export function memoryPayments() {
       Object.assign(order, data);
       return { ...order };
     },
+    async lockUser() {},
+    async hasPaidOrder(userId: string) {
+      return [...orders.values()].some((o) => o.userId === userId && o.paidAt !== null);
+    },
     async findOrder(id: string) {
       const order = orders.get(id);
       return order ? { ...order } : null;
