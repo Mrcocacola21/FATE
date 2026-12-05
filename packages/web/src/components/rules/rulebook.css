@@ -17,6 +17,13 @@
   --leather-deep: #1c0a10;
   --leather-gilt: #d9b877;
   --board: #1d1014;
+  /* The page edge and the board's rim are opaque: when several turned leaves come to rest on
+     one another, translucent rims would add up into a glowing frame around that page. */
+  --page-edge: color-mix(in srgb, rgb(var(--fate-warm)) 22%, rgb(var(--fate-surface)));
+  --board-rim: color-mix(in srgb, rgb(var(--fate-warm)) 25%, var(--board));
+  /* Into the fold: a dark crease right at the spine, then shade fading out across the page. */
+  --gutter: rgb(0 0 0 / 0.5) 0 1px, rgb(0 0 0 / 0.34) 1px, rgb(0 0 0 / 0.12) 22px, transparent 64px;
+  --page-ring: inset 0 0 0 1px var(--page-edge), 0 0 0 6px var(--board), 0 0 0 7px var(--board-rim);
   position: relative;
   width: var(--book-w);
   height: var(--book-h);
@@ -39,17 +46,56 @@ html:not(.dark) .rules-book {
   display: flex;
   flex-direction: column;
   padding: 26px 30px 16px 34px;
-  border-radius: 2px 8px 8px 2px;
+  border-radius: 0 8px 8px 0;
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px),
+    linear-gradient(90deg, var(--gutter)),
     radial-gradient(ellipse at 60% 0%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
     rgb(var(--fate-surface));
   box-shadow:
-    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
-    0 0 0 6px var(--board),
-    0 0 0 7px rgb(var(--fate-warm) / 0.25),
+    var(--page-ring),
     0 40px 70px -30px rgb(0 0 0 / 0.85);
   color: rgb(var(--fate-text));
+}
+/* The two pages meet at the spine: neither draws its rim there, so the board's frame runs on
+   around both and the middle is a fold, not one page lying over the other. A right-hand face
+   has the spine on its left; a left-hand face (the back of a leaf) on its right. */
+.rules-book__leaf-right,
+.rules-book__turning-front {
+  clip-path: inset(-90px -90px -90px 0);
+}
+.rules-book__cover-back,
+.rules-book__turning-back {
+  clip-path: inset(-90px 0 -90px -90px);
+}
+/* The headbands: a band of silk stitched with gilt at each end of the spine, over the board. */
+.rules-book::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  bottom: -9px;
+  left: 50%;
+  z-index: 30;
+  width: 18px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      180deg,
+      #6e1a2a 0 3px,
+      transparent 3px calc(100% - 3px),
+      #6e1a2a calc(100% - 3px)
+    ),
+    repeating-linear-gradient(90deg, rgb(var(--fate-gilt) / 0.55) 0 1px, transparent 1px 3px);
+  mask: linear-gradient(
+    180deg,
+    #000 0 9px,
+    transparent 9px calc(100% - 9px),
+    #000 calc(100% - 9px)
+  );
+  pointer-events: none;
+}
+.rules-book:not([data-state="open"])::after {
+  display: none;
 }
 .rules-book__head {
   display: flex;
@@ -303,31 +349,25 @@ html:not(.dark) .rules-book {
 /* The inside of the cover, and the back of a turning leaf: the chapter's title page. */
 .rules-book__cover-back,
 .rules-book__turning-back {
-  border-radius: 8px 2px 2px 8px;
+  border-radius: 8px 0 0 8px;
   background:
-    linear-gradient(270deg, rgb(0 0 0 / 0.3), transparent 28px),
+    linear-gradient(270deg, var(--gutter)),
     radial-gradient(ellipse at 40% 40%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
     rgb(var(--fate-surface));
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
-    0 0 0 6px var(--board),
-    0 0 0 7px rgb(var(--fate-warm) / 0.25);
+  box-shadow: var(--page-ring);
 }
 .rules-book__turning-front {
   display: flex;
   flex-direction: column;
   padding: 26px 30px 16px 34px;
-  border-radius: 2px 8px 8px 2px;
+  border-radius: 0 8px 8px 0;
   /* Exactly the right-hand page it is turned from or onto: same light, same edge and board,
      so nothing changes when the leaf settles and is taken away. */
   background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 28px),
+    linear-gradient(90deg, var(--gutter)),
     radial-gradient(ellipse at 60% 0%, rgb(var(--fate-gilt) / 0.06), transparent 60%),
     rgb(var(--fate-surface));
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--fate-warm) / 0.22),
-    0 0 0 6px var(--board),
-    0 0 0 7px rgb(var(--fate-warm) / 0.25);
+  box-shadow: var(--page-ring);
   color: rgb(var(--fate-text));
   overflow: hidden;
 }
@@ -524,6 +564,15 @@ html:not(.dark) .rules-book {
   }
   .rules-book__leaf-right {
     padding: 18px 16px 12px 22px;
+  }
+  /* One page and no fold: it keeps its rim and corners all round. */
+  .rules-book__leaf-right,
+  .rules-book__turning-front {
+    clip-path: none;
+    border-radius: 8px;
+  }
+  .rules-book::after {
+    display: none;
   }
   .rules-book[data-state="open"] .rules-book__cover,
   .rules-book__turning-back {
