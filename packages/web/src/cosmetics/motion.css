@@ -35,6 +35,28 @@
   mask: var(--frame-window) center / 100% 100% no-repeat;
 }
 
+/* Living gold spends the top of its picture on flames and the foot on a gem, so its opening
+   (living-gold-window: 372 x 390 of 500 x 600, bottom at 536) is far smaller than a plain frame's
+   (430 x 530, bottom at 564) and the figure looked smaller than in the frames beside it. The
+   frame grows until its opening is as wide as theirs, about the point that puts the opening's
+   foot where theirs is; the flames and the gem reach a little past the token. The figure keeps
+   the plain frames' size and place (86% x 88.4%, centred) so it matches them, and the grown
+   opening is laid over it as its mask: 578 x 694 units against the figure's 430 x 530. */
+.unit-token--framed[data-frame="living-gold"] > .unit-token__frame,
+.figure-portrait-token[data-frame="living-gold"] > .figure-portrait__frame,
+.frame-preview[data-framed="living-gold"] > .frame-preview__frame {
+  transform: scale(1.156);
+  transform-origin: 50% 59.4%;
+}
+.unit-token--framed[data-frame="living-gold"] > .unit-token__art,
+.figure-portrait-token[data-frame="living-gold"] > img:first-child,
+.frame-preview[data-framed="living-gold"] .frame-preview__art {
+  width: 86%;
+  height: 88.4%;
+  -webkit-mask: var(--frame-window) 50% 55.4% / 134.4% 130.9% no-repeat;
+  mask: var(--frame-window) 50% 55.4% / 134.4% 130.9% no-repeat;
+}
+
 .unit-token video.unit-token__frame {
   position: absolute;
   inset: 0;
