@@ -36,6 +36,7 @@ import {
   type LeavingPage,
 } from "./bookClosing";
 import { GrimoireSheetDecor, bookSections, roman, sheetPlace } from "./GrimoireSheet";
+import { LegalLinks } from "../ui/LegalLinks";
 
 const SIDEBAR_KEY = "sidebar-collapsed";
 
@@ -382,6 +383,8 @@ export function AppShell({
         <BookClosingContext.Provider value={{ closing: closingBook, page: closingPage }}>
           {children}
         </BookClosingContext.Provider>
+        {/* Set into the foot of the frame, like the imprint at the foot of a printed page. */}
+        {sheet && <LegalLinks className="grimoire-sheet__colophon" />}
       </main>
       {overlay === "rules" && (
         <Suspense fallback={null}>

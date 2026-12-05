@@ -59,17 +59,41 @@
   color: #d9b56f;
 }
 
-/* At the foot of the sidebar, smaller; the folded rail has no room for it. */
-.shell-sidebar__colophon {
+/* Set into the bottom rule of the page frame (grimoire-sheet.css: the frame sits 14px in, 30px
+   from the spine), on a band of page colour that fades out into the rule on both sides. */
+.shell-content.grimoire-sheet > .grimoire-sheet__colophon {
+  position: absolute;
+  bottom: 8px;
+  left: calc(50% + 8px);
+  z-index: 2;
+  flex-wrap: nowrap;
+  padding: 0 26px;
   font-size: 11px;
-  letter-spacing: 0.1em;
-  color: rgb(var(--fate-muted) / 0.85);
+  letter-spacing: 0.16em;
+  line-height: 16px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--fate-bg)) 18px,
+    rgb(var(--fate-bg)) calc(100% - 18px),
+    transparent
+  );
+  transform: translateX(-50%);
 }
-.shell-sidebar__colophon > * + *::before {
+.grimoire-sheet__colophon > * + *::before {
   width: 3px;
   height: 3px;
-  margin-inline: 8px;
+  margin-inline: 10px;
 }
-.shell-sidebar[data-collapsed] .shell-sidebar__colophon {
-  display: none;
+@media (max-width: 900px) {
+  .shell-content.grimoire-sheet > .grimoire-sheet__colophon {
+    bottom: 2px;
+    left: calc(50% + 4px);
+    padding: 0 14px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .grimoire-sheet__colophon > * + *::before {
+    margin-inline: 6px;
+  }
 }

@@ -9,7 +9,6 @@ import { discoverSecret, useKnocks } from "../secrets/secrets";
 import { friendBadgeStore, useFriendBadge } from "../friends/friendStore";
 import { NotificationBell } from "../notifications/NotificationBell";
 import { useUnreadMessages } from "../messages/messageStore";
-import { LegalLinks } from "../ui/LegalLinks";
 
 // Profile lives on the account card at the foot, so the chapters hold only places to go.
 export const chapters = [
@@ -226,7 +225,6 @@ export function Sidebar({
             <AccountMenu onNavigate={onNavigate} />
           )}
         </div>
-        <LegalLinks className="shell-sidebar__colophon" onFollow={onNavigate} />
       </div>
       {!mobile && onToggleCollapsed && (
         <button
