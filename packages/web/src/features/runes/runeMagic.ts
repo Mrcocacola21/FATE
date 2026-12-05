@@ -419,7 +419,13 @@ const gathered = new WeakMap<Element, number>();
  */
 export function gatherBlock(
   element: Element | null | undefined,
-  { delay = 0, tone = "violet" as RuneTone } = {},
+  {
+    delay = 0,
+    tone = "violet" as RuneTone,
+    /** It only fades in where it stands: a part rewritten inside a page that stays must not
+        move, or the page seems to slip and snap back. */
+    still = false,
+  } = {},
 ): void {
   if (!element || reduced() || !(element instanceof HTMLElement)) return;
   // React's development check mounts twice; the block is gathered once.
@@ -445,11 +451,13 @@ export function gatherBlock(
     });
   });
   element.animate(
-    [
-      { opacity: 0, transform: "translateY(4px)" },
-      { opacity: 0.4, offset: 0.5 },
-      { opacity: 1, transform: "none" },
-    ],
+    still
+      ? [{ opacity: 0 }, { opacity: 0.4, offset: 0.5 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: "translateY(4px)" },
+          { opacity: 0.4, offset: 0.5 },
+          { opacity: 1, transform: "none" },
+        ],
     { duration: 800, delay: delay + 280, easing: "ease-out", fill: "backwards" },
   );
 }

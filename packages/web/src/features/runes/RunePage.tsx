@@ -107,7 +107,8 @@ export class RunePage extends Component<RunePageProps> {
         // The old part is copied where it stood, then comes apart there.
         dissolveBlock(old.ghost, tone, old.rect);
       }
-      gatherBlock(part, { tone, delay: 120 + index * 90 });
+      // The page stays where it is: the new part fades in in its own place, it does not rise.
+      gatherBlock(part, { tone, delay: 120 + index * 90, still: true });
     });
     resonate(focus, tone, changed.length ? 260 : 0);
   }
@@ -182,5 +183,12 @@ function detachedCopy(part: HTMLElement): HTMLElement {
   const copy = part.cloneNode(true) as HTMLElement;
   const style = getComputedStyle(part);
   for (const key of INHERITED) copy.style[key] = style[key];
+  // A line height is read back in pixels, and pixels would be inherited as they are by smaller
+  // lines inside the copy (a 12px caption under a 16px part grows 6px taller, and the copy's
+  // words drop below where they stood). As a ratio of the font size each line keeps its own.
+  const lineHeight = parseFloat(style.lineHeight);
+  const fontSize = parseFloat(style.fontSize);
+  if (style.lineHeight.endsWith("px") && lineHeight > 0 && fontSize > 0)
+    copy.style.lineHeight = String(+(lineHeight / fontSize).toFixed(4));
   return copy;
 }
