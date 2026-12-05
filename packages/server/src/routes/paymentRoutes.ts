@@ -17,7 +17,7 @@ import { TestPaymentProvider } from "../payments/testProvider";
 import { PaddlePaymentProvider, paddleSdkApi } from "../payments/paddleProvider";
 import type { PaymentProvider } from "../payments/provider";
 import { bearerToken } from "../auth/bearer";
-import { findPack } from "../payments/catalog";
+import { essenceCatalog, findPack } from "../payments/catalog";
 import { registerApiErrorHandler } from "./apiErrorHandler";
 
 export const checkoutSchema = z.object({ packId: z.string().min(1).max(32) }).strict();
@@ -38,7 +38,7 @@ export interface PaymentRouteOptions {
 
 /**
  * Buying essence for real money (docs/payments.md). Off unless PAYMENTS_ENABLED=true: then
- * every route here answers 404 PAYMENTS_DISABLED and nothing touches the database.
+ * every route here but the public price list answers 404 PAYMENTS_DISABLED and nothing touches the database.
  */
 export async function paymentRoutes(
   server: FastifyInstance,
@@ -89,6 +89,23 @@ export async function paymentRoutes(
     global: false,
     errorResponseBuilder: () => new AuthError("RATE_LIMITED"),
   });
+
+  server.get(
+    "/payments/catalog",
+    documented(
+      {
+        operationId: "getEssenceCatalog",
+        tag: "Economy",
+        summary: "Return the public price list of essence packs",
+        description:
+          "The packs and their prices in minor units (cents) of `currency`, for the public pricing page. Answers even while buying essence is off; `available` says whether it is on.",
+        response: "EssenceCatalog",
+        errors: { 429: ["RATE_LIMITED"] },
+      },
+      { rateLimit: { max: 60, timeWindow: "1 minute" } },
+    ),
+    async () => ({ catalog: essenceCatalog(config.enabled) }),
+  );
 
   server.get(
     "/payments/packs",

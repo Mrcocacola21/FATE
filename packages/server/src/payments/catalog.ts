@@ -26,6 +26,21 @@ export const ESSENCE_PACKS: readonly EssencePack[] = [
 
 export const PACK_IDS = ESSENCE_PACKS.map((pack) => pack.id) as [string, ...string[]];
 
+/** The public price list (the /pricing page): what is sold and for how much, whether or not buying is on. */
+export function essenceCatalog(available: boolean) {
+  return {
+    available,
+    currency: PAYMENT_CURRENCY,
+    packs: ESSENCE_PACKS.map(({ id, essence, bonus, amountMinor, currency }) => ({
+      id,
+      essence,
+      bonus,
+      amountMinor,
+      currency,
+    })),
+  };
+}
+
 export function findPack(id: string): EssencePack | undefined {
   return ESSENCE_PACKS.find((pack) => pack.id === id);
 }

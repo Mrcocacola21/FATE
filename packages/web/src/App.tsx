@@ -47,6 +47,7 @@ import {
   TermsPage,
   RefundsPage,
   PrivacyPage,
+  PricingPage,
   VfxPreviewPage,
   preloadRoutes,
 } from "./routeChunks";
@@ -121,6 +122,7 @@ export default function App() {
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/refunds" element={<RefundsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/leaderboard" element={<LeaderboardPage />} />
                   <Route path="/heartbreak" element={<CapabilityHeartbreak />} />
                   <Route path="/users/:username" element={<PublicProfilePage />} />

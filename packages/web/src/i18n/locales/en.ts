@@ -2295,6 +2295,7 @@ export const en = {
     candlesOut: "candles burn out",
   },
   legal: {
+    pricing: "Pricing",
     kicker: "Documents",
     terms: "Terms",
     refunds: "Refunds",

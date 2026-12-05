@@ -1,0 +1,80 @@
+/* /pricing (PricingPage): the Essence packs as quiet, non-interactive plates, reusing the pack
+   picker's ribbon, drop and amount so the price list and the Shop read as one shelf. */
+.pricing-page__soon {
+  margin: 1.25rem 0 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--fate-radius-control, 10px);
+  border: 1px solid rgb(var(--fate-border) / 0.55);
+  background: rgb(var(--fate-inset));
+  color: rgb(var(--fate-muted));
+  font-size: 0.875rem;
+}
+.pricing-page__packs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 640px) {
+  .pricing-page__packs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.25rem;
+  }
+}
+.pricing-pack {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 1.35rem 0.5rem 0.85rem;
+  border-radius: var(--fate-radius-control, 10px);
+  border: 1px solid rgb(var(--fate-border) / 0.55);
+  background: rgb(var(--fate-inset));
+  color: rgb(var(--fate-text));
+}
+.pricing-pack:nth-child(3) .essence-pack__drop .essence-glyph {
+  height: 2.45rem;
+}
+.pricing-pack:nth-child(4) .essence-pack__drop .essence-glyph {
+  height: 2.8rem;
+}
+.pricing-pack__unit {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--fate-muted));
+}
+.pricing-pack__price {
+  display: grid;
+  justify-items: center;
+  margin-top: 0.35rem;
+  font-family: var(--grim-serif, "Alegreya", Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: rgb(var(--fate-warm));
+}
+.pricing-pack__price small {
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: rgb(var(--fate-muted));
+}
+.pricing-page__details {
+  margin: 1.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.pricing-page__details li + li {
+  margin-top: 0.25rem;
+}
+.pricing-page p a:not(.btn) {
+  color: rgb(var(--fate-warm));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -160,14 +160,17 @@ Paddle checks the website before it turns on live payments. Have these ready:
 - **Your own domain** serving the game. A `*.vercel.app` address is usually refused, so attach a
   domain in Vercel first. It must match the default payment link.
 - **Terms of Service, Refund Policy and Privacy Policy** pages on that domain. They live at
-  `/terms`, `/refunds` and `/privacy` (`packages/web/src/pages/LegalPage.tsx`), and the pack
-  picker links to them. The seller, contact email, Ukrainian governing law, the refund rule
+  `/terms`, `/refunds` and `/privacy` (`packages/web/src/pages/LegalPage.tsx`), linked from the
+  foot of every page and from the pack picker. The seller, contact email, Ukrainian governing law, the refund rule
   (14 days, unspent Essence) and the 90-day data deletion are filled in; update the
   "Last updated" date with any change. The Terms name Paddle as merchant of record, as Paddle
   requires.
 - **A clear product description.** What is sold (a virtual currency for cosmetic items only, no
   gameplay advantage, no cash value), the prices, and how it is delivered (instantly to the
-  account). The Shop and the pack picker show this. Say the same in the review form.
+  account). The public **pricing page** `/pricing` (`packages/web/src/pages/PricingPage.tsx`)
+  shows this with every pack and price, needs no account, and stays up while buying is off
+  (`GET /api/payments/catalog` answers with `available: false`). Give `<domain>/pricing` as the
+  review form's pricing page, and say the same in its product description.
 - **Your identity and payout details.** For payouts to Ukraine, Paddle pays to a bank account
   or Payoneer. A private person (ФОП or not) can usually sell, but expect an ID check. Check
   Paddle's current list of supported seller countries and its acceptable-use policy (virtual
@@ -214,3 +217,4 @@ Tests:
 - `packages/web/src/cosmetics/EssencePacks.tsx`: the pack picker and the return dialog.
 - `packages/web/src/cosmetics/paddleCheckout.ts`: Paddle.js loading and the overlay.
 - `packages/web/src/pages/LegalPage.tsx`: Terms, Refunds and Privacy pages.
+- `packages/web/src/pages/PricingPage.tsx`: the public price list at `/pricing`.

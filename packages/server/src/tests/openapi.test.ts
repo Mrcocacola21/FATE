@@ -66,7 +66,7 @@ test("OpenAPI validates, covers production routes, reuses Zod and has no private
       assert.equal(operation.operationId, route.contract.operationId);
       ids.push(operation.operationId!);
     }
-    assert.equal(ids.length, 102);
+    assert.equal(ids.length, 103);
     for (const id of [
       "verifyEmailCode",
       "resendEmailCode",

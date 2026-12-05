@@ -69,6 +69,9 @@ export type SecretDiscovery = {
   secret: Awaited<ReturnType<RewardService["discoverSecret"]>>;
 };
 export type DailyTasks = { daily: Awaited<ReturnType<RewardService["daily"]>> };
+export type EssenceCatalog = {
+  catalog: ReturnType<typeof import("../payments/catalog").essenceCatalog>;
+};
 export type EssencePacks = {
   payments: Awaited<ReturnType<import("../services/paymentService").PaymentService["packs"]>>;
 };
@@ -170,6 +173,7 @@ export interface ApiResponses {
   CosmeticInventory: CosmeticInventory;
   ShopOffer: ShopOffer;
   ShopPurchase: ShopPurchase;
+  EssenceCatalog: EssenceCatalog;
   EssencePacks: EssencePacks;
   EssenceCheckout: EssenceCheckout;
   EssenceOrder: EssenceOrder;

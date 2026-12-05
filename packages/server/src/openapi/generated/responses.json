@@ -99,6 +99,9 @@
     "EmailVerificationRequired": {
       "$ref": "#/definitions/EmailVerificationRequired"
     },
+    "EssenceCatalog": {
+      "$ref": "#/definitions/EssenceCatalog"
+    },
     "EssenceCheckout": {
       "$ref": "#/definitions/EssenceCheckout"
     },
@@ -12471,6 +12474,69 @@
         "challengeId",
         "email",
         "expiresIn"
+      ]
+    },
+    "EssenceCatalog": {
+      "type": "object",
+      "properties": {
+        "catalog": {
+          "$ref": "#/definitions/EssenceCatalogCatalog"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "catalog"
+      ]
+    },
+    "EssenceCatalogCatalog": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EssenceCatalogCatalogPacksItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "currency",
+        "packs"
+      ]
+    },
+    "EssenceCatalogCatalogPacksItem": {
+      "type": "object",
+      "properties": {
+        "amountMinor": {
+          "type": "number"
+        },
+        "bonus": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "essence": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "amountMinor",
+        "bonus",
+        "currency",
+        "essence",
+        "id"
       ]
     },
     "EssenceCheckout": {

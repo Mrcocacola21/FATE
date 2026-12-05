@@ -40,6 +40,7 @@ import "./cosmetics/motion.css";
 import "./components/rules/rulebook.css";
 import "./ui/fit-pages.css";
 import "./ui/legal-links.css";
+import "./pages/pricing.css";
 import "./matches/history.css";
 import "./ui/effects.css";
 import { getLanguage, loadLocale, updateDocumentLanguage } from "./i18n";

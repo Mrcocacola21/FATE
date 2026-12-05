@@ -6,6 +6,7 @@ import { paymentRoutes } from "../routes/paymentRoutes";
 import { TokenService } from "../auth/tokens";
 import { readAuthConfig } from "../auth/config";
 import { signPayload } from "../payments/testProvider";
+import type { PaymentsConfig } from "../payments/config";
 import { assertDocumentedResponse } from "./assertDocumentedResponse";
 import { ALICE } from "./essenceTestSupport";
 import { TEST_WEBHOOK_SECRET, paymentFixture } from "./paymentTestSupport";
@@ -20,6 +21,35 @@ function withSecrets() {
   const tokens = new TokenService(readAuthConfig());
   return { authorization: `Bearer ${tokens.signAccessToken(ALICE)}` };
 }
+
+test("the public price list answers with payments off and on", async () => {
+  for (const enabled of [false, true]) {
+    const server = Fastify();
+    registerQueryValidation(server);
+    // The price list never reaches the provider, so an "on" config needs nothing else here.
+    const config = (enabled ? { enabled: true } : { enabled: false }) as PaymentsConfig;
+    await server.register(paymentRoutes, { prefix: "/api", config, loadAccount });
+    try {
+      const response = await server.inject({ url: "/api/payments/catalog" });
+      assert.equal(response.statusCode, 200, response.body);
+      assertDocumentedResponse("EssenceCatalog", response.json());
+      const { catalog } = response.json();
+      assert.equal(catalog.available, enabled);
+      assert.equal(catalog.currency, "USD");
+      assert.deepEqual(
+        catalog.packs.map((pack: { id: string; amountMinor: number }) => [pack.id, pack.amountMinor]),
+        [
+          ["essence-1200", 299],
+          ["essence-2200", 499],
+          ["essence-4800", 999],
+          ["essence-10000", 1999],
+        ],
+      );
+    } finally {
+      await server.close();
+    }
+  }
+});
 
 test("with payments off every payment route answers 404 PAYMENTS_DISABLED", async () => {
   const headers = withSecrets();

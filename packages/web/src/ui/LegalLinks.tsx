@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useI18n } from "../i18n";
 
 const DOCUMENTS = [
+  { to: "/pricing", label: "legal.pricing" },
   { to: "/terms", label: "legal.terms" },
   { to: "/refunds", label: "legal.refunds" },
   { to: "/privacy", label: "legal.privacy" },

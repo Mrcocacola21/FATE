@@ -1,4 +1,5 @@
-import { ApiError, isRecord, type ApiClient } from "./client";
+import { API_BASE } from "./config";
+import { ApiError, createApiClient, isRecord, type ApiClient } from "./client";
 import { authClient } from "../auth/authStore";
 
 /** An essence pack sold for real money; the price is in minor units (cents) of `currency`. */
@@ -21,6 +22,11 @@ export interface EssencePackOffer {
   checkout: PaddleClientConfig | null;
   /** The player's next paid order is doubled. */
   firstPurchaseBonus: boolean;
+  packs: EssencePack[];
+}
+/** The public price list (/pricing); `available` says whether packs can be bought right now. */
+export interface EssenceCatalog {
+  available: boolean;
   packs: EssencePack[];
 }
 export interface EssenceCheckout {
@@ -75,13 +81,27 @@ function parseClientConfig(value: unknown): PaddleClientConfig | null {
 
 export function parseEssencePacks(value: unknown): EssencePackOffer {
   const payments = isRecord(value) ? value.payments : undefined;
-  if (!isRecord(payments) || !Array.isArray(payments.packs) || typeof payments.provider !== "string")
+  if (
+    !isRecord(payments) ||
+    !Array.isArray(payments.packs) ||
+    typeof payments.provider !== "string"
+  )
     throw new ApiError("INVALID_RESPONSE");
   return {
     provider: payments.provider,
     checkout: parseClientConfig(payments.checkout),
     firstPurchaseBonus: payments.firstPurchaseBonus === true,
     packs: payments.packs.map(parsePack).filter((pack): pack is EssencePack => pack !== null),
+  };
+}
+
+export function parseEssenceCatalog(value: unknown): EssenceCatalog {
+  const catalog = isRecord(value) ? value.catalog : undefined;
+  if (!isRecord(catalog) || !Array.isArray(catalog.packs) || typeof catalog.available !== "boolean")
+    throw new ApiError("INVALID_RESPONSE");
+  return {
+    available: catalog.available,
+    packs: catalog.packs.map(parsePack).filter((pack): pack is EssencePack => pack !== null),
   };
 }
 
@@ -126,8 +146,10 @@ export function parseEssenceOrder(value: unknown): EssenceOrder {
   };
 }
 
-export function createPaymentsApi(authenticated: ApiClient) {
+export function createPaymentsApi(authenticated: ApiClient, publicClient: ApiClient) {
   return {
+    /** The public price list; answers even while buying is off, and needs no account. */
+    catalog: () => publicClient.request("/api/payments/catalog", parseEssenceCatalog),
     /** Rejects with PAYMENTS_DISABLED (404) while buying essence is off. Signed in, so the first-purchase bonus is personal. */
     packs: () => authenticated.request("/api/payments/packs", parseEssencePacks),
     checkout: (packId: string) =>
@@ -136,7 +158,10 @@ export function createPaymentsApi(authenticated: ApiClient) {
         body: JSON.stringify({ packId }),
       }),
     order: (orderId: string) =>
-      authenticated.request(`/api/payments/orders/${encodeURIComponent(orderId)}`, parseEssenceOrder),
+      authenticated.request(
+        `/api/payments/orders/${encodeURIComponent(orderId)}`,
+        parseEssenceOrder,
+      ),
   };
 }
-export const paymentsApi = createPaymentsApi(authClient);
+export const paymentsApi = createPaymentsApi(authClient, createApiClient(API_BASE));

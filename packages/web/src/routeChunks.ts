@@ -37,6 +37,7 @@ export const ShopPage = page(() => import("./pages/ShopPage"), "ShopPage");
 export const TermsPage = page(() => import("./pages/LegalPage"), "TermsPage");
 export const RefundsPage = page(() => import("./pages/LegalPage"), "RefundsPage");
 export const PrivacyPage = page(() => import("./pages/LegalPage"), "PrivacyPage");
+export const PricingPage = page(() => import("./pages/PricingPage"), "PricingPage");
 export const AchievementsPage = page(() => import("./pages/AchievementsPage"), "AchievementsPage");
 export const Heartbreak = page(() => import("./pages/Heartbreak"), "Heartbreak");
 export const GamePage = page(() => import("./pages/GamePage"), "GamePage");

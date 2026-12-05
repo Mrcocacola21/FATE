@@ -2305,6 +2305,7 @@ export const uk = {
     candlesOut: "свічки згаснуть",
   },
   legal: {
+    pricing: "Ціни",
     kicker: "Документи",
     terms: "Умови",
     refunds: "Повернення коштів",
