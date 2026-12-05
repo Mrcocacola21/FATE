@@ -12,7 +12,7 @@ import { RankEmblem, rankNameKey } from "../ranks/RankEmblem";
 import { RankProgress } from "../ranks/RankProgressPanel";
 import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { SegmentTabs } from "../ui/SegmentTabs";
-import { getGameModeName } from "../modes/modeLabels";
+import { GAME_MODE_IDS, getGameModeName } from "../modes/modeLabels";
 import { BotChallenge } from "../play/botMatch";
 import { DailyTasksPanel } from "../play/DailyTasksPanel";
 import {
@@ -32,7 +32,19 @@ function FormatLine({ mode }: { mode: GameModeId }) {
   return (
     <div className="play-format" data-rune-part="format">
       <p className="play-format__name">{getGameModeName(mode, t)}</p>
-      <p className="play-format__text">{t(`modes.${mode}.description`)}</p>
+      {/* Every format's description shares one cell, only this one shown: the line keeps the
+          height of the longest, so a shorter or longer one does not move what stands below. */}
+      <p className="play-format__text">
+        {GAME_MODE_IDS.map((id) =>
+          id === mode ? (
+            <span key={id}>{t(`modes.${id}.description`)}</span>
+          ) : (
+            <span key={id} className="play-format__sizer" aria-hidden="true">
+              {t(`modes.${id}.description`)}
+            </span>
+          ),
+        )}
+      </p>
     </div>
   );
 }

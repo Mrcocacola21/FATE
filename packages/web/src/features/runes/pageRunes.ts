@@ -1,4 +1,4 @@
-import { budget, flicker, glyph, layer, reduced, type RuneTone } from "./runeMagic";
+import { budget, flicker, glyph, layer, reduced, unseen, type RuneTone } from "./runeMagic";
 
 /*
  * A whole page turning into runes and back. Leaving, letters of the page become runes where they
@@ -75,7 +75,7 @@ function letters(element: Element, max = maxLetters()): Letter[] {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const length = node.nodeValue?.length ?? 0;
-    if (length && node.nodeValue!.trim() && node.parentElement) {
+    if (length && node.nodeValue!.trim() && node.parentElement && !unseen(node)) {
       nodes.push(node);
       total += length;
     }

@@ -648,6 +648,14 @@ html:not(.dark) .competitive-hub .play-medallion {
   font-size: 12px;
   line-height: 1.5;
   color: rgb(var(--fate-muted));
+  /* All the descriptions in one cell: the tallest sets the height, whichever is shown. */
+  display: grid;
+}
+.play-format__text > * {
+  grid-area: 1 / 1;
+}
+.play-format__sizer {
+  visibility: hidden;
 }
 .play-bot .play-format {
   margin-top: 10px;

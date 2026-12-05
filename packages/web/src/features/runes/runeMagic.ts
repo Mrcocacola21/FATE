@@ -117,12 +117,17 @@ function fly(
   return animation.finished.then(finish, finish);
 }
 
+/** Text laid out but not shown (a hidden copy that only holds a line's height) gets no runes. */
+export const unseen = (node: Node) =>
+  !!node.parentElement && getComputedStyle(node.parentElement).visibility !== "visible";
+
 /** Where each visible letter of an element sits on screen. */
 function letterPoints(element: Element): Point[] {
   const points: Point[] = [];
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (unseen(node)) continue;
     const text = node.nodeValue ?? "";
     for (let i = 0; i < text.length; i++) {
       if (!text[i].trim()) continue;
