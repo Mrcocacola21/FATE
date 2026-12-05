@@ -1,6 +1,14 @@
 import { Component, createRef, type HTMLAttributes } from "react";
 import { dissolvePage, gatherPage, snapshotPage, veiled, type PageSnapshot } from "./pageRunes";
-import { dissolveBlock, gatherBlock, glow, magicCircle, type RuneTone } from "./runeMagic";
+import {
+  dissolveBlock,
+  gatherBlock,
+  glow,
+  magicCircle,
+  placeOfChild,
+  type ChildPlace,
+  type RuneTone,
+} from "./runeMagic";
 
 type RunePageProps = HTMLAttributes<HTMLDivElement> & {
   /** When this changes the page turns: what it showed comes apart and the new page gathers. */
@@ -19,6 +27,8 @@ interface PartSnapshot {
   key: string;
   html: string;
   rect: DOMRect;
+  /** Where its first shown child stood: the copy is lined up by it, not by the part's own box. */
+  child?: ChildPlace;
   ghost: HTMLElement;
 }
 /** The page as it was just before a turn: whole, by its named parts, and its markup. */
@@ -70,6 +80,7 @@ export class RunePage extends Component<RunePageProps> {
         key: part.dataset.runePart!,
         html: part.innerHTML,
         rect: part.getBoundingClientRect(),
+        child: placeOfChild(part),
         ghost: detachedCopy(part),
       })),
     };
@@ -105,7 +116,7 @@ export class RunePage extends Component<RunePageProps> {
       const old = before.get(part.dataset.runePart!);
       if (old) {
         // The old part is copied where it stood, then comes apart there.
-        dissolveBlock(old.ghost, tone, old.rect);
+        dissolveBlock(old.ghost, tone, old.rect, old.child);
       }
       // The page stays where it is: the new part fades in in its own place, it does not rise.
       gatherBlock(part, { tone, delay: 120 + index * 90, still: true });
@@ -161,8 +172,14 @@ function resonate(
   }, delay);
 }
 
-/** What a part inherits from the page around it, which a copy floating over the window loses. */
-const INHERITED = [
+/**
+ * What a part's look owes to the page around it: what it inherits, and what rules written for
+ * its place on the page give it (`.competitive-identity .competitive-player`, a line hidden on
+ * low screens, a tighter margin). A copy floating over the window loses all of that.
+ */
+const PLACED = [
+  "display",
+  "visibility",
   "textAlign",
   "color",
   "fontFamily",
@@ -173,22 +190,36 @@ const INHERITED = [
   "letterSpacing",
   "textTransform",
   "direction",
+  "marginTop",
+  "marginRight",
+  "marginBottom",
+  "marginLeft",
+  "paddingTop",
+  "paddingRight",
+  "paddingBottom",
+  "paddingLeft",
+  "rowGap",
+  "columnGap",
+  "flexDirection",
+  "flexWrap",
+  "justifyContent",
+  "alignItems",
 ] as const;
 
 /**
- * A copy of a part that keeps its look away from the page: the inherited text styles (above all
- * its centring) are written onto it, so where it comes apart it is exactly where it stood.
+ * A copy of a part that keeps its look away from the page: every element of it is given the
+ * styles it has where it stands, so where it comes apart it is exactly what was there, at the
+ * same place, with nothing the page hid showing and nothing moved.
  */
 function detachedCopy(part: HTMLElement): HTMLElement {
   const copy = part.cloneNode(true) as HTMLElement;
-  const style = getComputedStyle(part);
-  for (const key of INHERITED) copy.style[key] = style[key];
-  // A line height is read back in pixels, and pixels would be inherited as they are by smaller
-  // lines inside the copy (a 12px caption under a 16px part grows 6px taller, and the copy's
-  // words drop below where they stood). As a ratio of the font size each line keeps its own.
-  const lineHeight = parseFloat(style.lineHeight);
-  const fontSize = parseFloat(style.fontSize);
-  if (style.lineHeight.endsWith("px") && lineHeight > 0 && fontSize > 0)
-    copy.style.lineHeight = String(+(lineHeight / fontSize).toFixed(4));
+  const originals = [part, ...Array.from(part.querySelectorAll<HTMLElement>("*"))];
+  const copies = [copy, ...Array.from(copy.querySelectorAll<HTMLElement>("*"))];
+  originals.forEach((original, index) => {
+    const target = copies[index];
+    if (!(original instanceof HTMLElement) || !(target instanceof HTMLElement)) return;
+    const style = getComputedStyle(original);
+    for (const key of PLACED) target.style[key] = style[key];
+  });
   return copy;
 }

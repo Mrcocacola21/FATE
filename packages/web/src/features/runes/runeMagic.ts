@@ -358,6 +358,20 @@ function edgePoints(rect: DOMRect, count: number): Point[] {
 const onScreen = (rect: DOMRect) =>
   rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
 
+/** Where a child of a block stands: the first child that shows, by its place among them. */
+export interface ChildPlace {
+  index: number;
+  rect: DOMRect;
+}
+export function placeOfChild(element: Element): ChildPlace | undefined {
+  const children = Array.from(element.children);
+  for (let index = 0; index < children.length; index++) {
+    const rect = children[index].getBoundingClientRect();
+    if (rect.width || rect.height) return { index, rect };
+  }
+  return undefined;
+}
+
 /**
  * A block of the page is leaving: a copy of it stays where it was and comes apart into runes,
  * its words and its edges rising as glyphs while the copy fades. The block itself is untouched,
@@ -368,10 +382,13 @@ export function dissolveBlock(
   tone: RuneTone = "violet",
   /** Where it stood, if it has already been taken off the page. */
   at?: DOMRect,
+  /** Where one of its children stood (the first that shows), if it has been taken off the page. */
+  childAt?: ChildPlace,
 ): void {
   if (!element || reduced() || !(element instanceof HTMLElement)) return;
   const rect = at ?? element.getBoundingClientRect();
   if (!onScreen(rect)) return;
+  const anchor = childAt ?? placeOfChild(element);
   const ghost = element.cloneNode(true) as HTMLElement;
   ghost.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
   ghost.removeAttribute("id");
@@ -385,6 +402,15 @@ export function dissolveBlock(
     margin: "0",
   });
   layer().append(ghost);
+  // Floating alone the copy lays out a little differently: a first child's top margin that
+  // collapsed through the block on the page stays inside the copy and pushes it all down. The
+  // copy is moved so its first child is exactly where the real one stood, or its words would
+  // slip down as it comes apart while the new ones appear in their place.
+  const copied = anchor && ghost.children[anchor.index]?.getBoundingClientRect();
+  if (anchor && copied && (copied.width || copied.height)) {
+    ghost.style.left = `${rect.left + anchor.rect.left - copied.left}px`;
+    ghost.style.top = `${rect.top + anchor.rect.top - copied.top}px`;
+  }
   const sources = [
     ...letterPoints(ghost)
       .filter((_, i) => i % 2 === 0)
