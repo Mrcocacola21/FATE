@@ -163,8 +163,9 @@ test("pending/click has no result; actual attacker, defender and each tie-break 
     [
       "common.combat.diceRoll",
       "common.combat.diceRoll",
-      "common.combat.diceRoll",
-      "common.combat.diceRoll",
+      // A tie's extra die is one die and sounds like one.
+      "common.combat.dieRoll",
+      "common.combat.dieRoll",
       "common.combat.hit",
     ],
   );

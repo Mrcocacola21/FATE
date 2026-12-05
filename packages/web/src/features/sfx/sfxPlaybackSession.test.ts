@@ -18,8 +18,8 @@ const roll: DeliveredGameEvent = {
   rollId: "roll",
   rollKind: "attack_attackerRoll",
   rollerPlayerId: "P1",
-  dice: [5],
-  total: 5,
+  dice: [5, 4],
+  total: 9,
   sides: 6,
   rollIndex: 0,
 };
@@ -138,7 +138,8 @@ for (const reason of ["role", "stream", "room", "reconnect"] as const) {
     assert.equal(f.sources.length, 1);
     assert.equal(f.sources[0].stops, 1);
     await player.preload("common.combat.diceRoll");
-    assert.equal(f.stats().decodes, 4);
+    // The roll is one file now; it was decoded once and is reused, not decoded again.
+    assert.equal(f.stats().decodes, 1);
   });
 }
 

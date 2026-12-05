@@ -836,15 +836,19 @@ export const SOUND_REGISTRY = {
     preload: "core",
     maxVoices: 1,
   },
+  // Two dice tumbling: the clatter starts at once, under the dice as they spin in.
   "common.combat.diceRoll": {
-    sources: [
-      new URL("./common/combat/diceRoll01.wav", import.meta.url).href,
-      new URL("./common/combat/diceRoll02.wav", import.meta.url).href,
-      new URL("./common/combat/diceRoll03.wav", import.meta.url).href,
-      new URL("./common/combat/diceRoll04.wav", import.meta.url).href,
-    ],
+    sources: [new URL("./common/combat/diceRoll2d6.wav", import.meta.url).href],
     category: "gameplay",
-    gain: 0.55,
+    gain: 0.8,
+    preload: "core",
+    maxVoices: 2,
+  },
+  // One die (a tie's extra die, a single-die check).
+  "common.combat.dieRoll": {
+    sources: [new URL("./common/combat/diceRoll1d6.wav", import.meta.url).href],
+    category: "gameplay",
+    gain: 0.8,
     preload: "core",
     maxVoices: 2,
   },

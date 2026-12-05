@@ -48,6 +48,11 @@ const DEATH_KEYS: Partial<Record<HeroId, SoundKey>> = {
   undyne: "hero.undyne.basic.death",
   riverPerson: "hero.riverPerson.basic.death",
 };
+/** A single die sounds like one die; a pair (or more) tumbles together. */
+function rollSoundKey(dice: readonly number[] | undefined): SoundKey {
+  return dice?.length === 1 ? "common.combat.dieRoll" : "common.combat.diceRoll";
+}
+
 function deathSoundKey(view: PlayerView, unitId: string): SoundKey {
   const heroId = heroIdForUnit(view, unitId);
   return (heroId && DEATH_KEYS[heroId]) || "common.combat.death";
@@ -429,7 +434,7 @@ export function mapEventBatchToSfx(params: {
       if (cue.kind === "hit" && isFireballResolution(params.events[cue.eventIndex])) continue;
       const key: SoundKey =
         cue.kind === "roll"
-          ? "common.combat.diceRoll"
+          ? rollSoundKey(cue.roll.dice)
           : cue.kind === "miss"
             ? "common.combat.miss"
             : cue.kind === "death"
@@ -448,7 +453,7 @@ export function mapEventBatchToSfx(params: {
     switch (gameEvent.type) {
       case "rollResolved":
         if (!isPresentedRoll(gameEvent.rollKind)) return;
-        key = "common.combat.diceRoll";
+        key = rollSoundKey(gameEvent.dice);
         break;
       case "attackResolved":
         if (isFireballResolution(gameEvent) && gameEvent.hit) return;
