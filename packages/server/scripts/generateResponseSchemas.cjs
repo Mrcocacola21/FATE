@@ -143,7 +143,8 @@ if (require.main === module) {
   const target = path.join(root, "src/openapi/generated/responses.json");
   const content = generateResponseSchemas();
   if (process.argv.includes("--check")) {
-    if (!fs.existsSync(target) || fs.readFileSync(target, "utf8") !== content)
+    // A Windows checkout (core.autocrlf) holds the file with CRLF; compare content, not line endings.
+    if (!fs.existsSync(target) || fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") !== content)
       throw new Error("Response schemas are stale. Run npm run -w server openapi:schemas.");
     console.log("Response schemas match current DTO types.");
   } else {

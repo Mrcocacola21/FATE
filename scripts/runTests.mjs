@@ -46,8 +46,9 @@ async function run(label, args, cwd = root, timeoutMs = 180000) {
     child.once("error", error => { clearTimeout(timer); reject(error); });
     child.once("exit", code => { clearTimeout(timer); active = undefined; resolve(code); });
   });
-  const tap = [...output.matchAll(/^# tests (\d+)\r?$/gm)].at(-1);
-  const passed = [...output.matchAll(/^# pass (\d+)\r?$/gm)].at(-1);
+  // TAP prints "# tests N"; newer Node keeps the spec reporter on a pipe and prints "ℹ tests N".
+  const tap = [...output.matchAll(/^(?:#|ℹ) tests (\d+)\r?$/gm)].at(-1);
+  const passed = [...output.matchAll(/^(?:#|ℹ) pass (\d+)\r?$/gm)].at(-1);
   report.suites.push({ name: label, exitCode: code, seconds: Number(((performance.now() - started) / 1000).toFixed(2)),
     ...(tap ? { tests: Number(tap[1]) } : label.startsWith("rules") ? { legacyChecks: (output.match(/^.*passed.*$/gm) ?? []).length } : {}),
   });
