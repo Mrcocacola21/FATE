@@ -57,6 +57,20 @@ async function submit(renderer: ReactTestRenderer, fields: Record<string, string
   } finally {
     Object.defineProperty(globalThis, "FormData", { configurable: true, value: original });
   }
+  await settled(renderer);
+}
+/**
+ * The form calls its handler as `void onSubmit(event)`, so awaiting the prop does not wait for
+ * the sign-in to finish (the request, then `gatherApp`). Wait until the form is no longer busy.
+ */
+async function settled(renderer: ReactTestRenderer) {
+  const deadline = Date.now() + 20_000;
+  const busy = () =>
+    renderer.root.findAllByType("form").some((form) => form.props["aria-busy"] === true);
+  while (busy()) {
+    assert.ok(Date.now() < deadline, "the sign-in never settled");
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 10)));
+  }
 }
 
 test("login renders accessible fields and submits only email/password", async () => {

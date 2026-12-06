@@ -65,6 +65,9 @@ function preloadFigureArt() {
 
 /** Gathers what the first pages need, the ring following it; resolves when the book may open. */
 export function gatherApp(): Promise<void> {
+  // Without a browser there is no cache to fill. Under the test runner the route imports also
+  // compile to synchronous requires of every page, which would stall sign-in for seconds.
+  if (typeof document === "undefined") return Promise.resolve();
   const pictures = unique([
     ...Object.values(RANK_ASSETS).map((entry) => entry.asset),
     ...Object.values(ARCH_TOKENS),
