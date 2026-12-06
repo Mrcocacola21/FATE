@@ -279,15 +279,18 @@ async function run() {
     await a.getByTestId("replay-page").waitFor();
     const visible = a.getByTestId("replay-visible-revision");
     await a.getByRole("button", { name: "Next action", exact: true }).click();
-    await a.waitForFunction(() => document.querySelector('[data-testid="replay-visible-revision"]')?.textContent?.includes("Revision 1 /"));
+    // The transport shows "Action N of M"; the revision on screen is its data-revision.
+    await a.waitForFunction(() => document.querySelector('[data-testid="replay-visible-revision"]')?.getAttribute("data-revision") === "1");
     const finalResponse = a.waitForResponse(response => response.url().includes(`/api/matches/${matchId}/replay/state`) && new URL(response.url()).searchParams.get("revision") === String(room.revision) && response.ok());
     await a.getByRole("button", { name: "Go to end", exact: true }).click();
     const replay = await (await finalResponse).json();
     await visible.waitFor();
-    await a.waitForFunction(revision => document.querySelector('[data-testid="replay-visible-revision"]')?.textContent?.includes(`Revision ${revision} /`), room.revision);
+    await a.waitForFunction(revision => document.querySelector('[data-testid="replay-visible-revision"]')?.getAttribute("data-revision") === String(revision), room.revision);
     assert.equal(replay.revision, room.revision);
     assert.deepEqual(replay.state, JSON.parse(JSON.stringify(makeReplayView(room.state))));
     await a.locator(".replay-board").waitFor();
+    // The figures arrive a moment after the final revision is shown.
+    await a.locator(".replay-board .unit-token[data-owner]").first().waitFor();
     assert.equal(await a.locator(".replay-board button:not(:disabled)").count(), 0);
     const replayTokens = await a.$$eval(".replay-board .unit-token[data-owner]", nodes =>
       nodes.map(node => ({ owner: node.getAttribute("data-owner"), frame: node.getAttribute("data-frame") })));
