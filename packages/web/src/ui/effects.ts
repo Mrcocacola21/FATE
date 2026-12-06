@@ -27,7 +27,9 @@ const media = (query: string) =>
 /** What "auto" means on this device. */
 export function autoEffectsLevel(): EffectsLevel {
   if (media("(prefers-reduced-motion: reduce)")) return "off";
-  if (typeof navigator === "undefined") return "full";
+  // Outside a browser there is no device to judge: Node 21+ has a `navigator` of its own whose
+  // hardwareConcurrency is the host's CPU count (4 on a CI runner), not a player's machine.
+  if (typeof navigator === "undefined" || typeof document === "undefined") return "full";
   const nav = navigator as Navigator & {
     deviceMemory?: number;
     connection?: { saveData?: boolean };
