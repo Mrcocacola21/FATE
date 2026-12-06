@@ -93,9 +93,15 @@ html:not(.dark) .rules-book {
     #000 calc(100% - 9px)
   );
   pointer-events: none;
+  transition: opacity 160ms ease;
 }
 .rules-book:not([data-state="open"])::after {
   display: none;
+}
+/* A turning leaf rises over the spine; the headbands step aside so they never lie on it. */
+.rules-book[data-turning]::after {
+  opacity: 0;
+  transition-duration: 80ms;
 }
 .rules-book__head {
   display: flex;
