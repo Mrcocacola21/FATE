@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { abilityFrameUrl, abilityIconUrl, actionIconUrl } from "../assets/abilities/registry";
 import {
   AbilityRuneGlyph,
   ActionRuneGlyph,
@@ -38,6 +39,23 @@ export function GrimoireRune({
   action?: ActionRuneId;
   className?: string;
 }) {
+  const art = action ? actionIconUrl(action) : abilityId ? abilityIconUrl(abilityId) : null;
+  if (art) {
+    // Engraved icon: an upright diamond frame of the ability's type (none for core actions)
+    // under the motif. The SVG rune below stays the fallback for any icon not drawn yet.
+    const frame = action ? null : abilityFrameUrl(kind);
+    return (
+      <span
+        className={`grimoire-ability__rune grimoire-ability__rune--art${className ? ` ${className}` : ""}`}
+        data-rune-glyph={action ?? abilityId}
+        data-rune-art={action ? "action" : (kind ?? "active")}
+        aria-hidden="true"
+      >
+        {frame && <img src={frame} alt="" draggable={false} decoding="async" />}
+        <img src={art} alt="" draggable={false} decoding="async" />
+      </span>
+    );
+  }
   const glyph = action ? (
     <ActionRuneGlyph action={action} />
   ) : abilityId && hasAbilityRune(abilityId) ? (

@@ -2014,6 +2014,62 @@ html.dark {
     width: 10px;
     height: 10px;
   }
+  /* Engraved icons in the battle panel: states are light on the picture, not a border. */
+  .minimal-side-panel .control-rune.grimoire-ability__rune--art {
+    width: 36px;
+    height: 36px;
+    margin: 0 0.15rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .minimal-side-panel .control-rune--small.grimoire-ability__rune--art {
+    width: 22px;
+    height: 22px;
+    margin: 0 0.4rem 0 0.1rem;
+    vertical-align: -6px;
+  }
+  .minimal-side-panel .action-control:not(:disabled):hover .grimoire-ability__rune--art,
+  .minimal-side-panel .action-control:focus-visible .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-ability-action-id][data-ability-state="ready"]:hover
+    .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-ability-action-id][data-ability-state="ready"]:focus-visible
+    .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-loki-option-button][data-option-state="ready"]:hover
+    .grimoire-ability__rune--art {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    filter: brightness(1.15) drop-shadow(0 0 4px rgb(var(--fate-warm) / 0.55));
+  }
+  .minimal-side-panel .action-control[aria-pressed="true"] .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-ability-action-id][data-ability-state="selected"]
+    .grimoire-ability__rune--art {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    filter: brightness(1.2) drop-shadow(0 0 3px rgb(var(--fate-gilt) / 0.7))
+      drop-shadow(0 0 8px rgb(var(--fate-crimson) / 0.85));
+  }
+  .minimal-side-panel .action-control:disabled .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-ability-action-id][data-ability-state="disabled"]
+    .grimoire-ability__rune--art,
+  .minimal-side-panel
+    [data-loki-option-button][data-option-state="disabled"]
+    .grimoire-ability__rune--art {
+    border: 0;
+    background: none;
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .minimal-side-panel [data-ability-shortage="charges"] .grimoire-ability__rune--art {
+    filter: drop-shadow(0 0 4px rgb(var(--fate-ember) / 0.8));
+  }
   /* End turn carries the panel's one wax seal. */
   .minimal-side-panel .end-turn-button {
     position: relative;
@@ -2599,7 +2655,7 @@ html.dark {
   }
   .grimoire-ability {
     @apply grid gap-2.5 py-2.5;
-    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr);
     border-top: 1px solid rgb(var(--fate-border) / 0.25);
     --rune: var(--fate-warm);
   }
@@ -2633,6 +2689,32 @@ html.dark {
     display: block;
     width: 15px;
     height: 15px;
+  }
+  /* Engraved icon: the frame image draws the diamond, so the square stays upright and bare. */
+  .grimoire-ability__rune--art {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    margin-top: 0;
+    border: 0;
+    background: none;
+    transform: none;
+    transition: filter var(--fate-micro);
+  }
+  .grimoire-ability__rune--art > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* A core action has no frame: its motif alone, slightly enlarged to fill the frame's place. */
+  .grimoire-ability__rune--art[data-rune-art="action"] > img {
+    inset: -10%;
+    width: 120%;
+    height: 120%;
   }
   .grimoire-ability__head {
     @apply flex items-baseline justify-between gap-2;
@@ -2749,7 +2831,7 @@ html.dark {
   }
   .grimoire-ability-fold > summary {
     @apply grid min-h-11 cursor-pointer list-none items-center gap-2.5 py-1.5;
-    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
   }
   .grimoire-ability-fold > summary::-webkit-details-marker {
     display: none;
