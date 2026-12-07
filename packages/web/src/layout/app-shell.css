@@ -246,6 +246,25 @@
   height: 14px;
   margin: 0;
 }
+.shell-account__essence {
+  transform-origin: left center;
+}
+/* Counting up as claimed essence lands. */
+.shell-account__essence[data-rising] {
+  color: #ffe2a6;
+  text-shadow: 0 0 8px rgb(222 190 132 / 0.75);
+}
+/* A drop of claimed essence on its way to the account card (essenceFlight.ts). */
+.essence-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(222 190 132 / 0.85));
+  will-change: transform, opacity;
+}
 .shell-account__actions {
   margin-bottom: 8px;
 }

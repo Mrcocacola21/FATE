@@ -12,6 +12,7 @@ import { useI18n } from "../i18n";
 import { Essence } from "../cosmetics/Essence";
 import { CosmeticArt, useCosmeticKindName, useCosmeticName } from "../cosmetics/CosmeticItem";
 import { refreshOwnership } from "../cosmetics/ownership";
+import { flyEssence } from "../cosmetics/essenceFlight";
 import { RankEmblem } from "../ranks/RankEmblem";
 import { RunePage } from "../features/runes/RunePage";
 import { FitPages } from "../ui/FitPages";
@@ -54,12 +55,14 @@ export function AchievementsPage() {
   }, []);
   useEffect(load, [load]);
 
-  const claim = async (entries: Achievement[]) => {
+  const claim = async (entries: Achievement[], button?: Element) => {
     setClaiming(true);
     setNotice(null);
     let total = 0;
     try {
       for (const entry of entries) total += (await rewardsApi.claim(entry.id)).essence;
+      // The essence flies from the button into the balance, which counts up as it lands.
+      void flyEssence(button, total);
       setNotice(t("achievements.claimedNotice", { count: total }));
     } catch {
       setNotice(t("achievements.claimFailed"));
@@ -185,7 +188,7 @@ export function AchievementsPage() {
                       className="btn btn-primary"
                       disabled={claiming}
                       data-testid="achievements-claim-all"
-                      onClick={() => void claim(ready)}
+                      onClick={(event) => void claim(ready, event.currentTarget)}
                     >
                       {t("achievements.claimAll")} · <Essence value={readyTotal} />
                     </button>

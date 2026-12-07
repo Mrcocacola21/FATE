@@ -11,6 +11,7 @@ import { useSyncedCosmetics } from "../cosmetics/CosmeticPicker";
 import { useEssenceBalance } from "../cosmetics/ownership";
 import { BackdropMotion, useBackdropStill } from "../cosmetics/motion";
 import { EssenceGlyph } from "../cosmetics/Essence";
+import { useRisingBalance } from "../cosmetics/essenceFlight";
 
 export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
   // The profile's choices (the picture behind the name) follow the account.
@@ -31,7 +32,7 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [open]);
-  const essence = useEssenceBalance();
+  const { shown: essence, rising } = useRisingBalance(useEssenceBalance());
   if (status === "initializing" || status === "unavailable") return <SessionStatus />;
   if (!user || status !== "authenticated")
     return (
@@ -48,7 +49,8 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
   const backdrop = ownCosmetics.backdrop;
   const ownProfile =
     pathname.replace(/\/$/, "") === "/profile" ||
-    (!!user.username && pathname.replace(/\/$/, "") === `/users/${encodeURIComponent(user.username)}`);
+    (!!user.username &&
+      pathname.replace(/\/$/, "") === `/users/${encodeURIComponent(user.username)}`);
   return (
     <div
       ref={card}
@@ -59,7 +61,10 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
       }}
     >
       {open && (
-        <div id="sidebar-account-actions" className="shell-account__actions panel-card-muted grid gap-1 p-2">
+        <div
+          id="sidebar-account-actions"
+          className="shell-account__actions panel-card-muted grid gap-1 p-2"
+        >
           <Link
             className="shell-nav-item"
             to="/profile"
@@ -121,6 +126,7 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
                 <span
                   className="shell-account__essence"
                   data-testid="sidebar-essence"
+                  data-rising={rising ? "true" : undefined}
                   title={t("essence.name")}
                 >
                   <EssenceGlyph />
