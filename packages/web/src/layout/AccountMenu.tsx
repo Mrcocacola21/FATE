@@ -5,47 +5,12 @@ import { authErrorMessage } from "../auth/errorMessage";
 import { SessionStatus } from "../auth/SessionStatus";
 import { Avatar } from "../profile/Avatar";
 import { useI18n } from "../i18n";
-import { competitiveApi } from "../play/api";
-import { formatCompetitiveRating } from "../ranks/rankProgress";
 import { TacticalIcon } from "../ui/TacticalIcon";
 import { useOwnCosmetics } from "../cosmetics/catalog";
 import { useSyncedCosmetics } from "../cosmetics/CosmeticPicker";
 import { useEssenceBalance } from "../cosmetics/ownership";
 import { BackdropMotion, useBackdropStill } from "../cosmetics/motion";
 import { EssenceGlyph } from "../cosmetics/Essence";
-
-/** The best rating among modes with rated games; null before the first rated game. */
-function useBestRating(userId: string | undefined) {
-  const [best, setBest] = useState<{ owner: string; rating: number | null } | null>(null);
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    const load = () =>
-      competitiveApi.ratings(userId).then(
-        (ratings) => {
-          const rated = Object.values(ratings).filter((rating) => rating.ratedGames > 0);
-          if (active)
-            setBest({
-              owner: userId,
-              rating: rated.length ? Math.max(...rated.map((rating) => rating.rating)) : null,
-            });
-        },
-        () => {
-          /* The rating is a hint on the card; a failed read keeps the last value. */
-        },
-      );
-    void load();
-    if (typeof window === "undefined") return () => void (active = false);
-    // A rated match ends elsewhere in the app; focus is a cheap moment to catch up.
-    const refresh = () => void load();
-    window.addEventListener("focus", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [userId]);
-  return best && best.owner === userId ? best.rating : null;
-}
 
 export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
   // The profile's choices (the picture behind the name) follow the account.
@@ -66,7 +31,6 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, [open]);
-  const rating = useBestRating(status === "authenticated" ? user?.id : undefined);
   const essence = useEssenceBalance();
   if (status === "initializing" || status === "unavailable") return <SessionStatus />;
   if (!user || status !== "authenticated")
@@ -153,11 +117,6 @@ export function AccountMenu({ onNavigate }: { onNavigate: () => void }) {
             </span>
             <span className="shell-account__meta">
               <span className="shell-account__online">{t("presence.online")}</span>
-              {rating !== null && (
-                <span className="shell-account__rating" title={t("matchmaking.rating")}>
-                  <bdi dir="ltr">{formatCompetitiveRating(rating)}</bdi>
-                </span>
-              )}
               {essence !== null && (
                 <span
                   className="shell-account__essence"

@@ -234,16 +234,6 @@
 .shell-account__online {
   color: rgb(var(--fate-success));
 }
-.shell-account__rating {
-  font-variant-numeric: tabular-nums;
-}
-.shell-account__rating::before {
-  content: "\25C6";
-  margin-inline-end: 4px;
-  color: rgb(var(--fate-warm));
-  font-size: 8px;
-  vertical-align: 1px;
-}
 /* The essence on the account card: the drop and the balance. */
 .shell-account__essence {
   display: inline-flex;
