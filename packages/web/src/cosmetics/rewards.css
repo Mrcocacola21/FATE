@@ -26,6 +26,13 @@
   gap: 1.75rem;
   align-items: start;
 }
+/* The entries' column: runes rewrite it on another category; the leaves fill its height. */
+.achievements-turn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
 .achievements-cats {
   display: grid;
   gap: 2px;

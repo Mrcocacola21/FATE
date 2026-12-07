@@ -13,6 +13,7 @@ import { Essence } from "../cosmetics/Essence";
 import { CosmeticArt, useCosmeticKindName, useCosmeticName } from "../cosmetics/CosmeticItem";
 import { refreshOwnership } from "../cosmetics/ownership";
 import { RankEmblem } from "../ranks/RankEmblem";
+import { RunePage } from "../features/runes/RunePage";
 import { FitPages } from "../ui/FitPages";
 
 /** The rank entries and the tier each one names. */
@@ -157,54 +158,63 @@ export function AchievementsPage() {
               </span>
             </div>
           </nav>
-          {/* The entries turn like leaves, as many rows to a leaf as the screen holds. */}
-          <FitPages className="achievements-pages" label={t("achievements.title")}>
-            {notice && (
-              <p className="achievements-notice" role="status">
-                {notice}
-              </p>
-            )}
-            {ready.length > 0 && (
-              <>
-                <Rule title={t("achievements.ready")} aside={String(ready.length)} />
-                {ready.map((entry) => (
-                  <AchievementRow key={entry.id} entry={entry} />
-                ))}
-                <div className="achievements-claim">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={claiming}
-                    data-testid="achievements-claim-all"
-                    onClick={() => void claim(ready)}
-                  >
-                    {t("achievements.claimAll")} · <Essence value={readyTotal} />
-                  </button>
-                </div>
-              </>
-            )}
-            {ranks.length > 0 && (
-              <>
-                <Rule
-                  title={t("achievements.category.ranks")}
-                  aside={t("achievements.ranksNote")}
-                />
-                <ol className="achievements-ladder">
-                  {ranks.map((entry) => (
-                    <RankRung key={entry.id} entry={entry} />
+          {/* Another category rewrites its entries in runes; the entries turn like leaves,
+              as many rows to a leaf as the screen holds. */}
+          <RunePage
+            turn={category}
+            gather={false}
+            leave={() => false}
+            tone="gold"
+            className="achievements-turn"
+          >
+            <FitPages key={category} className="achievements-pages" label={t("achievements.title")}>
+              {notice && (
+                <p className="achievements-notice" role="status">
+                  {notice}
+                </p>
+              )}
+              {ready.length > 0 && (
+                <>
+                  <Rule title={t("achievements.ready")} aside={String(ready.length)} />
+                  {ready.map((entry) => (
+                    <AchievementRow key={entry.id} entry={entry} />
                   ))}
-                </ol>
-              </>
-            )}
-            {groups.map((group) => (
-              <div key={group.key}>
-                <Rule title={group.title} />
-                {group.entries.map((entry) => (
-                  <AchievementRow key={entry.id} entry={entry} />
-                ))}
-              </div>
-            ))}
-          </FitPages>
+                  <div className="achievements-claim">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={claiming}
+                      data-testid="achievements-claim-all"
+                      onClick={() => void claim(ready)}
+                    >
+                      {t("achievements.claimAll")} · <Essence value={readyTotal} />
+                    </button>
+                  </div>
+                </>
+              )}
+              {ranks.length > 0 && (
+                <>
+                  <Rule
+                    title={t("achievements.category.ranks")}
+                    aside={t("achievements.ranksNote")}
+                  />
+                  <ol className="achievements-ladder">
+                    {ranks.map((entry) => (
+                      <RankRung key={entry.id} entry={entry} />
+                    ))}
+                  </ol>
+                </>
+              )}
+              {groups.map((group) => (
+                <div key={group.key}>
+                  <Rule title={group.title} />
+                  {group.entries.map((entry) => (
+                    <AchievementRow key={entry.id} entry={entry} />
+                  ))}
+                </div>
+              ))}
+            </FitPages>
+          </RunePage>
         </div>
       )}
     </section>
