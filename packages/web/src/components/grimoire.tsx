@@ -53,6 +53,12 @@ export function GrimoireRune({
       >
         {frame && <img src={frame} alt="" draggable={false} decoding="async" />}
         <img src={art} alt="" draggable={false} decoding="async" />
+        {/* The ability's own small rune rides the diamond's bottom point as a seal. */}
+        {!action && abilityId && hasAbilityRune(abilityId) && (
+          <span className="grimoire-ability__rune-badge">
+            <AbilityRuneGlyph abilityId={abilityId} />
+          </span>
+        )}
       </span>
     );
   }

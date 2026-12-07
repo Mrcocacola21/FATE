@@ -2023,6 +2023,21 @@ html.dark {
     background: none;
     box-shadow: none;
   }
+  .minimal-side-panel .control-rune .grimoire-ability__rune-badge {
+    width: 16px;
+    height: 16px;
+    right: -5px;
+    bottom: -2px;
+    box-shadow: 0 0 0 2px rgb(var(--fate-surface));
+  }
+  .minimal-side-panel .control-rune .grimoire-ability__rune-badge svg {
+    width: 10px;
+    height: 10px;
+  }
+  /* Too small for a seal: the passive list's 22 px icon shows the picture alone. */
+  .minimal-side-panel .control-rune--small .grimoire-ability__rune-badge {
+    display: none;
+  }
   .minimal-side-panel .control-rune--small.grimoire-ability__rune--art {
     width: 22px;
     height: 22px;
@@ -2715,6 +2730,29 @@ html.dark {
     inset: -10%;
     width: 120%;
     height: 120%;
+  }
+  /* The ability's own SVG rune as a round medallion on the frame's lower right edge. */
+  .grimoire-ability__rune > .grimoire-ability__rune-badge {
+    position: absolute;
+    right: -5px;
+    bottom: -2px;
+    display: flex;
+    width: 17px;
+    height: 17px;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgb(var(--rune));
+    border-radius: 50%;
+    background: #0b0c0f;
+    color: rgb(var(--rune));
+    box-shadow: 0 0 0 2px rgb(var(--fate-bg));
+    transform: none;
+    pointer-events: none;
+  }
+  .grimoire-ability__rune > .grimoire-ability__rune-badge svg {
+    display: block;
+    width: 11px;
+    height: 11px;
   }
   .grimoire-ability__head {
     @apply flex items-baseline justify-between gap-2;
