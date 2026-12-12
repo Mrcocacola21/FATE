@@ -1,5 +1,5 @@
 /**
- * Page turn between sidebar sections: the top-left corner of the page lifts and the sheet
+ * Page turn between sidebar sections: the leaf's dog-eared top-left corner lifts and the sheet
  * peels away diagonally towards the bottom right, showing the next page underneath. Going back
  * up the menu plays the same peel in reverse, with the earlier page laid back over the current.
  *
@@ -18,6 +18,15 @@ export interface Fold {
   normal: Point;
 }
 export type TurnDirection = "forward" | "backward";
+/**
+ * Where the leaf's corner is in the turning frame and how deep its dog-ear is: the turn starts
+ * from the ear as the leaf shows it, so the fold the page rests with is the fold it turns with.
+ */
+export interface LeafCorner {
+  origin: Point;
+  ear: number;
+}
+const FLAT: LeafCorner = { origin: [0, 0], ear: 0 };
 
 export const PAGE_TURN_MS = 520;
 /**
@@ -47,14 +56,21 @@ export function turnSchedule(sheets: number) {
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-/** The page corner that lifts: the top left. */
-const pageCorner = (): Point => [0, 0];
-
-/** Where the lifted top-left corner is at `progress` (0 flat, 1 gone past the bottom right). */
-export function liftedCorner(width: number, height: number, progress: number): Point {
-  const t = Math.min(1, Math.max(0.002, easeInOut(Math.min(1, Math.max(0, progress)))));
+/**
+ * Where the lifted top-left corner is at `progress` (0 resting in its dog-ear, 1 gone past the
+ * bottom right). A 45° ear of depth `ear` lays the corner `ear` right of and below where it was.
+ */
+export function liftedCorner(
+  width: number,
+  height: number,
+  progress: number,
+  corner: LeafCorner = FLAT,
+): Point {
+  // A flat corner needs a hair of lift for its fold to exist; an ear already has one.
+  const least = corner.ear > 0 ? 0 : 0.002;
+  const t = Math.min(1, Math.max(least, easeInOut(Math.min(1, Math.max(0, progress)))));
   // A quadratic curve: down first, then sweeping right well past the page.
-  const start = pageCorner();
+  const start: Point = [corner.origin[0] + corner.ear, corner.origin[1] + corner.ear];
   const control: Point = [width * 0.7, height * 0.95];
   const end: Point = [width * 2.7, height * 2.6];
   const a = (1 - t) * (1 - t);
@@ -63,33 +79,40 @@ export function liftedCorner(width: number, height: number, progress: number): P
   return [a * start[0] + b * control[0] + c * end[0], a * start[1] + b * control[1] + c * end[1]];
 }
 
-export function foldAt(width: number, height: number, progress: number): Fold {
-  const corner = pageCorner();
-  const lifted = liftedCorner(width, height, progress);
-  const dx = lifted[0] - corner[0];
-  const dy = lifted[1] - corner[1];
+export function foldAt(
+  width: number,
+  height: number,
+  progress: number,
+  corner: LeafCorner = FLAT,
+): Fold {
+  const [cx, cy] = corner.origin;
+  const lifted = liftedCorner(width, height, progress, corner);
+  const dx = lifted[0] - cx;
+  const dy = lifted[1] - cy;
   const length = Math.hypot(dx, dy) || 1;
   return {
-    mid: [(corner[0] + lifted[0]) / 2, (corner[1] + lifted[1]) / 2],
+    mid: [(cx + lifted[0]) / 2, (cy + lifted[1]) / 2],
     normal: [dx / length, dy / length],
   };
 }
 
 /**
- * The part of the `width` × `height` rectangle on one side of the fold: "page" is what stays
- * flat, "flap" is the lifted corner before it is mirrored.
+ * The part of the leaf (from `origin` to `width` × `height`) on one side of the fold: "page" is
+ * what stays flat, "flap" is the lifted corner before it is mirrored.
  */
 export function foldPolygon(
   width: number,
   height: number,
   fold: Fold,
   part: "page" | "flap",
+  origin: Point = [0, 0],
 ): Point[] {
+  const [left, top] = origin;
   const corners: Point[] = [
-    [0, 0],
-    [width, 0],
+    [left, top],
+    [width, top],
     [width, height],
-    [0, height],
+    [left, height],
   ];
   const sign = part === "page" ? 1 : -1;
   const side = (p: Point) =>
@@ -247,6 +270,18 @@ interface Leaf {
 }
 
 /**
+ * The leaf's corner in the turning frame (which starts at the window's top and the page's left)
+ * and its dog-ear, read from the sheet's own measures. A page that is not a grimoire leaf, or
+ * is scrolled so its top is gone, turns from the frame's corner with no ear.
+ */
+function leafCorner(main: HTMLElement, rect: DOMRect): LeafCorner {
+  if (!main.classList.contains("grimoire-sheet") || rect.top < 0) return FLAT;
+  const style = getComputedStyle(main);
+  const measure = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
+  return { origin: [measure("--leaf-block-x"), rect.top], ear: measure("--leaf-ear") };
+}
+
+/**
  * Plays the turn over the freshly rendered page and returns a function that ends it at once.
  * Forward peels the old page off the new one, with the sections in between riffling after it;
  * backward lays those sections and then the new page back over the old one.
@@ -257,6 +292,7 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   const width = rect.width;
   const height = window.innerHeight;
   const reach = Math.hypot(width, height) * 2;
+  const corner = leafCorner(main, rect);
   const frames: HTMLElement[] = [];
   const frame = (z: number) => {
     const holder = layer("page-turn__frame", {
@@ -280,9 +316,13 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     holder.append(shadow, flap);
     return {
       pose(progress) {
-        const fold = foldAt(width, height, progress);
-        turning.style.clipPath = polygonCss(foldPolygon(width, height, fold, "page"), 0, offsetY);
-        flap.style.clipPath = polygonCss(foldPolygon(width, height, fold, "flap"));
+        const fold = foldAt(width, height, progress, corner);
+        turning.style.clipPath = polygonCss(
+          foldPolygon(width, height, fold, "page", corner.origin),
+          0,
+          offsetY,
+        );
+        flap.style.clipPath = polygonCss(foldPolygon(width, height, fold, "flap", corner.origin));
         flap.style.transform = `matrix(${mirrorMatrix(fold)
           .map((value) => value.toFixed(5))
           .join(",")})`;
@@ -335,6 +375,7 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     between.forEach(([sheet, offsetY], index) =>
       leaves.push(leaf(Z.landing + index, sheet, offsetY)),
     );
+    main.classList.add("page-turn__live");
     Object.assign(main.style, {
       position: "relative",
       zIndex: String(Z.live),
@@ -368,6 +409,7 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     window.clearTimeout(fallback);
     rustles.forEach((cancel) => cancel());
     frames.forEach((holder) => holder.remove());
+    main.classList.remove("page-turn__live");
     Object.assign(main.style, saved);
     delete document.documentElement.dataset.pageTurning;
   };

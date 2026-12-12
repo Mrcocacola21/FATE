@@ -96,7 +96,10 @@
   -webkit-mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
   mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
 }
-/* The top corner over the block is dog-eared: folded over, its back paler, the page beneath showing. */
+/* The top-left corner is dog-eared, folded just as a turning leaf folds (pageTurn.ts starts the
+   turn from this ear): the page beneath shows in the corner, and the folded flap shows the leaf's
+   grimoire back, the same face and gilt edge the whole flap shows as the leaf turns. */
+.grimoire-sheet__decor::before,
 .grimoire-sheet__decor::after {
   content: "";
   position: absolute;
@@ -104,14 +107,28 @@
   top: 0;
   width: var(--leaf-ear);
   height: var(--leaf-ear);
-  background: linear-gradient(
-    135deg,
-    rgb(var(--leaf-page-gap)) 0 50%,
-    rgb(var(--fate-raised)) 50%,
-    rgb(var(--fate-inset)) 100%
-  );
-  border-bottom-right-radius: 5px;
-  box-shadow: 2px 2px 5px rgb(0 0 0 / 0.22);
+}
+.grimoire-sheet__decor::before {
+  background: rgb(var(--leaf-page-gap));
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.grimoire-sheet__decor::after {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(135deg, transparent 50%, rgb(0 0 0 / 0.32) 50%, transparent calc(50% + 2px)),
+    radial-gradient(circle at 100% 100%, rgb(var(--fate-gilt) / 0.16), transparent 140%),
+    linear-gradient(315deg, rgb(var(--fate-raised)), rgb(var(--fate-surface)));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fate-warm) / 0.45),
+    inset 0 0 0 14px rgb(var(--fate-warm) / 0.35);
+}
+/* While a leaf turns, its flap is the ear: a copy of a page, or the page turning back down,
+   does not draw its own ear as well. */
+.page-turn__sheet .grimoire-sheet__decor::before,
+.page-turn__sheet .grimoire-sheet__decor::after,
+.page-turn__live .grimoire-sheet__decor::before,
+.page-turn__live .grimoire-sheet__decor::after {
+  display: none;
 }
 .grimoire-sheet__gutter {
   position: absolute;

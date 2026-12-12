@@ -75,3 +75,21 @@ test("a riffle staggers shorter sheets and still ends within a second", () => {
   assert.equal(riffle.total, riffle.duration + 3 * riffle.stagger);
   assert.ok(riffle.total < 1000);
 });
+
+test("a dog-eared leaf starts its turn from the ear and lies back into it", () => {
+  const corner = { origin: [9, 0] as const, ear: 24 };
+  // At rest the lifted corner sits where the ear lays it: one ear-depth right of and below the corner.
+  const [x, y] = liftedCorner(W, H, 0, corner);
+  assert.ok(Math.abs(x - 33) < 1 && Math.abs(y - 24) < 1, `lifted corner ${x},${y}`);
+  // The flap is the ear's triangle: the corner and the two points an ear-depth along each edge.
+  const flap = foldPolygon(W, H, foldAt(W, H, 0, corner), "flap", corner.origin);
+  assert.equal(flap.length, 3);
+  for (const [px, py] of flap)
+    assert.ok(px >= 9 - 0.01 && px <= 34 && py >= 0 && py <= 25, `${px},${py}`);
+  // Nothing left of the leaf (the block of pages) is ever part of the turning sheet.
+  for (const progress of [0, 0.3, 0.7]) {
+    for (const part of ["page", "flap"] as const)
+      for (const [px] of foldPolygon(W, H, foldAt(W, H, progress, corner), part, corner.origin))
+        assert.ok(px >= 9 - 0.01);
+  }
+});
