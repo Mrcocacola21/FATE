@@ -6,7 +6,9 @@ import { eventGlyph, shouldDisplayEvent } from "../components/EventLog";
 import { Die } from "../cosmetics/Die";
 import { describeReplayDraftStep, replayDraftView } from "./ReplayDraft";
 import type { ReplayMoment } from "./timeline";
-import type { ReplayMetadata } from "./types";
+import type { ReplayDraftEvent, ReplayMetadata } from "./types";
+import { foldOpeningRolls } from "./openingRolls";
+import { ruleDeclarationKey } from "../game/gameshell-content/components/RuleDeclarationChoicePanel";
 
 type Units = PlayerView["rosterUnits"];
 
@@ -23,10 +25,116 @@ export interface ChronicleLine {
     defenderSeat: PlayerId | null;
     hit: boolean | null;
   };
+  /** An opening roll: one player's dice. */
+  roll?: { dice: number[]; seat: PlayerId };
 }
 
 const ownerOf = (units: Units, id: unknown): PlayerId | null =>
   typeof id === "string" ? (units[id]?.owner ?? null) : null;
+
+const sumOf = (dice: number[]) => dice.reduce((total, die) => total + die, 0);
+
+function rollLine(
+  revision: number,
+  index: number,
+  player: PlayerId,
+  dice: number[],
+  names: Record<PlayerId, string>,
+  t: Translate,
+): ChronicleLine {
+  return {
+    revision,
+    index,
+    seat: player,
+    glyph: "⚄",
+    text: t("replay.rolls.rolled", { player: names[player], sum: sumOf(dice) }),
+    roll: { dice, seat: player },
+  };
+}
+
+/** The privilege steps before the bans: the rolls, who won them, and the rights and sides chosen. */
+function draftPreparationLines(
+  moment: ReplayMoment,
+  index: number,
+  events: ReplayDraftEvent[],
+  names: Record<PlayerId, string>,
+  t: Translate,
+): ChronicleLine[] {
+  const line = (seat: PlayerId | null, glyph: string, text: string): ChronicleLine => ({
+    revision: moment.revision,
+    index,
+    seat,
+    glyph,
+    text,
+  });
+  const choice = (player: PlayerId, value: string) =>
+    line(player, "◆", t("replay.rolls.choice", { player: names[player], choice: value }));
+  const lines: ChronicleLine[] = [];
+  events.forEach((event, position) => {
+    if (event.revision !== moment.revision) return;
+    switch (event.type) {
+      case "roll": {
+        lines.push(rollLine(moment.revision, index, event.player, event.dice, names, t));
+        const before = foldOpeningRolls(
+          events.slice(0, position).flatMap((item) => (item.type === "roll" ? [item] : [])),
+        );
+        const after = foldOpeningRolls(
+          events.slice(0, position + 1).flatMap((item) => (item.type === "roll" ? [item] : [])),
+        );
+        // Only the roll that completes a pair settles it.
+        const completes = !(before?.dice.P1 && before.dice.P2) && after?.dice.P1 && after.dice.P2;
+        if (completes && after.winner) {
+          const loser: PlayerId = after.winner === "P1" ? "P2" : "P1";
+          lines.push(
+            line(
+              after.winner,
+              "★",
+              t("replay.rolls.winner", {
+                player: names[after.winner],
+                high: sumOf(after.dice[after.winner]!),
+                low: sumOf(after.dice[loser]!),
+              }),
+            ),
+          );
+        } else if (completes && after.tie) {
+          lines.push(line(null, "=", t("draftPrep.tie", { value: sumOf(after.dice.P1!) })));
+        }
+        break;
+      }
+      case "chooseRight":
+        lines.push(
+          line(
+            event.player,
+            "◆",
+            t("replay.rolls.keptRight", {
+              player: names[event.player],
+              right: t(event.right === "draft" ? "draftPrep.rightDraft" : "draftPrep.rightField"),
+            }),
+          ),
+        );
+        break;
+      case "chooseDraftSide":
+        lines.push(
+          choice(event.player, t(event.side === "first" ? "draftPrep.sideFirst" : "draftPrep.sideLast")),
+        );
+        break;
+      case "chooseFieldSide":
+        lines.push(
+          choice(
+            event.player,
+            t(event.side === "placeFirst" ? "draftPrep.placeFirst" : "draftPrep.chooseRule"),
+          ),
+        );
+        break;
+      case "chooseRule":
+        lines.push(
+          choice(event.player, t(`ruleDeclarations.${ruleDeclarationKey(event.ruleId)}.name`)),
+        );
+        break;
+    }
+  });
+  return lines;
+}
 
 /** The readable lines of one revision: its public events, or its draft step. */
 export function chronicleLines(
@@ -39,11 +147,11 @@ export function chronicleLines(
 ): ChronicleLine[] {
   const action = metadata.timeline.find((entry) => entry.revision === moment.revision);
   const actor = action?.actorSeat ?? null;
+  const names = {
+    P1: metadata.participants.find((p) => p.seat === "P1")?.displayName ?? "P1",
+    P2: metadata.participants.find((p) => p.seat === "P2")?.displayName ?? "P2",
+  };
   if (moment.segment === "draft" && metadata.draft) {
-    const names = {
-      P1: metadata.participants.find((p) => p.seat === "P1")?.displayName ?? "P1",
-      P2: metadata.participants.find((p) => p.seat === "P2")?.displayName ?? "P2",
-    };
     const view = replayDraftView(metadata.draft, moment.revision);
     const steps = view.steps.filter((item) => item.revision === moment.revision);
     if (steps.length)
@@ -54,31 +162,56 @@ export function chronicleLines(
         glyph: step.kind === "pick" ? "✓" : "⊘",
         text: describeReplayDraftStep(step, names, t, language),
       }));
-    const roll = metadata.draft.events.find(
-      (event) => event.revision === moment.revision && event.type === "roll",
-    );
-    if (roll && roll.type === "roll")
-      return [
-        {
-          revision: moment.revision,
-          index,
-          seat: roll.player,
-          glyph: "⚄",
-          text: `${names[roll.player]} · ${roll.dice.join(" + ")} = ${roll.dice.reduce((a, b) => a + b, 0)}`,
-        },
-      ];
-    return [];
+    return draftPreparationLines(moment, index, metadata.draft.events, names, t);
   }
   const events = moment.events as ProjectedGameEvent[];
   return events
     .filter((event) => shouldDisplayEvent(event, events))
     .filter((event) => event.type !== "turnStarted" && event.type !== "roundStarted")
+    // The initiative roll reads as its own dice lines below, not as requests and raw rolls.
+    .filter(
+      (event) =>
+        event.type !== "initiativeRollRequested" &&
+        (event.type !== "rollResolved" || event.rollKind !== "initiativeRoll"),
+    )
     // Combat rolls show as dice on their attack line.
     .filter(
       (event) =>
         event.type !== "rollResolved" || !/_(attacker|defender)Roll$/.test(String(event.rollKind)),
     )
     .flatMap((event): ChronicleLine[] => {
+      if (event.type === "initiativeRolled") {
+        const lines: ChronicleLine[] = [rollLine(moment.revision, index, event.player, event.dice, names, t)];
+        // A tie asks P1 to roll again in the same step.
+        const again = events.some(
+          (other) => other.type === "initiativeRollRequested" && other.player === "P1",
+        );
+        if (event.player === "P2" && again)
+          lines.push({
+            revision: moment.revision,
+            index,
+            seat: null,
+            glyph: "=",
+            text: t("draftPrep.tie", { value: event.sum }),
+          });
+        return lines;
+      }
+      if (event.type === "initiativeResolved") {
+        const high = Math.max(event.P1sum, event.P2sum);
+        const low = Math.min(event.P1sum, event.P2sum);
+        return [
+          {
+            revision: moment.revision,
+            index,
+            seat: event.winner,
+            glyph: "★",
+            text: `${t("replay.rolls.winner", { player: names[event.winner], high, low })} · ${t(
+              "draftPrep.settledPlacement",
+              { player: names[event.winner] },
+            )}`,
+          },
+        ];
+      }
       if (event.type === "attackResolved") {
         return [
           {
@@ -200,6 +333,18 @@ export function ReplayChronicle({
                       </span>
                       <span className="replay-chronicle__text">
                         {line.text}
+                        {line.roll && (
+                          <span className="replay-chronicle__dice">
+                            {line.roll.dice.map((value, d) => (
+                              <Die
+                                key={`r${d}`}
+                                value={value}
+                                dice={dice[line.roll!.seat]}
+                                className="replay-chronicle__die"
+                              />
+                            ))}
+                          </span>
+                        )}
                         {line.attack && (
                           <span className="replay-chronicle__dice">
                             {line.attack.attacker.map((value, d) => (

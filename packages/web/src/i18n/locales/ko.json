@@ -3602,6 +3602,12 @@
       "hideOrder": "순서 숨기기",
       "fallen": "전투 불능"
     },
+    "rolls": {
+      "rolled": "{{player}}의 주사위 {{sum}}",
+      "winner": "{{player}} 굴림 승리 {{high}}:{{low}}",
+      "keptRight": "{{player}}이(가) 권리를 가짐: {{right}}",
+      "choice": "{{player}}의 선택: {{choice}}"
+    },
     "unavailable": "이 경기는 다시 보기를 사용할 수 없습니다.",
     "integrityError": "이 다시 보기를 검증할 수 없습니다. 요청한 보드를 사용할 수 없습니다.",
     "authenticationRequired": "이 다시 보기를 보려면 로그인하세요.",

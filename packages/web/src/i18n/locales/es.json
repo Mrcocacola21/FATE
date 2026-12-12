@@ -3602,6 +3602,12 @@
       "hideOrder": "Ocultar orden",
       "fallen": "caído"
     },
+    "rolls": {
+      "rolled": "{{player}} saca {{sum}}",
+      "winner": "{{player}} gana la tirada {{high}}:{{low}}",
+      "keptRight": "{{player}} se queda el derecho: {{right}}",
+      "choice": "{{player}} elige: {{choice}}"
+    },
     "unavailable": "La repetición no está disponible para esta partida.",
     "integrityError": "No se pudo verificar esta repetición. El tablero solicitado no está disponible.",
     "authenticationRequired": "Inicia sesión para ver esta repetición.",

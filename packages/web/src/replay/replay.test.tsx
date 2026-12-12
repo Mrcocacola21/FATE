@@ -397,6 +397,7 @@ test("draft view numbers steps, groups ban rounds and hides later picks from the
   assert.equal(view.picks.P2.trickster, undefined);
   assert.deepEqual(view.privileges, {
     rolls: { P1: 9, P2: 6 },
+    winner: "P1",
     firstPicker: "P1",
     placementFirst: "P1",
     ruleId: "normal_rule",
@@ -434,11 +435,141 @@ test("battle revisions show the board; the draft stays in the chronicle and a se
   const lines = renderer!.root.findAll(
     (node) => node.type === "button" && String(node.props.className).includes("replay-chronicle__line"),
   );
-  // Two initiative rolls and six numbered steps, the skipped ban included.
-  assert.equal(lines.length, 8);
-  await act(async () => lines[2].props.onClick());
+  // Two initiative rolls, who won them, four privilege choices and six numbered steps.
+  assert.equal(lines.length, 13);
+  await act(async () => lines[7].props.onClick());
   assert(location.endsWith("revision=9"));
   assert(renderer!.root.findByProps({ "data-testid": "replay-draft-table" }));
+});
+
+const chronicleTexts = () =>
+  renderer!.root
+    .findAll((node) => node.type === "span" && node.props.className === "replay-chronicle__text")
+    .map((node) => node.children.filter((child) => typeof child === "string").join(""));
+const dieValues = (root: import("react-test-renderer").ReactTestInstance) =>
+  root
+    .findAll((node) => String(node.props.className ?? "").includes("die") && typeof node.props.value === "number")
+    .map((die) => die.props.value as number);
+
+test("draft privilege roll: both rolls, who won and the rights come before the first ban", async () => {
+  draftReplayApi();
+  await mount("/matches/replay-one/replay?revision=5");
+  const strip = renderer!.root.findByProps({ "data-testid": "replay-draft-dice" });
+  assert.deepEqual(dieValues(strip), [4, 5, 2, 4]);
+  assert.equal(strip.props["data-winner"], "P1");
+  const lines = chronicleTexts();
+  const ban = lines.indexOf(translate("replay.draft.banned", { player: "Historical P1", hero: getHeroDisplayName("sans", "sans", "en") }));
+  assert.deepEqual(lines.slice(0, ban), [
+    translate("replay.rolls.rolled", { player: "Historical P1", sum: 9 }),
+    translate("replay.rolls.rolled", { player: "Historical P2", sum: 6 }),
+    translate("replay.rolls.winner", { player: "Historical P1", high: 9, low: 6 }),
+    translate("replay.rolls.keptRight", { player: "Historical P1", right: translate("draftPrep.rightDraft") }),
+    translate("replay.rolls.choice", { player: "Historical P1", choice: translate("draftPrep.sideFirst") }),
+    translate("replay.rolls.choice", { player: "Historical P2", choice: translate("draftPrep.chooseRule") }),
+    translate("replay.rolls.choice", { player: "Historical P2", choice: translate("ruleDeclarations.normalRule.name") }),
+  ]);
+  // The current lines are the second roll and the verdict it settled, at revision 5.
+  const current = renderer!.root.findAll(
+    (node) => node.type === "button" && node.props["data-current"] === "true",
+  );
+  assert.equal(current.length, 2);
+  assert.equal(current[1].props["data-seat"], "P1");
+  assert(JSON.stringify(renderer!.toJSON()).includes(translate("replay.rolls.winner", { player: "Historical P1", high: 9, low: 6 })));
+  assert.deepEqual(dieValues(renderer!.root.findByProps({ className: "replay-chronicle" })).slice(0, 4), [4, 5, 2, 4]);
+});
+
+test("draft roll view: a tie shows as its own pair, and a re-roll starts a new one", () => {
+  const tied: ReplayDraftEvent[] = [
+    { revision: 4, type: "roll", player: "P1", dice: [3, 3] },
+    { revision: 5, type: "roll", player: "P2", dice: [4, 2] },
+    { revision: 6, type: "roll", player: "P1", dice: [6, 5] },
+    { revision: 7, type: "roll", player: "P2", dice: [1, 1] },
+  ];
+  const draft = { legacy: false, startRevision: 3, events: tied };
+  assert.deepEqual(replayDraftView(draft, 5).opening, { dice: { P1: [3, 3], P2: [4, 2] }, winner: null, tie: true });
+  assert.equal(replayDraftView(draft, 5).privileges, null);
+  assert.deepEqual(replayDraftView(draft, 6).opening, { dice: { P1: [6, 5], P2: null }, winner: null, tie: false });
+  assert.deepEqual(replayDraftView(draft, 7).privileges?.rolls, { P1: 11, P2: 2 });
+});
+
+/** Standard/Classic: startGame asks P1, then each roll is its own revision; a tie re-asks P1. */
+function initiativeReplayApi(tie: boolean) {
+  const rolled = (revision: number, player: "P1" | "P2", dice: number[], index = 0) => ({
+    type: "initiativeRolled", eventId: `${revision}:${index}`, player, dice, sum: dice[0] + dice[1],
+  });
+  const asked = (revision: number, player: "P1" | "P2", index: number) => ({
+    type: "initiativeRollRequested", eventId: `${revision}:${index}`, rollId: `r${revision}`, player,
+  });
+  const revisions = [
+    { revision: 1, events: [asked(1, "P1", 0)] },
+    {
+      revision: 2,
+      events: [
+        { type: "rollResolved", eventId: "2:0", rollId: "r1", rollKind: "initiativeRoll", rollerPlayerId: "P1", dice: [2, 4], total: 6 },
+        rolled(2, "P1", [2, 4], 1),
+        asked(2, "P2", 2),
+      ],
+    },
+    tie
+      ? { revision: 3, events: [rolled(3, "P2", [3, 3]), asked(3, "P1", 1)] }
+      : {
+          revision: 3,
+          events: [
+            rolled(3, "P2", [1, 1]),
+            { type: "initiativeResolved", eventId: "3:1", winner: "P1", P1sum: 6, P2sum: 2 },
+            { type: "placementStarted", eventId: "3:2", placementFirstPlayer: "P1" },
+          ],
+        },
+    { revision: 4, events: [{ type: "battleStarted", eventId: "4:0", startingUnitId: "a", startingPlayer: "P1" }] },
+  ];
+  replayApi.getMetadata = async () => ({
+    ...metadata,
+    gameMode: "standard",
+    timeline: [1, 2, 3, 4].map((revision) => ({ ...metadata.timeline[0], revision })),
+  });
+  replayApi.getEvents = async () => ({ matchId: metadata.matchId, units: [], revisions: revisions as never });
+}
+
+test("battle initiative: both rolls over the board, who goes first, in the chronicle with names", async () => {
+  initiativeReplayApi(false);
+  // Seeks, as a jump: a step forward would also play the events as effects.
+  const seek = (revision: number) =>
+    act(async () => navigate(`/matches/replay-one/replay?revision=${revision}`));
+  await mount("/matches/replay-one/replay?revision=1");
+  assert.equal(renderer!.root.findAllByProps({ "data-testid": "replay-initiative-dice" }).length, 0);
+  await seek(2);
+  let strip = renderer!.root.findByProps({ "data-testid": "replay-initiative-dice" });
+  assert.deepEqual(dieValues(strip), [2, 4]);
+  await seek(3);
+  strip = renderer!.root.findByProps({ "data-testid": "replay-initiative-dice" });
+  assert.deepEqual(dieValues(strip), [2, 4, 1, 1]);
+  assert.equal(strip.props["data-winner"], "P1");
+  assert(JSON.stringify(strip.findByProps({ "data-testid": "replay-initiative-dice-verdict" }).children).includes(
+    translate("replay.rolls.winner", { player: "Historical P1", high: 6, low: 2 }),
+  ));
+  const lines = chronicleTexts();
+  assert.deepEqual(lines.slice(0, 3), [
+    translate("replay.rolls.rolled", { player: "Historical P1", sum: 6 }),
+    translate("replay.rolls.rolled", { player: "Historical P2", sum: 2 }),
+    `${translate("replay.rolls.winner", { player: "Historical P1", high: 6, low: 2 })} · ${translate(
+      "draftPrep.settledPlacement",
+      { player: "Historical P1" },
+    )}`,
+  ]);
+  // Neither the roll requests nor the raw roll result repeat the dice as extra lines.
+  assert(!lines.some((line) => /Initiative roll requested|rolled Initiative roll/.test(line)));
+  // Once the battle begins the roll is history: the board stands alone.
+  await seek(4);
+  assert.equal(renderer!.root.findAllByProps({ "data-testid": "replay-initiative-dice" }).length, 0);
+});
+
+test("battle initiative: a tie is shown and P1 rolls again", async () => {
+  initiativeReplayApi(true);
+  await mount("/matches/replay-one/replay?revision=3");
+  const strip = renderer!.root.findByProps({ "data-testid": "replay-initiative-dice" });
+  assert.deepEqual(dieValues(strip), [2, 4, 3, 3]);
+  assert.equal(strip.props["data-winner"], undefined);
+  assert(chronicleTexts().includes(translate("draftPrep.tie", { value: 6 })));
 });
 test("metadata decoder accepts the draft timeline and older servers without it", () => {
   const raw = JSON.parse(JSON.stringify(draftMetadata));

@@ -3602,6 +3602,12 @@
       "hideOrder": "順番を隠す",
       "fallen": "戦闘不能"
     },
+    "rolls": {
+      "rolled": "{{player}} の出目は {{sum}}",
+      "winner": "{{player}} がダイスに勝利 {{high}}:{{low}}",
+      "keptRight": "{{player}} が権利を保持：{{right}}",
+      "choice": "{{player}} の選択：{{choice}}"
+    },
     "unavailable": "この試合のリプレイは利用できません。",
     "integrityError": "このリプレイを検証できませんでした。要求したボードは利用できません。",
     "authenticationRequired": "このリプレイを見るにはログインしてください。",

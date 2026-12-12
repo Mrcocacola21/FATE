@@ -3602,6 +3602,12 @@
       "hideOrder": "Reihenfolge ausblenden",
       "fallen": "gefallen"
     },
+    "rolls": {
+      "rolled": "{{player}} würfelt {{sum}}",
+      "winner": "{{player}} gewinnt den Wurf {{high}}:{{low}}",
+      "keptRight": "{{player}} behält das Recht: {{right}}",
+      "choice": "{{player}} wählt: {{choice}}"
+    },
     "unavailable": "Für diese Partie ist keine Wiederholung verfügbar.",
     "integrityError": "Diese Wiederholung konnte nicht verifiziert werden. Das angeforderte Brett ist nicht verfügbar.",
     "authenticationRequired": "Melde dich an, um diese Wiederholung anzusehen.",

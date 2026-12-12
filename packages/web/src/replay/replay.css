@@ -598,6 +598,35 @@
   font-size: 24px;
   font-weight: 700;
 }
+/* The verdict sits between the two sides; the winner's total is underlined in their colour. */
+.replay-draft-dice__side[data-seat="P1"] {
+  order: 0;
+}
+.replay-draft-dice__verdict {
+  order: 1;
+  align-self: center;
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+.replay-draft-dice__side[data-seat="P2"] {
+  order: 2;
+}
+.replay-draft-dice__side[data-won="true"] .replay-draft-dice__sum {
+  text-decoration: underline 3px;
+  text-underline-offset: 5px;
+}
+.replay-draft-dice__side[data-seat="P1"][data-won="true"] .replay-draft-dice__sum {
+  color: rgb(var(--fate-p1));
+}
+.replay-draft-dice__side[data-seat="P2"][data-won="true"] .replay-draft-dice__sum {
+  color: rgb(var(--fate-p2));
+}
+.replay-stage-column > .replay-draft-dice {
+  flex: none;
+  margin: 0;
+  padding: 6px 12px;
+}
 
 /* Narrow screens: the chronicle goes under the board and the page scrolls. */
 @media (max-width: 900px) {
