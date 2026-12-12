@@ -43,13 +43,17 @@ import "./ui/legal-links.css";
 import "./pages/pricing.css";
 import "./matches/history.css";
 import "./ui/effects.css";
+import "./ui/cursors.css";
 import { getLanguage, loadLocale, updateDocumentLanguage } from "./i18n";
 import { getEffectsLevel } from "./ui/effects";
+import { installEmptyClickDust } from "./ui/emptyClickDust";
 import { BrowserRouter } from "react-router";
 
 updateDocumentLanguage();
 // Marks <html data-effects> before the first paint, so the styles follow the setting at once.
 getEffectsLevel();
+// Ember dust and a parchment whisper on a mouse click in empty page space.
+installEmptyClickDust();
 
 // A language other than Ukrainian or English is fetched first, so the first page is in it.
 void loadLocale(getLanguage()).finally(() =>

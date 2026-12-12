@@ -33,7 +33,7 @@
 }
 .figure-utilities summary {
   list-style: none;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .figure-utilities summary::-webkit-details-marker {
   display: none;

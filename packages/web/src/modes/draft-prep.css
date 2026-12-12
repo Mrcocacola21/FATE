@@ -217,7 +217,7 @@ html[dir="rtl"] .draft-prep__vs {
   box-shadow: 0 0 22px -14px rgb(var(--fate-warm));
 }
 .draft-prep__option:disabled {
-  cursor: not-allowed;
+  cursor: var(--fate-cursor-not-allowed, not-allowed);
   opacity: 0.55;
 }
 .draft-prep__option:focus-visible,

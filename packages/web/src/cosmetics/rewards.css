@@ -607,7 +607,7 @@
   color: rgb(var(--fate-warm) / 0.22);
   font-size: 0.95rem;
   line-height: 1;
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
   transition: color var(--fate-panel) var(--fate-ease);
 }
 .rules-book__margin-rune:hover,

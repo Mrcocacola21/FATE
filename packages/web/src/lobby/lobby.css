@@ -315,7 +315,7 @@ html[dir="rtl"] .lobby-code__go svg {
 .lobby-arena__seat[data-open] {
   border: 1px dashed rgb(var(--fate-warm) / 0.6);
   background: rgb(var(--fate-warm) / 0.06);
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   transition: background var(--fate-micro);
 }
 .lobby-arena__seat[data-open]:hover {

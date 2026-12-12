@@ -54,7 +54,7 @@
   width: 100%;
   height: 100%;
   border-radius: 53px 53px 6px 6px;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   transition: filter var(--fate-micro, 120ms);
 }
 .profile-hero__avatar-button:hover {
@@ -121,7 +121,7 @@
 }
 .profile-rank-card {
   position: relative;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   transition:
     border-color var(--fate-micro),
     box-shadow var(--fate-micro);
@@ -137,7 +137,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   text-align: start;
 }
 .profile-rank-card__select:focus-visible {

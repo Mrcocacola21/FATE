@@ -110,7 +110,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #f6dfc0;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   transition:
     height var(--fate-micro, 150ms) ease,
     background-color var(--fate-panel, 240ms) ease;

@@ -48,7 +48,7 @@
 }
 .fit-pages__turn:disabled {
   opacity: 0.35;
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
 }
 .fit-pages__turn:focus-visible {
   outline: 2px solid rgb(var(--fate-warm));
