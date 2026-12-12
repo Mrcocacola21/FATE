@@ -1,0 +1,128 @@
+/* Vellum: the skin every leaf of the book is made of, and the cards, plates and buttons printed
+   on it. Two seamless tiles (scripts/generate-paper-texture.mjs) hold the lit relief of the
+   skin, its shade and its highlights, as alpha; a layer of them lies over a surface's own
+   colour and under its content. It is a still image, so it costs nothing per frame, and it
+   rides along with copies of a page when the book turns or pulls back. The sidebar is the
+   binding, not a leaf, and stays smooth. */
+:root {
+  --paper: url("../assets/paper/vellum-shade.webp"), url("../assets/paper/vellum-light.webp");
+  --paper-size: 384px;
+  /* How much of the relief shows: on the leaf, on what lies on it, on its buttons. */
+  --paper-leaf: 0.67;
+  --paper-surface: 0.58;
+  --paper-button: 0.8;
+  --paper-rim: rgb(110 75 40 / 0.22);
+}
+html.dark {
+  --paper-leaf: 0.58;
+  --paper-surface: 0.71;
+  --paper-button: 0.67;
+  --paper-rim: rgb(0 0 0 / 0.55);
+}
+
+/* The leaf: the skin runs to its very edge, the gilded frame just inside it, and the edge
+   itself is a touch darker and worn, so a page pulled back reads as one sheet. */
+.grimoire-sheet__decor::before,
+.grimoire-sheet__decor::after,
+.page-turn__chapter::before,
+.auth-book__page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.grimoire-sheet__decor::before,
+.page-turn__chapter::before,
+.auth-book__page::after {
+  background-image: var(--paper);
+  background-size: var(--paper-size);
+  opacity: var(--paper-leaf);
+}
+.grimoire-sheet__decor::after {
+  box-shadow:
+    inset 0 0 0 1px var(--paper-rim),
+    inset 0 0 18px var(--paper-rim);
+}
+
+/* What lies on a leaf, and the rulebook's pages: the skin goes in between the surface's own
+   colour and its content. Position and isolation have no weight (:where), so a surface that
+   is placed (absolute, sticky) keeps its place. */
+:where(
+  .grimoire-sheet .competitive-hub,
+  .grimoire-sheet .panel-card,
+  .grimoire-sheet .segment-tabs,
+  .grimoire-sheet .segment-tabs > button,
+  .grimoire-sheet .lobby-code,
+  .grimoire-sheet .lobby-notice,
+  .grimoire-sheet .figure-loadout-slot,
+  .grimoire-sheet .figure-hero-card,
+  .grimoire-sheet .regalia-mirror,
+  .grimoire-sheet .regalia-card,
+  .grimoire-sheet .achievements-cat,
+  .grimoire-sheet .btn:not(.btn-ghost),
+  .rules-book__leaf-right,
+  .rules-book__cover-back,
+  .rules-book__turning-back,
+  .rules-book__turning-front
+) {
+  position: relative;
+  isolation: isolate;
+}
+.grimoire-sheet
+  :is(
+    .competitive-hub,
+    .panel-card,
+    .segment-tabs,
+    .segment-tabs > button,
+    .lobby-code,
+    .lobby-notice,
+    .figure-loadout-slot,
+    .figure-hero-card,
+    .regalia-mirror,
+    .regalia-card,
+    .achievements-cat,
+    .btn:not(.btn-ghost)
+  )::before,
+.rules-book__leaf-right::before,
+.rules-book__cover-back::before,
+.rules-book__turning-back::before,
+.rules-book__turning-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--paper);
+  background-size: var(--paper-size);
+  opacity: var(--paper-surface);
+}
+.rules-book__leaf-right::before,
+.rules-book__cover-back::before,
+.rules-book__turning-back::before,
+.rules-book__turning-front::before {
+  opacity: var(--paper-leaf);
+}
+.grimoire-sheet :is(.segment-tabs > button, .btn:not(.btn-ghost))::before {
+  opacity: var(--paper-button);
+}
+/* The wax-red button is pressed deepest, like a seal. */
+.grimoire-sheet .btn-primary::before {
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  .grimoire-sheet__decor::before,
+  .page-turn__chapter::before,
+  .auth-book__page::after,
+  .grimoire-sheet :is(.competitive-hub, .panel-card, .segment-tabs, .segment-tabs > button)::before,
+  .grimoire-sheet :is(.lobby-code, .lobby-notice, .figure-loadout-slot, .figure-hero-card)::before,
+  .grimoire-sheet :is(.regalia-mirror, .regalia-card, .achievements-cat, .btn)::before,
+  .rules-book__leaf-right::before,
+  .rules-book__cover-back::before,
+  .rules-book__turning-back::before,
+  .rules-book__turning-front::before {
+    display: none;
+  }
+}
