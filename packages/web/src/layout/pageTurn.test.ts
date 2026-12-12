@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  MAX_BUNDLE,
   PAGE_TURN_MS,
+  bundleBetween,
+  bundleEdge,
   foldAt,
   foldPolygon,
   liftedCorner,
   mirrorMatrix,
   riffleBetween,
   turnDirection,
-  turnSchedule,
+  turnDuration,
 } from "./pageTurn";
 
 const W = 800;
@@ -68,12 +71,20 @@ test("a jump riffles through the sections in between, at most three, nearest the
   assert.deepEqual(riffleBetween(-1, 4), []);
 });
 
-test("a riffle staggers shorter sheets and still ends within a second", () => {
-  assert.deepEqual(turnSchedule(1), { duration: PAGE_TURN_MS, stagger: 0, total: PAGE_TURN_MS });
-  const riffle = turnSchedule(4);
-  assert.ok(riffle.duration < PAGE_TURN_MS && riffle.stagger > 0);
-  assert.equal(riffle.total, riffle.duration + 3 * riffle.stagger);
-  assert.ok(riffle.total < 1000);
+test("a jump takes the sections between as a bundle inside one leaf, a little slower", () => {
+  assert.equal(bundleBetween(0, 1), 0);
+  assert.equal(bundleBetween(0, 3), 2);
+  assert.equal(bundleBetween(8, 1), MAX_BUNDLE);
+  assert.equal(bundleBetween(-1, 9), 0);
+  assert.equal(turnDuration(0), PAGE_TURN_MS);
+  assert.ok(turnDuration(2) > PAGE_TURN_MS && turnDuration(MAX_BUNDLE) < 1000);
+});
+
+test("the bundle shows in the leaf's edge, one line of page edge for each page in it", () => {
+  const lines = (bundle: number) => bundleEdge(bundle).split(/,(?![^(]*\))/).length;
+  assert.equal(lines(3) - lines(0), 6);
+  assert.match(bundleEdge(0), /^inset 0 0 0 1px /);
+  assert.match(bundleEdge(2), /^inset 0 0 0 1.5px .*, inset 0 0 0 8px rgb\(0 0 0/);
 });
 
 test("a dog-eared leaf starts its turn from the ear and lies back into it", () => {

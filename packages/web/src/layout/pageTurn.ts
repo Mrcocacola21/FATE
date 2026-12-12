@@ -33,9 +33,20 @@ export const PAGE_TURN_MS = 520;
  * Stacking of the turn's layers: above the sidebar (30) and below the floating mini-chat,
  * notifications and rules (60), so those stay on top of the book while a page turns.
  */
-const Z = { under: 1, landing: 35, live: 45, top: 50 } as const;
-/** At most this many in-between sections riffle past, so a long jump stays short. */
+const Z = { under: 1, live: 45, top: 50 } as const;
+/** At most this many in-between sections are named for a jump (the book's sections test). */
 export const MAX_RIFFLE = 3;
+/** The thickest bundle a jump takes: this many pages under the main leaf. */
+export const MAX_BUNDLE = 6;
+
+/**
+ * How many pages a jump from `from` to `to` takes under the main leaf: one for every section
+ * skipped, up to MAX_BUNDLE. They turn inside the main leaf as one, and only its edge shows them.
+ */
+export function bundleBetween(from: number, to: number): number {
+  if (from < 0 || to < 0) return 0;
+  return Math.min(MAX_BUNDLE, Math.max(0, Math.abs(to - from) - 1));
+}
 
 /** Sections between `from` and `to` in the order they turn, nearest the destination last. */
 export function riffleBetween(from: number, to: number): number[] {
@@ -46,12 +57,38 @@ export function riffleBetween(from: number, to: number): number[] {
   return between.slice(-MAX_RIFFLE);
 }
 
-/** One sheet takes the whole time; a riffle shortens each sheet and staggers them. */
-export function turnSchedule(sheets: number) {
-  if (sheets <= 1) return { duration: PAGE_TURN_MS, stagger: 0, total: PAGE_TURN_MS };
-  const duration = Math.round(PAGE_TURN_MS * 0.75);
-  const stagger = Math.round(PAGE_TURN_MS * 0.24);
-  return { duration, stagger, total: duration + stagger * (sheets - 1) };
+/**
+ * How long a turn runs. A jump takes a bundle of pages by the corner inside one main leaf, so
+ * it turns as one leaf, a little slower the thicker the bundle, as a heavier handful would.
+ */
+export function turnDuration(bundle: number): number {
+  return Math.round(PAGE_TURN_MS * (1 + 0.08 * Math.min(MAX_BUNDLE, Math.max(0, bundle))));
+}
+
+/**
+ * The flap's edges for a leaf with `bundle` pages inside it: the leaf's own gilt edge and, for
+ * each page in the bundle, a thin line of page edge, so the turning leaf shows its thickness.
+ */
+/** How wide each page of a bundle shows in the turning leaf's edge, in pixels. */
+export const BUNDLE_PAGE = 4;
+
+export function bundleEdge(bundle: number): string {
+  const lines: string[] = [];
+  // Each page is a gilt line with a dark gap after it, wide enough to tell the pages apart.
+  for (let index = 0; index < bundle; index += 1) {
+    lines.push(
+      `inset 0 0 0 ${index * BUNDLE_PAGE + 1.5}px rgb(var(--fate-warm) / ${0.6 - index * 0.05})`,
+    );
+    lines.push(`inset 0 0 0 ${(index + 1) * BUNDLE_PAGE}px rgb(0 0 0 / 0.6)`);
+  }
+  const depth = bundle * BUNDLE_PAGE;
+  lines.push(
+    `inset 0 0 0 ${depth + 1}px rgb(var(--fate-warm) / 0.45)`,
+    `inset 0 0 0 ${depth + 13}px transparent`,
+    `inset 0 0 0 ${depth + 14}px rgb(var(--fate-warm) / 0.35)`,
+    "inset 0 0 80px rgb(var(--fate-arcane) / 0.3)",
+  );
+  return lines.join(", ");
 }
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -210,61 +247,6 @@ function layer(className: string, css: Partial<CSSStyleDeclaration> = {}) {
   return element;
 }
 
-const CORNER =
-  '<path d="M2 42V10a8 8 0 0 1 8-8h32"/><path d="M9 34V17a8 8 0 0 1 8-8h17" opacity=".55"/>' +
-  '<circle cx="10" cy="10" r="2.8"/><path d="M20 2v4M2 20h4"/>';
-
-/**
- * A section not opened yet has no page to show, so the riffle shows its chapter opening: the
- * grimoire leaf with its frame and running head, the chapter and title in the middle and a
- * faint seal behind them, like the first page of a chapter in the book.
- */
-function chapterSheet(section: TurnSection) {
-  const sheet = layer("grimoire-sheet page-turn__sheet page-turn__chapter");
-  const decor = layer("grimoire-sheet__decor");
-  decor.append(
-    layer("grimoire-sheet__gutter"),
-    layer("grimoire-sheet__frame"),
-    ...["tl", "tr", "bl", "br"].map((corner) => {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("class", `grimoire-sheet__corner grimoire-sheet__corner--${corner}`);
-      svg.setAttribute("viewBox", "0 0 44 44");
-      svg.innerHTML = CORNER;
-      return svg;
-    }),
-    layer("grimoire-sheet__ribbon"),
-  );
-  const text = (className: string, value: string) => {
-    const element = document.createElement("p");
-    element.className = className;
-    element.textContent = value;
-    return element;
-  };
-  if (section.chapter)
-    decor.append(text("grimoire-sheet__head", `${section.chapter} · ${section.title}`));
-  const body = layer("page-turn__chapter-body");
-  if (section.chapter) body.append(text("page-turn__chapter-number", section.chapter));
-  body.append(text("page-turn__title", section.title), layer("page-turn__chapter-ornament"));
-  sheet.append(decor, layer("page-turn__seal"), body);
-  sheet.setAttribute("aria-hidden", "true");
-  return sheet;
-}
-
-/** The sheet for a section skipped over, and how far its top sits from the frame's top. */
-function sectionSheet(section: TurnSection, top: number, width: number): [HTMLElement, number] {
-  if (!section.page) return [chapterSheet(section), 0];
-  const copy = section.page.cloneNode(true) as HTMLElement;
-  Object.assign(copy.style, {
-    position: "absolute",
-    top: `${top}px`,
-    left: "0px",
-    width: `${width}px`,
-    margin: "0",
-  });
-  copy.classList.add("page-turn__sheet");
-  return [copy, -top];
-}
-
 interface Leaf {
   pose(progress: number): void;
 }
@@ -283,8 +265,8 @@ function leafCorner(main: HTMLElement, rect: DOMRect): LeafCorner {
 
 /**
  * Plays the turn over the freshly rendered page and returns a function that ends it at once.
- * Forward peels the old page off the new one, with the sections in between riffling after it;
- * backward lays those sections and then the new page back over the old one.
+ * Forward peels the old page off the new one, backward lays the new page back over the old one;
+ * on a jump the sections in between turn inside that one leaf, which shows them in its edge.
  */
 export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => void {
   const direction = turnDirection(snapshot.from, snapshot.to);
@@ -306,10 +288,17 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   };
 
   /** One turning sheet: the sheet (or the live page), its flap and the shadow it throws. */
-  const leaf = (z: number, turning: HTMLElement, offsetY: number, own = true): Leaf => {
+  const leaf = (
+    z: number,
+    turning: HTMLElement,
+    offsetY: number,
+    bundle: number,
+    own = true,
+  ): Leaf => {
     const holder = frame(z);
     const shadow = layer("page-turn__shadow", { width: "120px", height: `${reach}px` });
     const flap = layer("page-turn__flap", { width: `${width}px`, height: `${height}px` });
+    if (bundle > 0) flap.style.boxShadow = bundleEdge(bundle);
     const gloss = layer("page-turn__gloss", { width: "160px", height: `${reach}px` });
     flap.append(gloss);
     if (own) holder.append(turning);
@@ -351,9 +340,6 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     margin: "0",
   });
   old.classList.add("page-turn__sheet");
-  const between = riffleBetween(snapshot.from, snapshot.to).map((index) =>
-    sectionSheet(snapshot.sections[index] ?? { title: "" }, rect.top, width),
-  );
   const saved = {
     position: main.style.position,
     zIndex: main.style.zIndex,
@@ -361,47 +347,40 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     background: main.style.background,
     minHeight: main.style.minHeight,
   };
-  const leaves: Leaf[] = [];
+  const bundle = bundleBetween(snapshot.from, snapshot.to);
+  let turning: Leaf;
   if (direction === "forward") {
-    // Top to bottom: the old page, then each skipped section; the new page waits in place.
-    leaves.push(leaf(Z.top + between.length, old, -snapshot.rect.top));
-    between.forEach(([sheet, offsetY], index) =>
-      leaves.push(leaf(Z.top - 1 + between.length - index, sheet, offsetY)),
-    );
+    // The old page turns away, with the sections between inside it; the new page waits in place.
+    turning = leaf(Z.top, old, -snapshot.rect.top, bundle);
   } else {
-    // The old page waits underneath; the skipped sections land on it one by one and the live
-    // page lands last, on a solid sheet of paper so nothing shows through it.
+    // The old page waits underneath and the live page, with the sections between inside it,
+    // lands on it, on a solid sheet of paper so nothing shows through it.
     frame(Z.under).append(old);
-    between.forEach(([sheet, offsetY], index) =>
-      leaves.push(leaf(Z.landing + index, sheet, offsetY)),
-    );
-    main.classList.add("page-turn__live");
     Object.assign(main.style, {
       position: "relative",
       zIndex: String(Z.live),
       background: "rgb(var(--fate-bg))",
       minHeight: "100dvh",
     });
-    leaves.push(leaf(Z.top, main, -rect.top, false));
+    turning = leaf(Z.top, main, -rect.top, bundle, false);
   }
   document.body.append(...frames);
   document.documentElement.dataset.pageTurning = "";
 
-  const schedule = turnSchedule(leaves.length);
+  const total = turnDuration(bundle);
   const [from, to] = direction === "forward" ? [0, 1] : [1, 0];
-  const poseAll = (elapsed: number) =>
-    leaves.forEach((sheet, index) => {
-      const t = Math.min(1, Math.max(0, (elapsed - index * schedule.stagger) / schedule.duration));
-      sheet.pose(from + (to - from) * t);
-    });
+  const poseAt = (elapsed: number) =>
+    turning.pose(from + (to - from) * Math.min(1, Math.max(0, elapsed / total)));
 
-  // Each sheet rustles as it lifts, so a riffle past three sections sounds like three pages.
-  const rustles = leaves.map((_, index) => scheduleUiSfx("pageTurn", index * schedule.stagger));
+  // The leaf rustles as it lifts; a bundle rustles a few times over, like a handful of pages.
+  const rustles = Array.from({ length: Math.min(1 + bundle, 4) }, (_, index) =>
+    scheduleUiSfx("pageTurn", index * 45),
+  );
 
   let raf = 0;
   let done = false;
   // Hidden tabs pause animation frames; the timer still clears the layers off the new page.
-  const fallback = window.setTimeout(() => finish(), schedule.total + 250);
+  const fallback = window.setTimeout(() => finish(), total + 250);
   const finish = () => {
     if (done) return;
     done = true;
@@ -409,16 +388,15 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     window.clearTimeout(fallback);
     rustles.forEach((cancel) => cancel());
     frames.forEach((holder) => holder.remove());
-    main.classList.remove("page-turn__live");
     Object.assign(main.style, saved);
     delete document.documentElement.dataset.pageTurning;
   };
   const started = performance.now();
-  poseAll(0);
+  poseAt(0);
   const step = (now: number) => {
     const elapsed = now - started;
-    poseAll(elapsed);
-    if (elapsed < schedule.total) raf = requestAnimationFrame(step);
+    poseAt(elapsed);
+    if (elapsed < total) raf = requestAnimationFrame(step);
     else finish();
   };
   raf = requestAnimationFrame(step);

@@ -97,7 +97,7 @@
   mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
 }
 /* The top-left corner is dog-eared, folded just as a turning leaf folds (pageTurn.ts starts the
-   turn from this ear): the page beneath shows in the corner, and the folded flap shows the leaf's
+   turn from this ear and lays a leaf turned back down into it, so every sheet keeps its ear): the page beneath shows in the corner, and the folded flap shows the leaf's
    grimoire back, the same face and gilt edge the whole flap shows as the leaf turns. */
 .grimoire-sheet__decor::before,
 .grimoire-sheet__decor::after {
@@ -121,14 +121,6 @@
   box-shadow:
     inset 0 0 0 1px rgb(var(--fate-warm) / 0.45),
     inset 0 0 0 14px rgb(var(--fate-warm) / 0.35);
-}
-/* While a leaf turns, its flap is the ear: a copy of a page, or the page turning back down,
-   does not draw its own ear as well. */
-.page-turn__sheet .grimoire-sheet__decor::before,
-.page-turn__sheet .grimoire-sheet__decor::after,
-.page-turn__live .grimoire-sheet__decor::before,
-.page-turn__live .grimoire-sheet__decor::after {
-  display: none;
 }
 .grimoire-sheet__gutter {
   position: absolute;
