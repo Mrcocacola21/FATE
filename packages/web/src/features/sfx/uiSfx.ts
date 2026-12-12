@@ -6,7 +6,14 @@ let prepared = false;
 let sequence = 0;
 const lastPlayedAt = new Map<UiSfxKind, number>();
 
-export type UiSfxKind = "actionInvalid" | "pageTurn" | "bookOpen" | "bookPlace" | "bookCloseCreak" | "bookClose";
+export type UiSfxKind =
+  | "actionInvalid"
+  | "pageTurn"
+  | "bookOpen"
+  | "bookPlace"
+  | "bookCloseCreak"
+  | "bookClose"
+  | "pageWhisper";
 
 /** Reusable gesture entry point for shell, board and selected action controls. */
 export function prepareAudioFromGesture(): void {
@@ -18,8 +25,9 @@ export function prepareAudioFromGesture(): void {
 }
 
 /**
- * Interface clicks are silent by design. The cues are a rejected action and the book itself:
- * a page turning between sections and the cover opening and closing.
+ * Interface clicks are silent by design. The cues are a rejected action, the book itself (a page
+ * turning between sections, the cover opening and closing) and a soft parchment whisper when the
+ * mouse clicks an empty part of a page.
  */
 export function playUiSfx(kind: UiSfxKind): void {
   prepareAudioFromGesture();

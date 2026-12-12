@@ -836,6 +836,15 @@ export const SOUND_REGISTRY = {
     preload: "core",
     maxVoices: 1,
   },
+  // A click on an empty part of a page: a parchment whisper made here, by
+  // scripts/generate-ui-sfx.mjs (original work, no licence attached; see the .license.txt beside it).
+  "common.ui.pageWhisper": {
+    sources: [new URL("./common/ui/parchmentWhisper.wav", import.meta.url).href],
+    category: "ui",
+    gain: 0.35,
+    preload: "core",
+    maxVoices: 2,
+  },
   // Two dice tumbling: the clatter starts at once, under the dice as they spin in.
   "common.combat.diceRoll": {
     sources: [new URL("./common/combat/diceRoll2d6.wav", import.meta.url).href],

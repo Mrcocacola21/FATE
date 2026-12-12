@@ -1,0 +1,5 @@
+parchmentWhisper.wav
+
+Synthesized for FATE by packages/web/scripts/generate-ui-sfx.mjs (filtered noise, seeded).
+Original work made in this repository; no third-party audio and no licence obligations.
+Regenerate with: npm run -w web generate:ui-sfx
