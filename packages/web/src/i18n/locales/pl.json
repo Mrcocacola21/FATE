@@ -3602,6 +3602,12 @@
       "hideOrder": "Ukryj kolejność",
       "fallen": "poza grą"
     },
+    "rolls": {
+      "rolled": "{{player}} wyrzuca {{sum}}",
+      "winner": "{{player}} wygrywa rzut {{high}}:{{low}}",
+      "keptRight": "{{player}} zachowuje prawo: {{right}}",
+      "choice": "{{player}} wybiera: {{choice}}"
+    },
     "unavailable": "Powtórka tego meczu jest niedostępna.",
     "integrityError": "Nie można zweryfikować tej powtórki. Żądana plansza jest niedostępna.",
     "authenticationRequired": "Zaloguj się, aby obejrzeć tę powtórkę.",

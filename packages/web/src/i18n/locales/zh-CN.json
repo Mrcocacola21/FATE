@@ -3602,6 +3602,12 @@
       "hideOrder": "隐藏顺序",
       "fallen": "阵亡"
     },
+    "rolls": {
+      "rolled": "{{player}} 掷出 {{sum}}",
+      "winner": "{{player}} 赢得掷骰 {{high}}:{{low}}",
+      "keptRight": "{{player}} 保留权利：{{right}}",
+      "choice": "{{player}} 选择：{{choice}}"
+    },
     "unavailable": "此比赛没有回放。",
     "integrityError": "无法验证此回放。所请求的棋盘不可用。",
     "authenticationRequired": "登录后观看此回放。",

@@ -20,6 +20,8 @@ import { ReplayActionInfo } from "../replay/ReplayActionInfo";
 import { ReplayChronicle } from "../replay/ReplayChronicle";
 import { ReplayError } from "../replay/ReplayError";
 import { ReplayDraftTable } from "../replay/ReplayDraft";
+import { ReplayOpeningDice } from "../replay/ReplayOpeningRolls";
+import { battleOpeningRolls } from "../replay/openingRolls";
 import { parseRevision, replayRevisions } from "../replay/navigation";
 import { useReplayEvents, useReplayMetadata, useReplayState } from "../replay/useReplay";
 import {
@@ -252,11 +254,24 @@ export function ReplayViewer({ metadata }: { metadata: ReplayMetadata }) {
     response.revision >= draft.startRevision;
   const stage = useRef<HTMLDivElement>(null);
   useStageFit(stage, ".replay-draft", inDraft);
+  // Standard and Classic: the initiative dice stay over the board until the battle begins.
+  const initiative =
+    response && !inDraft ? battleOpeningRolls(moments, response.revision) : null;
   return (
     <div className="replay-viewer" data-playing={playing ? "true" : undefined}>
       <ReplayHeader metadata={metadata} />
       <div className="replay-main">
         <div className="replay-stage-column">
+          {initiative && response && (
+            <ReplayOpeningDice
+              rolls={initiative}
+              names={identity.names}
+              dice={identity.dice}
+              revision={response.revision}
+              verdict="winner"
+              testId="replay-initiative-dice"
+            />
+          )}
           <div
             ref={stage}
             className={inDraft ? "replay-draft-stage relative" : "replay-board-stage relative"}

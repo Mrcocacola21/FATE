@@ -3,7 +3,8 @@ import { getTokenArchSrc } from "../catalog/tokens";
 import { useI18n, type Language, type Translate } from "../i18n";
 import { getHeroDisplayName } from "../i18n/displayMetadata";
 import { ruleDeclarationKey } from "../game/gameshell-content/components/RuleDeclarationChoicePanel";
-import { Die } from "../cosmetics/Die";
+import { foldOpeningRolls } from "./openingRolls";
+import { ReplayOpeningDice } from "./ReplayOpeningRolls";
 import type { ReplayDraft, ReplayDraftEvent, ReplayMetadata } from "./types";
 
 // The web bundle imports only types from "rules"; the roster order mirrors the draft screen.
@@ -60,17 +61,15 @@ export function replayDraftView(draft: ReplayDraft, revision: number) {
       picks[step.player][step.primaryClass] = step;
   const banSteps = steps.filter((step) => step.kind !== "pick");
   // Privileges: the last roll pair decides; sides name who picks and who places first.
-  const rolls: Partial<Record<PlayerId, number>> = {};
-  const dice: Record<PlayerId, number[] | null> = { P1: null, P2: null };
+  const opening = foldOpeningRolls(
+    visible.flatMap((event) => (event.type === "roll" ? [event] : [])),
+  );
+  const decided = opening?.winner ? opening.dice : null;
   let firstPicker: PlayerId | null = null;
   let placementFirst: PlayerId | null = null;
   let ruleId: RuleDeclarationId | null = null;
   const other = (player: PlayerId): PlayerId => (player === "P1" ? "P2" : "P1");
   for (const event of visible) {
-    if (event.type === "roll") {
-      rolls[event.player] = event.dice.reduce((sum, die) => sum + die, 0);
-      dice[event.player] = event.dice;
-    }
     if (event.type === "chooseDraftSide")
       firstPicker = event.side === "first" ? event.player : other(event.player);
     if (event.type === "chooseFieldSide")
@@ -85,14 +84,22 @@ export function replayDraftView(draft: ReplayDraft, revision: number) {
     picks,
     banSteps,
     latest: steps.find((step) => step.state === "current") ?? null,
-    /** The latest initiative dice of each player, shown as rolled. */
-    dice,
+    /** The current initiative attempt: each player's latest dice, the winner or a tie. */
+    opening,
     privileges:
-      draft.legacy || rolls.P1 === undefined || rolls.P2 === undefined
+      draft.legacy || !decided || !opening?.winner
         ? null
-        : { rolls: { P1: rolls.P1, P2: rolls.P2 }, firstPicker, placementFirst, ruleId },
+        : {
+            rolls: { P1: sum(decided.P1!), P2: sum(decided.P2!) },
+            winner: opening.winner,
+            firstPicker,
+            placementFirst,
+            ruleId,
+          },
   };
 }
+
+const sum = (dice: number[]) => dice.reduce((total, die) => total + die, 0);
 
 function heroName(heroId: string | null, language: Language) {
   return heroId ? getHeroDisplayName(heroId, heroId, language) : "";
@@ -123,6 +130,9 @@ function seatNames(metadata: ReplayMetadata): Record<PlayerId, string> {
     metadata.participants.find((p) => p.seat === seat)?.displayName ?? seat;
   return { P1: name("P1"), P2: name("P2") };
 }
+
+const diceOf = (metadata: ReplayMetadata, seat: PlayerId) =>
+  metadata.participants.find((p) => p.seat === seat)?.dice;
 
 function Seat({ player }: { player: PlayerId }) {
   return (
@@ -213,38 +223,15 @@ export function ReplayDraftTable({
   return (
     <section className="replay-draft" aria-label={t("replay.draft.title")} data-testid="replay-draft-table">
       <div className="replay-draft-table">
-        {(view.dice.P1 || view.dice.P2) && (
-          <div className="replay-draft-dice" data-testid="replay-draft-dice">
-            {(["P1", "P2"] as const).map((player) => {
-              const rolled = view.dice[player];
-              return (
-                <div key={player} className="replay-draft-dice__side" data-seat={player}>
-                  <strong>{names[player]}</strong>
-                  <span className="replay-draft-dice__dice">
-                    {rolled ? (
-                      rolled.map((value, index) => (
-                        <Die
-                          key={`${revision}:${index}`}
-                          value={value}
-                          dice={metadata.participants.find((p) => p.seat === player)?.dice}
-                          className="replay-draft-dice__die"
-                          role="img"
-                          aria-label={t("diceResult.die", { index: index + 1, sides: 6, value })}
-                        />
-                      ))
-                    ) : (
-                      <span className="replay-draft-muted">···</span>
-                    )}
-                  </span>
-                  {rolled && (
-                    <span className="replay-draft-dice__sum">
-                      {rolled.reduce((sum, value) => sum + value, 0)}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        {view.opening && (
+          <ReplayOpeningDice
+            rolls={view.opening}
+            names={names}
+            dice={{ P1: diceOf(metadata, "P1"), P2: diceOf(metadata, "P2") }}
+            revision={revision}
+            verdict="tie"
+            testId="replay-draft-dice"
+          />
         )}
         {view.privileges && (
           <dl className="replay-draft-ledger">
@@ -252,7 +239,7 @@ export function ReplayDraftTable({
               <dt>{t("draftPrep.ledgerInitiative")}</dt>
               <dd>
                 {t("draftPrep.ledgerInitiativeValue", {
-                  player: names[view.privileges.rolls.P1 >= view.privileges.rolls.P2 ? "P1" : "P2"],
+                  player: names[view.privileges.winner],
                   p1: view.privileges.rolls.P1,
                   p2: view.privileges.rolls.P2,
                 })}

@@ -3602,6 +3602,12 @@
       "hideOrder": "Ocultar ordem",
       "fallen": "fora de combate"
     },
+    "rolls": {
+      "rolled": "{{player}} tirou {{sum}}",
+      "winner": "{{player}} vence a rolagem {{high}}:{{low}}",
+      "keptRight": "{{player}} fica com o direito: {{right}}",
+      "choice": "{{player}} escolheu: {{choice}}"
+    },
     "unavailable": "O replay não está disponível para esta partida.",
     "integrityError": "Não foi possível verificar este replay. O tabuleiro solicitado está indisponível.",
     "authenticationRequired": "Entre na conta para ver este replay.",

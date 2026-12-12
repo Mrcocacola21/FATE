@@ -3086,6 +3086,12 @@ export const uk = {
       hideOrder: "Сховати порядок",
       fallen: "вибув з бою",
     },
+    rolls: {
+      rolled: "{{player}} викидає {{sum}}",
+      winner: "{{player}} виграє кидок {{high}}:{{low}}",
+      keptRight: "{{player}} залишає за собою право: {{right}}",
+      choice: "{{player}} обирає: {{choice}}",
+    },
     unavailable: "Повтор цього матчу недоступний.",
     integrityError: "Цей повтор не вдалося перевірити. Запитана дошка недоступна.",
     authenticationRequired: "Увійдіть, щоб дивитися повтор.",

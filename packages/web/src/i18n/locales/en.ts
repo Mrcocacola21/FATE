@@ -3073,6 +3073,12 @@ export const en = {
       hideOrder: "Hide order",
       fallen: "fallen",
     },
+    rolls: {
+      rolled: "{{player}} rolled {{sum}}",
+      winner: "{{player}} wins the roll {{high}}:{{low}}",
+      keptRight: "{{player}} keeps the right: {{right}}",
+      choice: "{{player}} chose: {{choice}}",
+    },
     unavailable: "Replay is unavailable for this match.",
     integrityError: "This replay could not be verified. The requested board is unavailable.",
     authenticationRequired: "Sign in to watch this replay.",

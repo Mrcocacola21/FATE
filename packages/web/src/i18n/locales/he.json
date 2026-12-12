@@ -3602,6 +3602,12 @@
       "hideOrder": "הסתר סדר",
       "fallen": "מחוץ לקרב"
     },
+    "rolls": {
+      "rolled": "{{player}} הטיל {{sum}}",
+      "winner": "{{player}} זוכה בהטלה {{high}}:{{low}}",
+      "keptRight": "{{player}} שומר את הזכות: {{right}}",
+      "choice": "{{player}} בחר: {{choice}}"
+    },
     "unavailable": "הילוך חוזר אינו זמין למשחק הזה.",
     "integrityError": "לא ניתן לאמת את ההילוך החוזר. הלוח המבוקש אינו זמין.",
     "authenticationRequired": "התחברו כדי לצפות בהילוך החוזר.",
