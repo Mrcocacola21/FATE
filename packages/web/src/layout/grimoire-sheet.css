@@ -96,22 +96,22 @@
   -webkit-mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
   mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
 }
-/* The bottom corner over the block is dog-eared: folded over, its back paler, the page beneath showing. */
+/* The top corner over the block is dog-eared: folded over, its back paler, the page beneath showing. */
 .grimoire-sheet__decor::after {
   content: "";
   position: absolute;
   left: 0;
-  bottom: 0;
+  top: 0;
   width: var(--leaf-ear);
   height: var(--leaf-ear);
   background: linear-gradient(
-    45deg,
+    135deg,
     rgb(var(--leaf-page-gap)) 0 50%,
     rgb(var(--fate-raised)) 50%,
     rgb(var(--fate-inset)) 100%
   );
-  border-top-right-radius: 5px;
-  box-shadow: 2px -2px 5px rgb(0 0 0 / 0.22);
+  border-bottom-right-radius: 5px;
+  box-shadow: 2px 2px 5px rgb(0 0 0 / 0.22);
 }
 .grimoire-sheet__gutter {
   position: absolute;
