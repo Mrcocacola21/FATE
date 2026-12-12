@@ -1107,7 +1107,7 @@ export const ABILITY_RUNES: Record<string, ReactNode> = {
 function RuneSvg({ children }: { children: ReactNode }) {
   return (
     <svg
-      className="rune-glyph"
+      className="ability-rune-svg"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
