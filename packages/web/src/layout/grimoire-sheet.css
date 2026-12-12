@@ -19,8 +19,9 @@
 .grimoire-sheet__decor {
   position: absolute;
   /* The leaf lies on the block of pages beneath it, whose edges show along the fore-edge and the
-     tail (see the sheet's ::before and ::after). */
-  inset: 0 var(--leaf-block-x) var(--leaf-block-y) 0;
+     tail (see the sheet's ::before and ::after). Pages turn from left to right, so the block
+     shows on the left. */
+  inset: 0 0 var(--leaf-block-y) var(--leaf-block-x);
   pointer-events: none;
   /* The leaf has a body: it bends into the spine and rises to a crest beside it, droops a little
      to its fore-edge, and sags at head and tail. */
@@ -42,8 +43,8 @@
       rgb(0 0 0 / calc(var(--leaf-bend) * 0.8))
     );
   box-shadow:
-    2px 2px 3px rgb(0 0 0 / 0.25),
-    4px 4px 10px rgb(0 0 0 / 0.18);
+    -2px 2px 3px rgb(0 0 0 / 0.25),
+    -4px 4px 10px rgb(0 0 0 / 0.18);
 }
 .shell-content.grimoire-sheet {
   --leaf-block-x: 9px;
@@ -71,20 +72,20 @@
 }
 .shell-content.grimoire-sheet::before {
   top: 3px;
-  right: 0;
+  left: 0;
   bottom: 2px;
   width: var(--leaf-block-x);
   background: repeating-linear-gradient(
-    90deg,
+    270deg,
     rgb(var(--leaf-page)) 0 1px,
     rgb(var(--leaf-page-gap)) 1px 2px
   );
-  -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5));
-  mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5));
+  -webkit-mask: linear-gradient(270deg, #000, rgb(0 0 0 / 0.5));
+  mask: linear-gradient(270deg, #000, rgb(0 0 0 / 0.5));
 }
 .shell-content.grimoire-sheet::after {
-  left: 30px;
-  right: 2px;
+  left: 2px;
+  right: 0;
   bottom: 0;
   height: var(--leaf-block-y);
   background: repeating-linear-gradient(
@@ -95,22 +96,22 @@
   -webkit-mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
   mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
 }
-/* The bottom outer corner is dog-eared: folded over, its back paler, the page beneath showing. */
+/* The bottom corner over the block is dog-eared: folded over, its back paler, the page beneath showing. */
 .grimoire-sheet__decor::after {
   content: "";
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: 0;
   width: var(--leaf-ear);
   height: var(--leaf-ear);
   background: linear-gradient(
-    315deg,
+    45deg,
     rgb(var(--leaf-page-gap)) 0 50%,
     rgb(var(--fate-raised)) 50%,
     rgb(var(--fate-inset)) 100%
   );
-  border-top-left-radius: 5px;
-  box-shadow: -2px -2px 5px rgb(0 0 0 / 0.22);
+  border-top-right-radius: 5px;
+  box-shadow: 2px -2px 5px rgb(0 0 0 / 0.22);
 }
 .grimoire-sheet__gutter {
   position: absolute;
