@@ -18,8 +18,99 @@
 }
 .grimoire-sheet__decor {
   position: absolute;
-  inset: 0;
+  /* The leaf lies on the block of pages beneath it, whose edges show along the fore-edge and the
+     tail (see the sheet's ::before and ::after). */
+  inset: 0 var(--leaf-block-x) var(--leaf-block-y) 0;
   pointer-events: none;
+  /* The leaf has a body: it bends into the spine and rises to a crest beside it, droops a little
+     to its fore-edge, and sags at head and tail. */
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      rgb(var(--leaf-crest) / var(--leaf-crest-alpha)) 5%,
+      transparent 22%,
+      transparent 78%,
+      rgb(0 0 0 / calc(var(--leaf-bend) * 0.5)) 96%,
+      rgb(0 0 0 / var(--leaf-bend)) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / calc(var(--leaf-bend) * 0.5)),
+      transparent 120px,
+      transparent calc(100% - 160px),
+      rgb(0 0 0 / calc(var(--leaf-bend) * 0.8))
+    );
+  box-shadow:
+    2px 2px 3px rgb(0 0 0 / 0.25),
+    4px 4px 10px rgb(0 0 0 / 0.18);
+}
+.shell-content.grimoire-sheet {
+  --leaf-block-x: 9px;
+  --leaf-block-y: 7px;
+  --leaf-ear: 24px;
+  --leaf-bend: 0.1;
+  --leaf-crest: 255 255 255;
+  --leaf-crest-alpha: 0.18;
+  --leaf-page: 214 204 186;
+  --leaf-page-gap: 160 145 122;
+}
+.dark .shell-content.grimoire-sheet {
+  --leaf-bend: 0.35;
+  --leaf-crest: var(--fate-gilt);
+  --leaf-crest-alpha: 0.05;
+  --leaf-page: 52 48 46;
+  --leaf-page-gap: 14 13 15;
+}
+/* The block of pages under the leaf: fine lines of page edges, fading as they go down the block. */
+.shell-content.grimoire-sheet::before,
+.shell-content.grimoire-sheet::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.shell-content.grimoire-sheet::before {
+  top: 3px;
+  right: 0;
+  bottom: 2px;
+  width: var(--leaf-block-x);
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--leaf-page)) 0 1px,
+    rgb(var(--leaf-page-gap)) 1px 2px
+  );
+  -webkit-mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5));
+  mask: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5));
+}
+.shell-content.grimoire-sheet::after {
+  left: 30px;
+  right: 2px;
+  bottom: 0;
+  height: var(--leaf-block-y);
+  background: repeating-linear-gradient(
+    180deg,
+    rgb(var(--leaf-page)) 0 1px,
+    rgb(var(--leaf-page-gap)) 1px 2px
+  );
+  -webkit-mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
+  mask: linear-gradient(180deg, #000, rgb(0 0 0 / 0.5));
+}
+/* The bottom outer corner is dog-eared: folded over, its back paler, the page beneath showing. */
+.grimoire-sheet__decor::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--leaf-ear);
+  height: var(--leaf-ear);
+  background: linear-gradient(
+    315deg,
+    rgb(var(--leaf-page-gap)) 0 50%,
+    rgb(var(--fate-raised)) 50%,
+    rgb(var(--fate-inset)) 100%
+  );
+  border-top-left-radius: 5px;
+  box-shadow: -2px -2px 5px rgb(0 0 0 / 0.22);
 }
 .grimoire-sheet__gutter {
   position: absolute;
@@ -211,6 +302,9 @@
 /* Phones: a narrower margin, smaller corners and a shorter running head. */
 @media (max-width: 900px) {
   .shell-content.grimoire-sheet {
+    --leaf-block-x: 5px;
+    --leaf-block-y: 4px;
+    --leaf-ear: 16px;
     padding-top: 62px;
     padding-bottom: 44px;
     padding-inline: 30px 22px;
