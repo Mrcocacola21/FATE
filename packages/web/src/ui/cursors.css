@@ -1,8 +1,8 @@
 /*
- * The FATE cursors: a gilt arrowhead with a crystal set in it. The crystal blazes and a gilt
- * corner (like the ones on the Grimoire panels) appears over something to press; the arrowhead
- * turns to dull iron where nothing can be done; on the battlefield an attack target is framed by
- * four crimson corners. Drawn by scripts/generate-cursors.mjs into public/cursors.
+ * The FATE cursors: a gilt arrowhead with a crystal set in it. Over something to press it lights
+ * up: brighter metal, a blazing crystal and a warm glow that shows on dark and parchment alike.
+ * Where nothing can be done it turns to dull iron; on the battlefield an attack target is framed
+ * by four crimson corners. Drawn by scripts/generate-cursors.mjs into public/cursors.
  *
  * Only for a fine pointer (a mouse or a trackpad): touch screens keep their own behaviour. The
  * cursors are still images, so the effects setting and reduced motion have nothing to stop here.
@@ -23,11 +23,17 @@
   /* A sharp @2x image on a high-density screen, where the browser takes image-set for a cursor. */
   @supports (cursor: image-set(url("/cursors/default.png") 1x) 5 5, default) {
     :root {
-      --fate-cursor-default: image-set(url("/cursors/default.png") 1x, url("/cursors/default@2x.png") 2x) 5 5, default;
-      --fate-cursor-pointer: image-set(url("/cursors/pointer.png") 1x, url("/cursors/pointer@2x.png") 2x) 5 5, pointer;
-      --fate-cursor-text: image-set(url("/cursors/text.png") 1x, url("/cursors/text@2x.png") 2x) 16 16, text;
-      --fate-cursor-not-allowed: image-set(url("/cursors/not-allowed.png") 1x, url("/cursors/not-allowed@2x.png") 2x) 5 5, not-allowed;
-      --fate-cursor-target: image-set(url("/cursors/target.png") 1x, url("/cursors/target@2x.png") 2x) 8 8, crosshair;
+      --fate-cursor-default:
+        image-set(url("/cursors/default.png") 1x, url("/cursors/default@2x.png") 2x) 5 5, default;
+      --fate-cursor-pointer:
+        image-set(url("/cursors/pointer.png") 1x, url("/cursors/pointer@2x.png") 2x) 5 5, pointer;
+      --fate-cursor-text:
+        image-set(url("/cursors/text.png") 1x, url("/cursors/text@2x.png") 2x) 16 16, text;
+      --fate-cursor-not-allowed:
+        image-set(url("/cursors/not-allowed.png") 1x, url("/cursors/not-allowed@2x.png") 2x) 5 5,
+        not-allowed;
+      --fate-cursor-target:
+        image-set(url("/cursors/target.png") 1x, url("/cursors/target@2x.png") 2x) 8 8, crosshair;
     }
   }
 
@@ -62,22 +68,22 @@
   }
 
   :where(
-      textarea,
-      [contenteditable=""],
-      [contenteditable="true"],
-      input:not(
-          [type="button"],
-          [type="submit"],
-          [type="reset"],
-          [type="checkbox"],
-          [type="radio"],
-          [type="range"],
-          [type="color"],
-          [type="file"],
-          [type="hidden"],
-          [type="image"]
-        )
-    ) {
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"],
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="hidden"],
+      [type="image"]
+    )
+  ) {
     cursor: var(--fate-cursor-text, text);
   }
 
