@@ -4,7 +4,7 @@ import { getEffectsLevel, type EffectsLevel } from "./effects";
 /**
  * A mouse click on an empty part of a page lets out a little ember dust, the warm orange of the
  * cursor's glow, with a soft parchment whisper. Anything that does something on a click (a
- * control, a link, a field, the battlefield) is left alone.
+ * control, a link, a field, the battlefield) is left alone, and so is the sidebar.
  *
  * The dust follows the effects setting: a lighter puff on "light", none at all on "off". The
  * whisper follows the sound settings, like every interface cue. Touch screens get neither.
@@ -37,6 +37,8 @@ export const INTERACTIVE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
   "[draggable='true']",
   ".battlefield-frame",
+  // The sidebar is the book's binding, not a page: no dust anywhere on it.
+  ".shell-sidebar",
   "[data-no-empty-click]",
 ].join(",");
 

@@ -24,6 +24,7 @@ test("only a click on nothing interactive counts as an empty click", () => {
   assert.equal(isEmptyClickTarget(element(["input"])), false, "a field");
   assert.equal(isEmptyClickTarget(element(["[role='button']"])), false, "a custom control");
   assert.equal(isEmptyClickTarget(element([".battlefield-frame"])), false, "the battlefield");
+  assert.equal(isEmptyClickTarget(element([".shell-sidebar"])), false, "the sidebar");
   assert.equal(isEmptyClickTarget(element(["[data-no-empty-click]"])), false, "an opt-out");
   assert.equal(isEmptyClickTarget(element([], "HTML")), false, "the root, hit by the scrollbar");
   assert.equal(isEmptyClickTarget(null), false);
