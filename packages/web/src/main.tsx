@@ -43,7 +43,6 @@ import "./ui/legal-links.css";
 import "./pages/pricing.css";
 import "./matches/history.css";
 import "./ui/effects.css";
-import "./layout/paper.css";
 import { getLanguage, loadLocale, updateDocumentLanguage } from "./i18n";
 import { getEffectsLevel } from "./ui/effects";
 import { BrowserRouter } from "react-router";
