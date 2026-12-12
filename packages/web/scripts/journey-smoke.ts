@@ -103,6 +103,9 @@ async function run() {
       // enough that ~700 actions ran to 290 s of the runner's 300 s limit and timed out on a loaded machine.
       const context = await browser.newContext({ locale: "en-US", viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
       contexts.push(context);
+      // tsx keeps function names with a `__name` helper the page does not have; the play loop's
+      // in-page reply wait names its functions, so the helper is defined there as a no-op.
+      await context.addInitScript("globalThis.__name ??= (target) => target;");
       await context.tracing.start({ screenshots: true, snapshots: true });
       const page = await context.newPage(); pages.push(page);
       page.setDefaultTimeout(15000);
@@ -215,23 +218,35 @@ async function run() {
       const page = seat === "P1" ? a : b;
       const before = room.revision;
       // UI auto-starts a unit turn after placement/endTurn. Do not race that normal behavior.
-      const sent = await page.evaluate(async ({ action, revision }) => {
+      // One round trip sends the command and waits in the page for its reply: ~700 commands at
+      // three browser calls each ran the journey close to the runner's limit on a loaded CI machine.
+      const reply = await page.evaluate(async ({ action, revision }) => {
         const { useGameStore } = await import("/src/store.ts");
         const store = useGameStore.getState();
-        if (store.roomMeta?.revision !== revision) return false;
+        if (store.roomMeta?.revision !== revision) return { sent: false, rejection: null };
         // Clear any earlier (e.g. auto-action) rejection so the wait below sees only this reply.
         useGameStore.setState({ lastActionResult: null });
-        store.sendAction(action); return true;
+        store.sendAction(action);
+        type Store = ReturnType<typeof useGameStore.getState>;
+        const settled = (state: Store) =>
+          (state.roomMeta?.revision ?? -1) > revision
+            ? { sent: true, rejection: null }
+            : state.lastActionResult?.ok === false
+              ? { sent: true, rejection: state.lastActionResult.error ?? "no error text" }
+              : null;
+        return await new Promise<{ sent: boolean; rejection: string | null }>((resolve, reject) => {
+          const now = settled(useGameStore.getState());
+          if (now) return resolve(now);
+          const timer = setTimeout(() => { stop(); reject(new Error(`no reply to ${action.type} at ${revision}`)); }, 15000);
+          const stop = useGameStore.subscribe((state) => {
+            const result = settled(state);
+            if (!result) return;
+            clearTimeout(timer); stop(); resolve(result);
+          });
+        });
       }, { action, revision: before });
-      if (!sent) continue;
-      await page.waitForFunction(async revision => {
-        const store = (await import("/src/store.ts")).useGameStore.getState();
-        return (store.roomMeta?.revision ?? -1) > revision || store.lastActionResult?.ok === false;
-      }, before);
-      const rejection = await page.evaluate(async () => {
-        const store = (await import("/src/store.ts")).useGameStore.getState();
-        return store.lastActionResult?.ok === false ? store.lastActionResult.error ?? "no error text" : null;
-      });
+      if (!reply.sent) continue;
+      const rejection = reply.rejection;
       // A rejection the client saw may belong to a UI auto-action; let the server finish ours.
       const accepted = room.revision >= before + 1 ||
         await eventually(async () => room.revision >= before + 1, `${action.type} at ${before}`, 2000).then(() => true, () => false);
