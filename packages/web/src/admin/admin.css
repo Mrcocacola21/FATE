@@ -416,7 +416,7 @@
 }
 .admin-search-details > summary {
   padding: 14px 20px;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   font-size: 12px;
   color: rgb(var(--fate-warm));
   border-bottom: 1px solid rgb(var(--fate-border) / 0.2);
@@ -448,7 +448,7 @@
 }
 .admin-payload summary {
   color: rgb(var(--fate-warm));
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .admin-payload pre {
   max-height: 260px;

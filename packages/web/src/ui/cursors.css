@@ -1,0 +1,93 @@
+/*
+ * The FATE cursors: a gilt arrowhead with a crystal set in it. The crystal blazes and a gilt
+ * corner (like the ones on the Grimoire panels) appears over something to press; the arrowhead
+ * turns to dull iron where nothing can be done; on the battlefield an attack target is framed by
+ * four crimson corners. Drawn by scripts/generate-cursors.mjs into public/cursors.
+ *
+ * Only for a fine pointer (a mouse or a trackpad): touch screens keep their own behaviour. The
+ * cursors are still images, so the effects setting and reduced motion have nothing to stop here.
+ *
+ * Every rule reads a --fate-cursor-* variable with the system cursor as its fallback, and the
+ * component styles and the Tailwind cursor utilities read the same variables, so outside this
+ * media query everything stays the system cursor.
+ */
+@media (pointer: fine) {
+  :root {
+    --fate-cursor-default: url("/cursors/default.png") 5 5, default;
+    --fate-cursor-pointer: url("/cursors/pointer.png") 5 5, pointer;
+    --fate-cursor-text: url("/cursors/text.png") 16 16, text;
+    --fate-cursor-not-allowed: url("/cursors/not-allowed.png") 5 5, not-allowed;
+    --fate-cursor-target: url("/cursors/target.png") 8 8, crosshair;
+  }
+
+  /* A sharp @2x image on a high-density screen, where the browser takes image-set for a cursor. */
+  @supports (cursor: image-set(url("/cursors/default.png") 1x) 5 5, default) {
+    :root {
+      --fate-cursor-default: image-set(url("/cursors/default.png") 1x, url("/cursors/default@2x.png") 2x) 5 5, default;
+      --fate-cursor-pointer: image-set(url("/cursors/pointer.png") 1x, url("/cursors/pointer@2x.png") 2x) 5 5, pointer;
+      --fate-cursor-text: image-set(url("/cursors/text.png") 1x, url("/cursors/text@2x.png") 2x) 16 16, text;
+      --fate-cursor-not-allowed: image-set(url("/cursors/not-allowed.png") 1x, url("/cursors/not-allowed@2x.png") 2x) 5 5, not-allowed;
+      --fate-cursor-target: image-set(url("/cursors/target.png") 1x, url("/cursors/target@2x.png") 2x) 8 8, crosshair;
+    }
+  }
+
+  html {
+    cursor: var(--fate-cursor-default, default);
+  }
+
+  /* Plain selectors, so they win over Tailwind's preflight (button, [role="button"], :disabled)
+     but lose to any component rule with a class of its own. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="menuitemcheckbox"],
+  [role="option"],
+  [role="switch"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  input[type="file"] {
+    cursor: var(--fate-cursor-pointer, pointer);
+  }
+
+  :where(
+      textarea,
+      [contenteditable=""],
+      [contenteditable="true"],
+      input:not(
+          [type="button"],
+          [type="submit"],
+          [type="reset"],
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="color"],
+          [type="file"],
+          [type="hidden"],
+          [type="image"]
+        )
+    ) {
+    cursor: var(--fate-cursor-text, text);
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: var(--fate-cursor-not-allowed, not-allowed);
+  }
+
+  /* Choosing whom to strike: an attack target, or a valid target of an ability being aimed. */
+  .board-cell:is(.board-target--attack, .board-preview--validTarget):not(:disabled) {
+    cursor: var(--fate-cursor-target, crosshair);
+  }
+}

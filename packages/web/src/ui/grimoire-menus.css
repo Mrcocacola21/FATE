@@ -20,14 +20,14 @@ select:not([class*="bg-slate"]) {
   background-position: right 12px center;
   background-repeat: no-repeat;
   background-size: 16px;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 [dir="rtl"] select:not([class*="bg-slate"]) {
   padding-inline: 12px 36px;
   background-position: left 12px center;
 }
 select:not([class*="bg-slate"]):disabled {
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
   opacity: 0.6;
 }
 

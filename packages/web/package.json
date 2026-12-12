@@ -18,6 +18,7 @@
     "dev": "vite",
     "build": "vite build",
     "generate:favicons": "node scripts/generate-favicons.mjs",
+    "generate:cursors": "node scripts/generate-cursors.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:auth": "tsx --test src/auth/*.test.ts src/auth/*.test.tsx",
     "test:shell": "tsx --test src/layout/AppShell.test.tsx src/lobby/*.test.tsx",

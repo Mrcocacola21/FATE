@@ -250,7 +250,7 @@
   color: rgb(var(--fate-danger));
 }
 .friends-blocked summary {
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   font-size: 14px;
   color: rgb(var(--fate-muted));
 }

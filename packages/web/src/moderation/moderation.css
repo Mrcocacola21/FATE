@@ -46,7 +46,7 @@
   border-radius: var(--fate-radius-control);
   font-size: 13px;
   color: rgb(var(--fate-muted));
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .report-dialog__reason input,
 .admin-chip input {

@@ -61,7 +61,7 @@
   text-align: center;
 }
 .replay-board button:disabled {
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
   opacity: 1;
 }
 
@@ -415,7 +415,7 @@
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .replay-timeline:has(.replay-timeline__input:focus-visible) .replay-timeline__head {
   outline: 2px solid rgb(var(--fate-gilt));
@@ -451,7 +451,7 @@
 }
 .replay-button:disabled {
   opacity: 0.35;
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
 }
 .replay-transport__glyph {
   font-size: 15px;
@@ -513,7 +513,7 @@
   margin-left: auto;
   font-size: 14px;
   color: rgb(var(--fate-muted));
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .replay-transport__effects input {
   accent-color: rgb(var(--fate-gilt));

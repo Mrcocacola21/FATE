@@ -348,7 +348,7 @@
   border-color: rgb(var(--fate-border) / 0.4);
   background: rgb(var(--fate-raised) / 0.5);
   color: rgb(var(--fate-muted));
-  cursor: not-allowed;
+  cursor: var(--fate-cursor-not-allowed, not-allowed);
 }
 .waiting-actions__start:disabled::after {
   opacity: 0.35;
@@ -764,7 +764,7 @@
 .mode-select__current:disabled {
   border-style: dashed;
   border-color: rgb(var(--fate-border) / 0.45);
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
 }
 .mode-select__current:focus-visible,
 .mode-select__option:focus-visible {

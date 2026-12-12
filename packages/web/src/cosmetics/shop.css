@@ -777,7 +777,7 @@ html.dark .shop-lot__candle {
   border: 1px solid rgb(var(--fate-border) / 0.55);
   background: rgb(var(--fate-inset));
   color: rgb(var(--fate-text));
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,

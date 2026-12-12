@@ -50,7 +50,7 @@
   outline-offset: 1px;
 }
 .segment-tabs > button:disabled {
-  cursor: not-allowed;
+  cursor: var(--fate-cursor-not-allowed, not-allowed);
   opacity: 0.55;
 }
 .segment-tabs > button[aria-selected="true"]:disabled {

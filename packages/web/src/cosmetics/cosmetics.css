@@ -218,7 +218,7 @@
 .sticker-case__grid[data-locked] .sticker-picker__item {
   opacity: 0.4;
   filter: grayscale(0.6);
-  cursor: default;
+  cursor: var(--fate-cursor-default, default);
 }
 .sticker-case__locked {
   display: flex;
@@ -381,7 +381,7 @@
   text-align: inherit;
   text-overflow: ellipsis;
   white-space: inherit;
-  cursor: pointer;
+  cursor: var(--fate-cursor-pointer, pointer);
 }
 .player-mini__name:hover,
 .player-mini__name[aria-expanded="true"] {
@@ -550,7 +550,7 @@
 
 /* A cosmetic the player has not earned or bought yet: dimmed, with how to unlock it. */
 .figure-hero-card[data-locked] {
-  cursor: not-allowed;
+  cursor: var(--fate-cursor-not-allowed, not-allowed);
 }
 .figure-hero-card[data-locked] > :first-child {
   filter: grayscale(0.75) brightness(0.55);
