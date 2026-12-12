@@ -95,7 +95,7 @@ test("initial load shows seven slots, canonical class order and the saved first-
 });
 
 test("each class filters candidates and opens its current loadout hero", async () => {
-  const renderer = await mount();
+  const renderer = await mount({ stored: BASE_HERO_IDS });
   try {
     for (const slot of BASE_CLASSES) {
       click(renderer, `class-${slot}`);
@@ -111,11 +111,11 @@ test("each class filters candidates and opens its current loadout hero", async (
 });
 
 test("inspection does not persist; explicit selection changes only the hero's class", async () => {
-  const renderer = await mount();
+  const renderer = await mount({ stored: BASE_HERO_IDS });
   try {
     click(renderer, "hero-frisk");
     assert.equal(inspected(renderer), "frisk");
-    assert.equal(values.has("FATE_FIGURE_SET_SELECTION_V1"), false);
+    assert.deepEqual(selection(), BASE_HERO_IDS);
     click(renderer, "select-hero");
     assert.deepEqual(selection(), { ...BASE_HERO_IDS, assassin: "frisk" });
     assert.equal(node(renderer, "select-hero").props.disabled, true);
@@ -130,7 +130,7 @@ test("inspection does not persist; explicit selection changes only the hero's cl
 });
 
 test("global search matches IDs, names and classes; cross-class selection retains query and browse class", async () => {
-  const renderer = await mount();
+  const renderer = await mount({ stored: BASE_HERO_IDS });
   try {
     search(renderer, "frisk");
     assert.equal(cards(renderer).length, 1);
@@ -208,6 +208,22 @@ test("reset-all waits for confirmation and cancel preserves the loadout", async 
     click(renderer, "confirm-reset");
     assert.deepEqual(selection(), BASE_HERO_IDS);
     assert.equal(inspected(renderer), "base-assassin");
+  } finally {
+    unmount(renderer);
+  }
+});
+
+test("a first visit saves a starter set of non-BASE heroes, one per class", async () => {
+  const renderer = await mount();
+  try {
+    const starter = selection();
+    for (const slot of BASE_CLASSES) {
+      const hero = HERO_CATALOG.find((entry) => entry.id === starter[slot]);
+      assert(hero, `${slot}: ${starter[slot]}`);
+      assert.equal(hero.mainClass, slot);
+      assert.notEqual(hero.id, BASE_HERO_IDS[slot]);
+    }
+    assert.equal(inspected(renderer), starter.assassin);
   } finally {
     unmount(renderer);
   }

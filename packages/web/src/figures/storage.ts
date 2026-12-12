@@ -13,6 +13,27 @@ function buildDefaultSelection(): FigureSetSelection {
   return { ...BASE_HERO_IDS };
 }
 
+/**
+ * A newcomer's first set: for every class a random hero from that class's pool,
+ * never the BASE figure unless the class has nothing else. Chosen once and saved,
+ * so it does not change between loads.
+ */
+export function buildStarterSelection(
+  catalog: HeroCatalog,
+  random: () => number = Math.random
+): FigureSetSelection {
+  const result = buildDefaultSelection();
+  for (const slot of BASE_CLASSES) {
+    const pool = catalog.filter(
+      (hero) => hero.mainClass === slot && hero.id !== BASE_HERO_IDS[slot]
+    );
+    if (pool.length === 0) continue;
+    const index = Math.min(pool.length - 1, Math.floor(random() * pool.length));
+    result[slot] = pool[index].id;
+  }
+  return result;
+}
+
 function buildState(selection: FigureSetSelection): FigureSetState {
   return {
     version: 1,
@@ -49,7 +70,14 @@ export function loadFigureSetState(catalog: HeroCatalog): FigureSetState {
 
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
-    return buildState(buildDefaultSelection());
+    // First visit: pick the starter set once and keep it.
+    const state = buildState(buildStarterSelection(catalog));
+    try {
+      saveFigureSetState(state);
+    } catch {
+      // Storage may be full or blocked; the set still applies for this load.
+    }
+    return state;
   }
 
   try {
