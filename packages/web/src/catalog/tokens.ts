@@ -74,6 +74,14 @@ export const VARIANT_FIGURE_ARTS = {
   "duolingo-berserker": new URL("../assets/figures/duolingo-berserker.webp", import.meta.url).href,
   "kaneki-centipede": new URL("../assets/figures/kaneki-centipede.webp", import.meta.url).href,
   "undyne-undying": new URL("../assets/figures/undyne-undying.webp", import.meta.url).href,
+  "engineering-miracle": new URL("../assets/figures/engineering-miracle.webp", import.meta.url)
+    .href,
+  "frisk-genocide": new URL("../assets/figures/frisk-genocide.webp", import.meta.url).href,
+  "guts-berserk": new URL("../assets/figures/guts-berserk.webp", import.meta.url).href,
+  "mettaton-ex": new URL("../assets/figures/mettaton-ex.webp", import.meta.url).href,
+  "mettaton-neo": new URL("../assets/figures/mettaton-neo.webp", import.meta.url).href,
+  "papyrus-unbeliever": new URL("../assets/figures/papyrus-unbeliever.webp", import.meta.url).href,
+  "sans-unbeliever": new URL("../assets/figures/sans-unbeliever.webp", import.meta.url).href,
 } as const;
 
 export const VARIANT_TOKENS = {
@@ -130,14 +138,16 @@ export const ARCH_TOKENS: Record<string, string> = {
 
 export const VARIANT_ARCH_TOKENS: Record<keyof typeof VARIANT_TOKENS, string> = {
   chicken: new URL("../assets/tokens/arch/chicken.webp", import.meta.url).href,
-  "duolingo-berserker": new URL("../assets/tokens/arch/duolingoBerserker.webp", import.meta.url).href,
+  "duolingo-berserker": new URL("../assets/tokens/arch/duolingoBerserker.webp", import.meta.url)
+    .href,
   "engineering-miracle": new URL("../assets/tokens/arch/kaiser_miracle.webp", import.meta.url).href,
   "frisk-genocide": new URL("../assets/tokens/arch/friskGenocide.webp", import.meta.url).href,
   "guts-berserk": new URL("../assets/tokens/arch/gutsBerserk.webp", import.meta.url).href,
   "kaneki-centipede": new URL("../assets/tokens/arch/kanekiScolopendra.webp", import.meta.url).href,
   "mettaton-ex": new URL("../assets/tokens/arch/mettaton_ex.webp", import.meta.url).href,
   "mettaton-neo": new URL("../assets/tokens/arch/mettaton_neo.webp", import.meta.url).href,
-  "papyrus-unbeliever": new URL("../assets/tokens/arch/unbeliever_papyrus.webp", import.meta.url).href,
+  "papyrus-unbeliever": new URL("../assets/tokens/arch/unbeliever_papyrus.webp", import.meta.url)
+    .href,
   "sans-unbeliever": new URL("../assets/tokens/arch/sansBT.webp", import.meta.url).href,
   "undyne-undying": new URL("../assets/tokens/arch/undyne_the_undying.webp", import.meta.url).href,
   femto: new URL("../assets/tokens/arch/femto.webp", import.meta.url).href,

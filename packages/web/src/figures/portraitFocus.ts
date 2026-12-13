@@ -37,6 +37,13 @@ const FACES: Record<string, readonly [x: number, y: number, height: number]> = {
   sans: [45, 31, 25],
   undyne: [50, 23, 15],
   "undyne-undying": [52, 33, 15],
+  "engineering-miracle": [51, 31, 13],
+  "frisk-genocide": [50, 42, 28],
+  "guts-berserk": [40, 29, 20],
+  "mettaton-ex": [43, 23, 15],
+  "mettaton-neo": [47, 16, 12],
+  "papyrus-unbeliever": [52, 29, 17],
+  "sans-unbeliever": [56, 27, 21],
   vladTepes: [48, 28, 14],
   zoro: [57, 20, 14],
 };
