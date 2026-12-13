@@ -45,6 +45,43 @@ export function InsomniaWatch() {
   return null;
 }
 
+/** Clicks on bare page in a row for "void-clicks"; anything that can be pressed starts it over. */
+export const VOID_CLICKS = 25;
+
+const PRESSABLE =
+  "a[href], button, input, select, textarea, label, summary, canvas, [contenteditable], " +
+  '[role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], ' +
+  '[role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [onclick]';
+
+/** Whether a click landed on nothing that can be pressed: the page itself, a margin, a heading. */
+export function isVoidClick(target: { closest?(selector: string): unknown } | null): boolean {
+  return !!target?.closest && !target.closest(PRESSABLE);
+}
+
+/** The run of void clicks after one more click on `target`: one more, or back to nothing. */
+export function nextVoidRun(run: number, target: Parameters<typeof isVoidClick>[0]): number {
+  return isVoidClick(target) ? run + 1 : 0;
+}
+
+/** Clicking into the void until the void answers: twenty-five in a row, no button between. */
+export function VoidClicks() {
+  const signedIn = useAuthStore((state) => state.status === "authenticated");
+  useEffect(() => {
+    if (!signedIn) return;
+    let run = 0;
+    const click = (event: MouseEvent) => {
+      run = nextVoidRun(run, event.target instanceof Element ? event.target : null);
+      if (run >= VOID_CLICKS) {
+        run = 0;
+        discoverSecret("void-clicks");
+      }
+    };
+    document.addEventListener("click", click, true);
+    return () => document.removeEventListener("click", click, true);
+  }, [signedIn]);
+  return null;
+}
+
 /** A short notice when a secret is found: it waits in the book, unnamed until opened there. */
 export function SecretToast() {
   const { t } = useI18n();

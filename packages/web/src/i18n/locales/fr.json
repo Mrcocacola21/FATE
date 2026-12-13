@@ -2954,6 +2954,10 @@
         "name": "Insomnie",
         "text": "Venez jouer à l’heure du loup, entre trois et quatre heures du matin."
       },
+      "void-clicks": {
+        "name": "Le vide clique en retour",
+        "text": "Clique 25 fois de suite dans le vide sans toucher un seul bouton."
+      },
       "empty-pocket": {
         "name": "Poche vide",
         "text": "Dépensez en boutique jusqu’à la dernière goutte d’essence."

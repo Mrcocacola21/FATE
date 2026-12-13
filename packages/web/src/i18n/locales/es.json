@@ -2954,6 +2954,10 @@
         "name": "Insomnio",
         "text": "Entra a jugar en la hora del lobo, entre las tres y las cuatro de la madrugada."
       },
+      "void-clicks": {
+        "name": "El vacío te devuelve el clic",
+        "text": "Haz clic en un espacio vacío 25 veces seguidas sin tocar ni un solo botón."
+      },
       "empty-pocket": {
         "name": "Bolsillo vacío",
         "text": "Gasta en la tienda hasta la última gota de esencia."

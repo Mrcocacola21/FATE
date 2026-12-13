@@ -2411,6 +2411,10 @@ export const en = {
         name: "Insomnia",
         text: "Come to play in the hour of the wolf, between three and four at night.",
       },
+      "void-clicks": {
+        name: "The Void Clicks Back",
+        text: "Click on empty space 25 times in a row without hitting a single button.",
+      },
       "empty-pocket": {
         name: "Empty Pocket",
         text: "Spend every last drop of essence in the shop.",

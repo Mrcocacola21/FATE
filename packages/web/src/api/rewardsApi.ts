@@ -4,7 +4,7 @@ import { isCosmeticKind, type CosmeticKind } from "../../../rules/src/cosmetics/
 
 export type AchievementState = "locked" | "progress" | "done" | "claimed";
 export const ACHIEVEMENT_CATEGORIES = ["victories", "bots", "heroes", "ranks", "secrets"] as const;
-export type ReportedSecret = "sigil-knock" | "hidden-scroll" | "insomnia";
+export type ReportedSecret = "sigil-knock" | "hidden-scroll" | "insomnia" | "void-clicks";
 export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number];
 export const DAILY_TIERS = ["easy", "medium", "hard"] as const;
 export type DailyTier = (typeof DAILY_TIERS)[number];

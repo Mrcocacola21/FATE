@@ -220,7 +220,12 @@ export interface AchievementDefinition {
 }
 
 /** Secrets the client reports (it alone sees the tap or the hour); worth little, verified by no one. */
-export const REPORTED_SECRETS = ["sigil-knock", "hidden-scroll", "insomnia"] as const;
+export const REPORTED_SECRETS = [
+  "sigil-knock",
+  "hidden-scroll",
+  "insomnia",
+  "void-clicks",
+] as const;
 /** Secrets the server records from the live match. */
 export const LIVE_SECRETS = ["three-doubles", "silent-victory", "good-loser"] as const;
 export type SecretId = (typeof REPORTED_SECRETS)[number] | (typeof LIVE_SECRETS)[number];
@@ -370,6 +375,7 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   secret("sigil-knock", 50, unlocked("sigil-knock"), { kind: "title", id: "knocker-at-the-seal" }),
   secret("hidden-scroll", 75, unlocked("hidden-scroll")),
   secret("insomnia", 50, unlocked("insomnia"), { kind: "title", id: "night-watch" }),
+  secret("void-clicks", 50, unlocked("void-clicks")),
   secret("empty-pocket", 100, (r) => (r.spentToZero ? 1 : 0)),
   secret("three-doubles", 150, unlocked("three-doubles")),
   secret("silent-victory", 150, unlocked("silent-victory")),

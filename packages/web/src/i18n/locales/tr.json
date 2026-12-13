@@ -2954,6 +2954,10 @@
         "name": "Uykusuzluk",
         "text": "Kurt saatinde, gece üç ile dört arasında oyuna gir."
       },
+      "void-clicks": {
+        "name": "Boşluk da sana tıklar",
+        "text": "Hiçbir düğmeye basmadan boş bir yere art arda 25 kez tıkla."
+      },
       "empty-pocket": {
         "name": "Boş Cep",
         "text": "Dükkânda özünü son damlasına kadar harca."

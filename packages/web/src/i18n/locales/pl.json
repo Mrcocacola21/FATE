@@ -2954,6 +2954,10 @@
         "name": "Bezsenność",
         "text": "Wejdź do gry w godzinie wilka, między trzecią a czwartą w nocy."
       },
+      "void-clicks": {
+        "name": "Otchłań klika z powrotem",
+        "text": "Kliknij w puste miejsce 25 razy z rzędu, nie trafiając w żaden przycisk."
+      },
       "empty-pocket": {
         "name": "Pusta kieszeń",
         "text": "Wydaj w sklepie esencję do ostatniej kropli."

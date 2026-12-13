@@ -2954,6 +2954,10 @@
         "name": "Schlaflos",
         "text": "Komm zur Stunde des Wolfs ins Spiel, zwischen drei und vier Uhr nachts."
       },
+      "void-clicks": {
+        "name": "Der Abgrund klickt zurück",
+        "text": "Klicke 25-mal hintereinander ins Leere, ohne einen einzigen Knopf zu treffen."
+      },
       "empty-pocket": {
         "name": "Leere Tasche",
         "text": "Gib im Laden deine Essenz bis zum letzten Tropfen aus."

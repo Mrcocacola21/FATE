@@ -2954,6 +2954,10 @@
         "name": "Insônia",
         "text": "Entre no jogo na hora do lobo, entre três e quatro da madrugada."
       },
+      "void-clicks": {
+        "name": "O abismo clica de volta",
+        "text": "Clique em um espaço vazio 25 vezes seguidas sem acertar nenhum botão."
+      },
       "empty-pocket": {
         "name": "Bolso vazio",
         "text": "Gaste na loja até a última gota de essência."

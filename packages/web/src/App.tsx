@@ -12,7 +12,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { ProfileSync } from "./profile/ProfileSync";
 import { PlayPage } from "./pages/PlayPage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { InsomniaWatch, SecretToast } from "./secrets/secrets";
+import { InsomniaWatch, SecretToast, VoidClicks } from "./secrets/secrets";
 import { useGameStore } from "./store";
 import { VFX_PREVIEW_ROUTE } from "./features/vfx/vfxPreviewScenarios";
 import { AppShell } from "./layout/AppShell";
@@ -178,6 +178,7 @@ export default function App() {
         <MessageDock />
         <SecretToast />
         <InsomniaWatch />
+        <VoidClicks />
       </CapabilitiesProvider>
     </ErrorBoundary>
   );
