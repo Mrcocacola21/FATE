@@ -47,6 +47,7 @@ import "./ui/cursors.css";
 import { getLanguage, loadLocale, updateDocumentLanguage } from "./i18n";
 import { getEffectsLevel } from "./ui/effects";
 import { installEmptyClickDust } from "./ui/emptyClickDust";
+import { installPageButtonClick } from "./ui/pageButtonClick";
 import { BrowserRouter } from "react-router";
 
 updateDocumentLanguage();
@@ -54,6 +55,8 @@ updateDocumentLanguage();
 getEffectsLevel();
 // Ember dust and a parchment whisper on a mouse click in empty page space.
 installEmptyClickDust();
+// A muted glassy tick for a button pressed on a page (the sidebar keeps its own sound).
+installPageButtonClick();
 
 // A language other than Ukrainian or English is fetched first, so the first page is in it.
 void loadLocale(getLanguage()).finally(() =>

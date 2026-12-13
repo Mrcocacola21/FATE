@@ -5,7 +5,7 @@ import { playUiSfx, prepareAudioFromGesture } from "./uiSfx";
 import { SOUND_REGISTRY } from "../../assets/sfx/registry";
 import type { SoundCue } from "./sfxTypes";
 
-test("interface clicks are silent; only a rejected action has a restrained cue", (t) => {
+test("unlocking audio is silent and a rejected action has a restrained cue", (t) => {
   t.mock.timers.enable({ apis: ["Date"] });
   const cues: SoundCue[] = [];
   t.mock.method(sfxPlayer, "play", (cue: SoundCue | string | undefined) => {
@@ -21,7 +21,10 @@ test("interface clicks are silent; only a rejected action has a restrained cue",
   assert.equal(cues.length, 1, "rapid repeated rejections are throttled");
   assert.equal(cues[0].key, "common.ui.actionInvalid");
   assert.equal(cues[0].category, "ui");
-  assert(!("common.ui.buttonClick" in SOUND_REGISTRY), "the click sound is gone");
+  assert(!("common.ui.buttonClick" in SOUND_REGISTRY), "no generic click: page buttons have their own tick");
+  assert.equal(SOUND_REGISTRY["common.ui.pageButton"].sources.length, 4, "the page-button tick varies");
+  assert.equal(SOUND_REGISTRY["common.ui.runePage"].category, "ui");
+  assert.equal(SOUND_REGISTRY["common.ui.runeBlock"].sources.length, 2, "the block shimmer varies");
 });
 
 test("the book has its own cues, throttled per kind so a riffle is not swallowed", (t) => {

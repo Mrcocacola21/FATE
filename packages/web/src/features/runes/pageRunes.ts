@@ -1,3 +1,4 @@
+import { shimmerPage } from "./runeSound";
 import { budget, flicker, glyph, layer, reduced, unseen, type RuneTone } from "./runeMagic";
 
 /*
@@ -243,6 +244,7 @@ export function dissolvePage(
 }
 
 const gathering = new WeakMap<Element, number>();
+
 /**
  * A page is written out of runes: those still hanging from the page before fly onto its letters
  * (new ones come in from the edges of the window when there are not enough), and the page shows
@@ -257,6 +259,7 @@ export function gatherPage(
   const last = gathering.get(element);
   if (last && performance.now() - last < 800) return;
   gathering.set(element, performance.now());
+  shimmerPage();
   element.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], {
     duration: 1250,
     easing: "ease-out",

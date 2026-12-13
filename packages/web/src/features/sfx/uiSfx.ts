@@ -13,7 +13,10 @@ export type UiSfxKind =
   | "bookPlace"
   | "bookCloseCreak"
   | "bookClose"
-  | "pageWhisper";
+  | "pageWhisper"
+  | "pageButton"
+  | "runePage"
+  | "runeBlock";
 
 /** Reusable gesture entry point for shell, board and selected action controls. */
 export function prepareAudioFromGesture(): void {
@@ -25,9 +28,10 @@ export function prepareAudioFromGesture(): void {
 }
 
 /**
- * Interface clicks are silent by design. The cues are a rejected action, the book itself (a page
- * turning between sections, the cover opening and closing) and a soft parchment whisper when the
- * mouse clicks an empty part of a page.
+ * The interface cues: a rejected action, the book itself (a page turning between sections, the
+ * cover opening and closing), a soft parchment whisper when the mouse clicks an empty part of a
+ * page, a muted glassy tick for a button pressed on a page (the sidebar keeps its own) and a
+ * shimmer as a page is written out of runes (a lighter one for a block of it).
  */
 export function playUiSfx(kind: UiSfxKind): void {
   prepareAudioFromGesture();

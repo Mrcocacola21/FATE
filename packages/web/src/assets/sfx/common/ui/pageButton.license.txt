@@ -1,0 +1,5 @@
+pageButton01.wav - pageButton04.wav
+
+Synthesised for FATE (numpy, seeded): a glassy sine blip with a tiny downward glide, a third
+partial and a breath of filtered air, in four pitches (A6, B6, C#7, G6). Original work made for
+this repository; no third-party audio and no licence obligations.

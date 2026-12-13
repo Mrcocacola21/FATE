@@ -10,6 +10,7 @@
  */
 
 import { getEffectsLevel, noMotion } from "../../ui/effects";
+import { shimmerBlock } from "./runeSound";
 
 const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ✶✧☽☉♄♃☿";
 export type RuneTone = "violet" | "gold";
@@ -388,6 +389,7 @@ export function dissolveBlock(
   if (!element || reduced() || !(element instanceof HTMLElement)) return;
   const rect = at ?? element.getBoundingClientRect();
   if (!onScreen(rect)) return;
+  shimmerBlock();
   const anchor = childAt ?? placeOfChild(element);
   const ghost = element.cloneNode(true) as HTMLElement;
   ghost.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
@@ -465,6 +467,7 @@ export function gatherBlock(
   gathered.set(element, performance.now());
   const rect = element.getBoundingClientRect();
   if (!onScreen(rect)) return;
+  shimmerBlock();
   const headings = Array.from(element.querySelectorAll("h1, h2, h3, .section-kicker")).slice(0, 3);
   const targets = [
     ...edgePoints(rect, budget(22)),
