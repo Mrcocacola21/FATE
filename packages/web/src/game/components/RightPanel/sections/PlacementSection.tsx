@@ -4,6 +4,7 @@ import type { ActionMode } from "../../../../store";
 import { useI18n } from "../../../../i18n";
 import { getPlacementUnitLabel } from "../../../../i18n/displayMetadata";
 import { getUnitTokenAsset } from "../../../../assets/registry";
+import { beginPlacementDrag } from "../../../placementDrag/placementDrag";
 
 interface PlacementSectionProps {
   unplacedUnits: UnitState[];
@@ -45,11 +46,24 @@ export const PlacementUnitRow: FC<PlacementUnitRowProps> = ({
           : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/45 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800"
       }`}
       onClick={() => onSelect(unit.id)}
+      onPointerDown={(event) => {
+        if (disabled) return;
+        beginPlacementDrag(event.nativeEvent, {
+          source: event.currentTarget,
+          art: tokenAsset.arch,
+          onStart: () => onSelect(unit.id),
+        });
+      }}
+      onDragStart={(event) => event.preventDefault()}
       disabled={disabled}
+      data-placement-row=""
     >
       <img
         src={tokenAsset.src}
         alt=""
+        draggable={false}
+        // The token is the touch handle: on it a finger drags instead of scrolling the list.
+        style={{ touchAction: "none" }}
         className="h-9 w-9 shrink-0 rounded-lg border border-white/40 bg-slate-950 object-contain shadow-sm dark:border-black/50"
       />
       <span className="min-w-0 truncate">{label}</span>

@@ -40,6 +40,10 @@
   color: #ffe2a6;
   text-shadow: 0 0 9px rgb(255 196 120 / 0.95);
 }
+.rune-glyph--blue {
+  color: #bfe0ff;
+  text-shadow: 0 0 9px rgb(90 160 235 / 0.95);
+}
 /* A word being written is veiled until its runes land. */
 [data-rune-veil] {
   opacity: 0 !important;

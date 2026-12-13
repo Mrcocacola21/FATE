@@ -13,7 +13,7 @@ import { getEffectsLevel, noMotion } from "../../ui/effects";
 import { shimmerBlock } from "./runeSound";
 
 const RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ✶✧☽☉♄♃☿";
-export type RuneTone = "violet" | "gold";
+export type RuneTone = "violet" | "gold" | "blue";
 
 /** No runes at all: no browser, or the visual effects are off (which "auto" picks for a system
     that asks for reduced motion). */
@@ -302,7 +302,12 @@ export function magicCircle(
 /** A short flare on something that has just received magic. */
 export function glow(element: Element | null | undefined, tone: RuneTone = "violet"): void {
   if (!element || reduced() || typeof (element as HTMLElement).animate !== "function") return;
-  const colour = tone === "gold" ? "rgb(222 190 132 / 0.95)" : "rgb(167 124 224 / 0.95)";
+  const colour =
+    tone === "gold"
+      ? "rgb(222 190 132 / 0.95)"
+      : tone === "blue"
+        ? "rgb(120 180 240 / 0.95)"
+        : "rgb(167 124 224 / 0.95)";
   (element as HTMLElement).animate(
     [{ filter: `brightness(1.6) drop-shadow(0 0 14px ${colour})` }, { filter: "none" }],
     { duration: 700 },

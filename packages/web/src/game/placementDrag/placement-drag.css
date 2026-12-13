@@ -1,0 +1,70 @@
+/* Dragging a figure from the deployment list (placementDrag.ts). */
+.placement-sketch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 50% 45%;
+  /* Kept as a 3D body: no opacity, overflow or filter here, which would flatten it. */
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.placement-sketch__rim,
+.placement-sketch__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 5px 5px / 40% 40% 5px 5px;
+}
+.placement-sketch__rim {
+  background: rgb(30 90 170 / 0.55);
+  border: 1px solid rgb(120 185 250 / 0.75);
+}
+.placement-sketch__face {
+  overflow: hidden;
+  border: 1.5px dashed rgb(150 205 255 / 0.95);
+  background: rgb(40 110 200 / 0.35);
+  /* The runes pour into it: it breathes as it fills. */
+  animation: placement-sketch-fill 1.1s ease-in-out infinite;
+}
+.placement-sketch__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A blueprint of the token, not the token: blue, washed out, see-through. */
+  filter: grayscale(1) brightness(1.15) sepia(1) hue-rotate(170deg) saturate(2.2);
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+.placement-sketch[data-snapped="true"] .placement-sketch__face {
+  border-style: solid;
+}
+.placement-trail-rune {
+  font-size: 12px;
+  color: #d8ecff;
+  text-shadow:
+    0 0 5px rgb(90 160 235 / 1),
+    0 0 10px rgb(90 160 235 / 0.6);
+}
+body.placement-dragging,
+body.placement-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.board-cell[data-drop-target="true"] {
+  box-shadow:
+    inset 0 0 0 2px rgb(140 200 255 / 0.9),
+    inset 0 0 18px rgb(90 160 235 / 0.45);
+}
+@keyframes placement-sketch-fill {
+  0%,
+  100% {
+    box-shadow:
+      0 0 14px rgb(90 160 235 / 0.55),
+      inset 0 0 10px rgb(120 190 255 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 24px rgb(90 160 235 / 0.85),
+      inset 0 0 20px rgb(140 200 255 / 0.6);
+  }
+}
