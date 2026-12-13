@@ -9,6 +9,7 @@ import { getClassLabel, getHeroDisplayName, getStatLabel } from "../i18n/display
 import { LECHY_ID } from "../rulesHints";
 import { type FrameId } from "./frames";
 import { FrameArt } from "../cosmetics/motion";
+import { portraitTokenStyle } from "./portraitFocus";
 
 export function HeroPortrait({
   heroId,
@@ -32,7 +33,7 @@ export function HeroPortrait({
       data-frame={token && frame ? frame : undefined}
       aria-hidden="true"
     >
-      <img src={src} alt="" loading="lazy" />
+      <img src={src} alt="" loading="lazy" style={token ? portraitTokenStyle(heroId) : undefined} />
       {missing && (
         <span className="figure-portrait-fallback">
           {label.charAt(0).toLocaleUpperCase(language)}
