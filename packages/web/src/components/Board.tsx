@@ -109,12 +109,6 @@ function getUnitLabel(unitClass: string): string {
   return unitClass.charAt(0).toUpperCase();
 }
 
-function getClassMarker(unitClass: string): string | null {
-  if (unitClass === "assassin") return "D";
-  if (unitClass === "archer") return "B";
-  return null;
-}
-
 function getHighlightClass(
   kind:
     | "place"
@@ -312,7 +306,6 @@ export const Board: FC<BoardProps> = ({
   }, [presentationActive, onPresentationActiveChange]);
   const labelFontSize = Math.max(10, Math.round(cellSize * 0.22));
   const pieceFontSize = Math.max(10, Math.round(cellSize * 0.24));
-  const markerFontSize = Math.max(8, Math.round(cellSize * 0.18));
   const badgeSize = Math.round(cellSize * 0.7);
   const tokenInset = Math.max(2, Math.round(cellSize * 0.08));
   const tokenSize = Math.max(16, cellSize - tokenInset * 2);
@@ -663,7 +656,6 @@ export const Board: FC<BoardProps> = ({
         const isFriendly = playerId ? unit.owner === playerId : false;
         const isHiddenEnemy = !isFriendly && unit.isStealthed;
         const isTrackedHiddenEnemy = isHiddenEnemy && unit.chikatiloMarkStatus?.exactTrackingActive;
-        const marker = getClassMarker(unit.class);
         const unitView = view.units[unit.id] ?? renderedUnits[unit.id];
         const tokenId = unitView?.figureId ?? unitView?.heroId ?? unit.class;
         const tokenAsset = getUnitTokenAsset(unitView);
@@ -777,14 +769,6 @@ export const Board: FC<BoardProps> = ({
               />
             )}
             {frame && <FrameArt frame={frame} className="unit-token__frame" />}
-            {marker && (
-              <span
-                className="absolute -right-1 -top-1 rounded-full bg-white px-1 font-bold text-slate-700 shadow dark:bg-slate-200 dark:text-slate-900"
-                style={{ fontSize: markerFontSize }}
-              >
-                {marker}
-              </span>
-            )}
           </div>
         );
       } else if (lastKnownCount > 0) {
