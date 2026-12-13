@@ -28,7 +28,12 @@ export interface LeafCorner {
 }
 const FLAT: LeafCorner = { origin: [0, 0], ear: 0 };
 
-export const PAGE_TURN_MS = 520;
+/**
+ * A whole turn's sweep, most of it out of view: the leaf leaves the page at about 0.69 of it, at
+ * 335 ms, on the rustle's last flick (pageTurn01.wav: grabbed at 40 ms, last flick at 340 ms,
+ * quiet by 380 ms). The turn ends there; the rest of the sweep, off the page, is not waited for.
+ */
+export const PAGE_TURN_MS = 485;
 /**
  * Stacking of the turn's layers: above the sidebar (30) and below the floating mini-chat,
  * notifications and rules (60), so those stay on top of the book while a page turns.
@@ -440,8 +445,12 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   document.body.append(...frames);
   document.documentElement.dataset.pageTurning = "";
 
-  // Laying a leaf back down is a gentler move than flicking one away: it takes a little longer.
-  const total = Math.round(turnDuration(bundle) * (direction === "backward" ? 1.2 : 1));
+  // Forward the turn ends as the leaf leaves the page, with the rustle; the rest of its sweep is
+  // out of view. Laying a leaf back down is a gentler move: it spans the same stretch of the
+  // sweep a little slower, landing as the rustle dies away.
+  const sweep = turnDuration(bundle);
+  const inView = sweep * leafGoneAt(width, height, corner);
+  const total = Math.round(direction === "backward" ? inView * 1.15 : inView);
   // Forward, the leaf lifts slowly from the ear and flies off, the rest of its sweep out of view.
   // Backward it must not spend that sweep out of view and then rush in, its whole glowing back
   // flashing over the page in a frame or two. It comes in from the edge it would leave by, and
@@ -454,8 +463,8 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   const reachTo = direction === "backward" ? foldReach(width, height, 0, corner) : 0;
   const easeSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
   const poseAt = (elapsed: number) => {
+    if (direction === "forward") return turning.pose(Math.min(1, Math.max(0, elapsed / sweep)));
     const t = Math.min(1, Math.max(0, elapsed / total));
-    if (direction === "forward") return turning.pose(t);
     if (t >= 1) return turning.pose(0);
     const reach = reachFrom + (reachTo - reachFrom) * easeSine(t);
     turning.pose(progressAtReach(width, height, reach, corner));
