@@ -74,22 +74,47 @@ const at = (p: Point) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
  * back and forth) would otherwise pile up into thousands and stall the page: past this, the
  * oldest runes vanish to make room for the newest spell.
  */
-export const MAX_RUNES_IN_AIR = 360;
+export const MAX_RUNES_IN_AIR = 420;
 const inAir = new Map<HTMLElement, () => void>();
+/** Runes hanging idle (left by a page, waiting for the next): the first to make room. */
+const idle = new Set<HTMLElement>();
 /**
  * A rune takes off: room is made for it first, and `vanish` takes it away at once if it later
- * has to make room for newer ones. It counts until `landRune`.
+ * has to make room for newer ones. Runes hanging idle go before any in flight, so the spell
+ * playing now keeps its runes. It counts until `landRune`.
  */
-export function launchRune(rune: HTMLElement, vanish: () => void): void {
-  for (const [old, gone] of inAir) {
-    if (inAir.size < MAX_RUNES_IN_AIR) break;
-    inAir.delete(old);
-    gone();
+export function launchRune(
+  rune: HTMLElement,
+  vanish: () => void,
+  { hanging = false }: { hanging?: boolean } = {},
+): void {
+  // A rune taken up again (a page's hanging rune flying onto the next page) is the newest now.
+  inAir.delete(rune);
+  idle.delete(rune);
+  if (inAir.size >= MAX_RUNES_IN_AIR) {
+    // Runes already taken off the page (their layer gone with it) make room first, unseen.
+    for (const old of inAir.keys()) if (!old.isConnected) drop(old);
+    for (const old of idle) {
+      if (inAir.size < MAX_RUNES_IN_AIR) break;
+      drop(old);
+    }
+    for (const old of inAir.keys()) {
+      if (inAir.size < MAX_RUNES_IN_AIR) break;
+      drop(old);
+    }
   }
   inAir.set(rune, vanish);
+  if (hanging) idle.add(rune);
+}
+function drop(rune: HTMLElement): void {
+  const vanish = inAir.get(rune);
+  inAir.delete(rune);
+  idle.delete(rune);
+  vanish?.();
 }
 export function landRune(rune: HTMLElement): void {
   inAir.delete(rune);
+  idle.delete(rune);
 }
 export const runesInAir = () => inAir.size;
 /** The ghosts of blocks coming apart: only the latest few stay, older ones go at once. */

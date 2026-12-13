@@ -256,13 +256,17 @@ export function dissolvePage(
     const entry = { rune: element, stop: flicker(element), drift, hover };
     pool.push(entry);
     // A page clicked away again and again keeps leaving runes: the oldest make room.
-    launchRune(element, () => {
-      const index = pool.indexOf(entry);
-      if (index >= 0) pool.splice(index, 1);
-      entry.stop();
-      hover.cancel();
-      element.remove();
-    });
+    launchRune(
+      element,
+      () => {
+        const index = pool.indexOf(entry);
+        if (index >= 0) pool.splice(index, 1);
+        entry.stop();
+        hover.cancel();
+        element.remove();
+      },
+      { hanging: true },
+    );
   }
   if (poolTimer) clearTimeout(poolTimer);
   poolTimer = setTimeout(releasePool, span + 400);
