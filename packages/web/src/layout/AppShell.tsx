@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useI18n } from "../i18n";
 import { useGameStore } from "../store";
 import { useCapabilities } from "./Capabilities";
@@ -340,7 +340,13 @@ export function AppShell({
             <Sidebar {...sidebarProps} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
           </div>
           <header className="shell-mobile-bar">
-            <span className="fate-brand text-lg">{t("auth.brand")}</span>
+            <Link
+              to="/"
+              className="fate-brand shell-mobile-brand text-lg"
+              data-testid="mobile-brand"
+            >
+              {t("auth.brand")}
+            </Link>
             <span className="shell-mobile-bar__end">
               <NotificationBell align="end" />
               <button

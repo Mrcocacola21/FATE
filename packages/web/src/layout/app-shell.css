@@ -591,7 +591,8 @@ html[data-page-turning] #app-content *::after {
 .shell-account-trigger:focus-visible,
 .shell-account__identity:focus-visible,
 .shell-fold:focus-visible,
-.shell-brand:focus-visible {
+.shell-brand:focus-visible,
+.shell-mobile-brand:focus-visible {
   outline: 2px solid rgb(var(--fate-warm));
   outline-offset: 3px;
 }
@@ -711,4 +712,8 @@ html[data-page-turning] #app-content *::after {
   .shell-fold svg {
     transition: none;
   }
+}
+.shell-mobile-brand {
+  color: inherit;
+  text-decoration: none;
 }
