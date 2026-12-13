@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { HeroMeta } from "rules";
 import type { HeroDefinition } from "./types";
-import { getFigureArtSrc, getHeroVisualVariants, getTokenArchSrc } from "../assets/registry";
+import { getFigureArtSrc, getHeroVisualVariants } from "../assets/registry";
 import { FigureSetAbilityCard } from "../components/abilities/FigureSetAbilityCard";
 import { GrimoireHead } from "../components/grimoire";
 import { useI18n } from "../i18n";
@@ -23,8 +23,9 @@ export function HeroPortrait({
   frame?: FrameId | null;
 }) {
   const { language } = useI18n();
-  const src = token ? getTokenArchSrc(heroId) : getFigureArtSrc(heroId);
-  const missing = src === (token ? getTokenArchSrc("_missing") : getFigureArtSrc("_missing"));
+  // The small token shows the same portrait as the card, drawn in close on the face.
+  const src = getFigureArtSrc(heroId);
+  const missing = src === getFigureArtSrc("_missing");
   return (
     <span
       className={`figure-portrait ${token ? "figure-portrait-token" : ""}`}

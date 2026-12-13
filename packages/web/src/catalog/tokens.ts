@@ -14,24 +14,24 @@ export const FIGURE_ARTS: Record<string, string> = {
   sans: new URL("../assets/figures/sans.webp", import.meta.url).href,
   asgore: new URL("../assets/figures/asgore.webp", import.meta.url).href,
   undyne: new URL("../assets/figures/undyne.webp", import.meta.url).href,
-  guts: new URL("../assets/figures/guts.jpg", import.meta.url).href,
-  griffith: new URL("../assets/figures/griffith.png", import.meta.url).href,
-  femto: FALLBACK_FIGURE,
+  guts: new URL("../assets/figures/guts.webp", import.meta.url).href,
+  griffith: new URL("../assets/figures/griffith.webp", import.meta.url).href,
+  femto: new URL("../assets/figures/femto.webp", import.meta.url).href,
   jebe: new URL("../assets/figures/jebe.webp", import.meta.url).href,
   hassan: new URL("../assets/figures/hassan.webp", import.meta.url).href,
-  kaladin: new URL("../assets/figures/kalladin.webp", import.meta.url).href,
+  kaladin: new URL("../assets/figures/kaladin.webp", import.meta.url).href,
   papyrus: new URL("../assets/figures/papyrus.webp", import.meta.url).href,
-  mettaton: new URL("../assets/figures/mettaton.png", import.meta.url).href,
+  mettaton: new URL("../assets/figures/mettaton.webp", import.meta.url).href,
   loki: new URL("../assets/figures/loki.webp", import.meta.url).href,
   riverPerson: new URL("../assets/figures/riverPerson.webp", import.meta.url).href,
   odin: new URL("../assets/figures/odin.webp", import.meta.url).href,
   duolingo: new URL("../assets/figures/duolingo.webp", import.meta.url).href,
   jackRipper: new URL("../assets/figures/jackRipper.webp", import.meta.url).href,
   kaneki: new URL("../assets/figures/kaneki.webp", import.meta.url).href,
-  artemida: new URL("../assets/figures/artemida.png", import.meta.url).href,
-  donKihote: new URL("../assets/figures/DonKihote.jpg", import.meta.url).href,
-  luche: new URL("../assets/figures/luche.png", import.meta.url).href,
-  zoro: new URL("../assets/figures/zoro.png", import.meta.url).href,
+  artemida: new URL("../assets/figures/artemida.webp", import.meta.url).href,
+  donKihote: new URL("../assets/figures/donKihote.webp", import.meta.url).href,
+  luche: new URL("../assets/figures/luche.webp", import.meta.url).href,
+  zoro: new URL("../assets/figures/zoro.webp", import.meta.url).href,
   _missing: FALLBACK_FIGURE,
 };
 
@@ -70,10 +70,10 @@ export const TOKENS: Record<string, string> = {
 };
 
 export const VARIANT_FIGURE_ARTS = {
-  chicken: new URL("../assets/tokens/chicken.png", import.meta.url).href,
-  "duolingo-berserker": new URL("../assets/tokens/duolingoBerserker.png", import.meta.url).href,
-  "kaneki-centipede": new URL("../assets/tokens/kanekiScolopendra.png", import.meta.url).href,
-  "undyne-undying": new URL("../assets/figures/undyne_the_undying.webp", import.meta.url).href,
+  chicken: new URL("../assets/figures/chicken.webp", import.meta.url).href,
+  "duolingo-berserker": new URL("../assets/figures/duolingo-berserker.webp", import.meta.url).href,
+  "kaneki-centipede": new URL("../assets/figures/kaneki-centipede.webp", import.meta.url).href,
+  "undyne-undying": new URL("../assets/figures/undyne-undying.webp", import.meta.url).href,
 } as const;
 
 export const VARIANT_TOKENS = {

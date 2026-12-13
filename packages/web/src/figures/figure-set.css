@@ -135,9 +135,12 @@
   border: 1px solid rgb(var(--fate-warm) / 0.45);
   border-radius: 17px 17px 5px 5px;
 }
+/* The portrait is a half-length painting: the token closes in on the head. */
 .figure-portrait-token img {
   object-fit: cover;
-  object-position: top;
+  object-position: center 18%;
+  transform: scale(1.7);
+  transform-origin: 50% 22%;
 }
 .figure-portrait-fallback {
   position: absolute;
