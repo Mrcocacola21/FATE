@@ -168,6 +168,49 @@ export function foldPolygon(
   return result;
 }
 
+/**
+ * How far a turn goes before the leaf is gone from the page: past this progress no part of it
+ * (page or flap) is in view, only the rest of its sweep off to the bottom right.
+ */
+export function leafGoneAt(width: number, height: number, corner?: LeafCorner): number {
+  const origin = corner?.origin ?? [0, 0];
+  const gone = (progress: number) =>
+    foldPolygon(width, height, foldAt(width, height, progress, corner), "page", origin).length ===
+    0;
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 24; step += 1) {
+    const middle = (low + high) / 2;
+    if (gone(middle)) high = middle;
+    else low = middle;
+  }
+  return high;
+}
+
+/** How far the fold line is from the leaf's corner at `progress`: it only grows as a turn goes. */
+export function foldReach(width: number, height: number, progress: number, corner?: LeafCorner) {
+  const fold = foldAt(width, height, progress, corner);
+  const [cx, cy] = corner?.origin ?? [0, 0];
+  return Math.hypot(fold.mid[0] - cx, fold.mid[1] - cy);
+}
+
+/** The progress at which the fold line is `reach` from the leaf's corner. */
+export function progressAtReach(
+  width: number,
+  height: number,
+  reach: number,
+  corner?: LeafCorner,
+): number {
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 24; step += 1) {
+    const middle = (low + high) / 2;
+    if (foldReach(width, height, middle, corner) < reach) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
 /** CSS `matrix()` arguments that mirror the plane across the fold line. */
 export function mirrorMatrix(fold: Fold): [number, number, number, number, number, number] {
   const [nx, ny] = fold.normal;
@@ -300,7 +343,12 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     const flap = layer("page-turn__flap", { width: `${width}px`, height: `${height}px` });
     if (bundle > 0) flap.style.boxShadow = bundleEdge(bundle);
     const gloss = layer("page-turn__gloss", { width: "160px", height: `${reach}px` });
-    flap.append(gloss);
+    // The leaf's dog-ear as the page draws it, laid over the flap's own corner: it shows as the
+    // fold closes on the ear, so the glowing back and its gilt edges settle into the plain ear
+    // instead of lighting up the corner and then snapping to it when the turn ends.
+    const ear = layer("page-turn__ear");
+    flap.append(gloss, ear);
+    const restingReach = foldReach(width, height, 0, corner);
     if (own) holder.append(turning);
     holder.append(shadow, flap);
     return {
@@ -325,7 +373,28 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
           band.style.transform = `rotate(${angle}deg)`;
         }
         const moving = progress > 0 && progress < 1;
-        shadow.style.opacity = moving ? Math.min(1, (1 - progress) * 3).toFixed(3) : "0";
+        // 1 with the fold on the ear, 0 once it is five ears away: the back grows plain as it closes.
+        const away =
+          corner.ear > 0
+            ? (foldReach(width, height, progress, corner) - restingReach) / (corner.ear * 5)
+            : 1;
+        const settled = 1 - Math.min(1, Math.max(0, away));
+        const settle = settled * settled * (3 - 2 * settled);
+        const flapShape = foldPolygon(width, height, fold, "flap", corner.origin);
+        const xs = flapShape.map(([x]) => x);
+        const ys = flapShape.map(([, y]) => y);
+        Object.assign(ear.style, {
+          left: `${Math.min(...xs)}px`,
+          top: `${Math.min(...ys)}px`,
+          width: `${Math.max(...xs) - Math.min(...xs)}px`,
+          height: `${Math.max(...ys) - Math.min(...ys)}px`,
+          opacity: settle.toFixed(3),
+          display: settle > 0 && flapShape.length ? "block" : "none",
+        });
+        gloss.style.opacity = (1 - settle).toFixed(3);
+        shadow.style.opacity = moving
+          ? (Math.min(1, (1 - progress) * 3) * (1 - settle)).toFixed(3)
+          : "0";
         flap.style.visibility = moving ? "visible" : "hidden";
       },
     };
@@ -356,10 +425,14 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     // The old page waits underneath and the live page, with the sections between inside it,
     // lands on it, on a solid sheet of paper so nothing shows through it.
     frame(Z.under).append(old);
+    // A grimoire leaf is already solid paper with its own glow: painting it plain while it turns
+    // would darken it, and it would light up again the moment the turn ends.
+    const ownPaper = getComputedStyle(main).backgroundColor;
+    const solid = !/^(transparent|rgba\(.*,\s*0\))$/.test(ownPaper);
     Object.assign(main.style, {
       position: "relative",
       zIndex: String(Z.live),
-      background: "rgb(var(--fate-bg))",
+      background: solid ? main.style.background : "rgb(var(--fate-bg))",
       minHeight: "100dvh",
     });
     turning = leaf(Z.top, main, -rect.top, bundle, false);
@@ -367,10 +440,26 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   document.body.append(...frames);
   document.documentElement.dataset.pageTurning = "";
 
-  const total = turnDuration(bundle);
-  const [from, to] = direction === "forward" ? [0, 1] : [1, 0];
-  const poseAt = (elapsed: number) =>
-    turning.pose(from + (to - from) * Math.min(1, Math.max(0, elapsed / total)));
+  // Laying a leaf back down is a gentler move than flicking one away: it takes a little longer.
+  const total = Math.round(turnDuration(bundle) * (direction === "backward" ? 1.2 : 1));
+  // Forward, the leaf lifts slowly from the ear and flies off, the rest of its sweep out of view.
+  // Backward it must not spend that sweep out of view and then rush in, its whole glowing back
+  // flashing over the page in a frame or two. It comes in from the edge it would leave by, and
+  // its fold line travels evenly from there to the ear (easing in and out), however unevenly
+  // the curve's progress would carry it across the page.
+  const reachFrom =
+    direction === "backward"
+      ? foldReach(width, height, leafGoneAt(width, height, corner) * 0.99, corner)
+      : 0;
+  const reachTo = direction === "backward" ? foldReach(width, height, 0, corner) : 0;
+  const easeSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
+  const poseAt = (elapsed: number) => {
+    const t = Math.min(1, Math.max(0, elapsed / total));
+    if (direction === "forward") return turning.pose(t);
+    if (t >= 1) return turning.pose(0);
+    const reach = reachFrom + (reachTo - reachFrom) * easeSine(t);
+    turning.pose(progressAtReach(width, height, reach, corner));
+  };
 
   // The leaf rustles as it lifts; a bundle rustles a few times over, like a handful of pages.
   const rustles = Array.from({ length: Math.min(1 + bundle, 4) }, (_, index) =>
@@ -380,7 +469,7 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
   let raf = 0;
   let done = false;
   // Hidden tabs pause animation frames; the timer still clears the layers off the new page.
-  const fallback = window.setTimeout(() => finish(), total + 250);
+  const fallback = window.setTimeout(() => finish(), total + 600);
   const finish = () => {
     if (done) return;
     done = true;
@@ -391,9 +480,13 @@ export function playPageTurn(main: HTMLElement, snapshot: PageSnapshot): () => v
     Object.assign(main.style, saved);
     delete document.documentElement.dataset.pageTurning;
   };
-  const started = performance.now();
+  // The clock starts at the first frame the browser paints, not when the turn is set up: the new
+  // page is still being laid out then, and a turn timed from before that would leap ahead on
+  // its first painted frame.
+  let started = -1;
   poseAt(0);
   const step = (now: number) => {
+    if (started < 0) started = now;
     const elapsed = now - started;
     poseAt(elapsed);
     if (elapsed < total) raf = requestAnimationFrame(step);

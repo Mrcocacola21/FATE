@@ -7,6 +7,9 @@ import {
   bundleEdge,
   foldAt,
   foldPolygon,
+  foldReach,
+  progressAtReach,
+  leafGoneAt,
   liftedCorner,
   mirrorMatrix,
   riffleBetween,
@@ -102,5 +105,27 @@ test("a dog-eared leaf starts its turn from the ear and lies back into it", () =
     for (const part of ["page", "flap"] as const)
       for (const [px] of foldPolygon(W, H, foldAt(W, H, progress, corner), part, corner.origin))
         assert.ok(px >= 9 - 0.01);
+  }
+});
+
+test("a leaf turning back starts at the edge of view, not out of sight", () => {
+  const corner = { origin: [9, 0] as const, ear: 24 };
+  const gone = leafGoneAt(W, H, corner);
+  assert.ok(gone > 0.3 && gone < 0.9, `gone at ${gone}`);
+  const page = (progress: number) =>
+    foldPolygon(W, H, foldAt(W, H, progress, corner), "page", corner.origin);
+  // Just before it is gone, a sliver of the leaf is still on the page; just after, nothing.
+  assert.ok(page(gone * 0.98).length > 0);
+  assert.equal(page(Math.min(1, gone + 0.01)).length, 0);
+});
+
+test("the fold's reach from the corner only grows, and maps back to its progress", () => {
+  const corner = { origin: [9, 0] as const, ear: 24 };
+  let last = -1;
+  for (let progress = 0; progress <= 1; progress += 0.05) {
+    const reach = foldReach(W, H, progress, corner);
+    assert.ok(reach > last);
+    last = reach;
+    assert.ok(Math.abs(progressAtReach(W, H, reach, corner) - progress) < 1e-4);
   }
 });

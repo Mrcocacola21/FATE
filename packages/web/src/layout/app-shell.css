@@ -409,6 +409,18 @@ html[data-page-turning] #app-content *::after {
     transparent 50.5%
   );
 }
+/* The dog-ear on the flap's corner, drawn as the page's own ear (grimoire-sheet.css) but before the
+   flap is mirrored: the ear's shading turned round, its edges on the flap's two outer sides. */
+.page-turn__ear {
+  position: absolute;
+  background:
+    linear-gradient(315deg, transparent 50%, rgb(0 0 0 / 0.32) 50%, transparent calc(50% + 2px)),
+    radial-gradient(circle at 0% 0%, rgb(var(--fate-gilt) / 0.16), transparent 140%),
+    linear-gradient(135deg, rgb(var(--fate-raised)), rgb(var(--fate-surface)));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--fate-warm) / 0.45),
+    inset 0 0 0 14px rgb(var(--fate-warm) / 0.35);
+}
 
 /* Leaving the app for the cover: the sidebar lingers a moment and fades away. */
 .shell-desktop--leaving {
