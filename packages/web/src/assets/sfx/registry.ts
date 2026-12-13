@@ -846,35 +846,42 @@ export const SOUND_REGISTRY = {
     maxVoices: 2,
   },
   // A button pressed on a page (never the sidebar or the battlefield): a muted glassy tick made
-  // here, in four pitches so repeats differ (original work; see pageButton.license.txt).
+  // here, with two takes a little lower and higher so repeats differ (original work; see
+  // pageButton.license.txt).
   "common.ui.pageButton": {
     sources: [
       new URL("./common/ui/pageButton01.wav", import.meta.url).href,
       new URL("./common/ui/pageButton02.wav", import.meta.url).href,
       new URL("./common/ui/pageButton03.wav", import.meta.url).href,
-      new URL("./common/ui/pageButton04.wav", import.meta.url).href,
     ],
     category: "ui",
     gain: 0.3,
     preload: "core",
     maxVoices: 2,
   },
-  // A page written out of runes: a bright healing shimmer. CC-BY 3.0, ViRiX Dreamcore
-  // ("Magic SFX Sample"): credit required, see runePage.license.txt.
+  // A page written out of runes: a bright healing shimmer, with two takes a little lower and
+  // higher. CC-BY 3.0, ViRiX Dreamcore ("Magic SFX Sample"): credit required, see
+  // runePage.license.txt.
   "common.ui.runePage": {
-    sources: [new URL("./common/ui/runePage.wav", import.meta.url).href],
+    sources: [
+      new URL("./common/ui/runePage01.wav", import.meta.url).href,
+      new URL("./common/ui/runePage02.wav", import.meta.url).href,
+      new URL("./common/ui/runePage03.wav", import.meta.url).href,
+    ],
     category: "ui",
     gain: 0.4,
     preload: "core",
     maxVoices: 1,
   },
   // A block of a page coming apart or gathering in runes: the page's shimmer raised four and
-  // five semitones and cut shorter, in two takes. CC-BY 3.0, ViRiX Dreamcore: see
-  // runeBlock.license.txt.
+  // five semitones and cut shorter, in two takes, and the first of them a little lower and
+  // higher. CC-BY 3.0, ViRiX Dreamcore: see runeBlock.license.txt.
   "common.ui.runeBlock": {
     sources: [
       new URL("./common/ui/runeBlock01.wav", import.meta.url).href,
       new URL("./common/ui/runeBlock02.wav", import.meta.url).href,
+      new URL("./common/ui/runeBlock03.wav", import.meta.url).href,
+      new URL("./common/ui/runeBlock04.wav", import.meta.url).href,
     ],
     category: "ui",
     gain: 0.3,

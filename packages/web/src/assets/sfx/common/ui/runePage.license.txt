@@ -1,9 +1,10 @@
-runePage.wav
+runePage01.wav - runePage03.wav
 
 "Healing Full" from "Magic SFX Sample" by ViRiX Dreamcore (David Mckee),
 https://opengameart.org/content/magic-sfx-sample - licensed CC-BY 3.0
 (https://creativecommons.org/licenses/by/3.0/). Trimmed to its first 1.4 s, faded,
-converted to 48 kHz mono and loudness-matched to the other interface cues.
+converted to 48 kHz mono and loudness-matched to the other interface cues. 02 and 03
+are 01 resampled 0.6 semitone lower and 0.7 semitone higher, level-matched.
 
 Attribution required wherever the game credits its sounds:
 "Some of the sounds in this project were created by ViRiX Dreamcore (David Mckee) www.soundcloud.com/virix"

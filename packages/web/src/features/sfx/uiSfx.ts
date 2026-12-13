@@ -5,6 +5,7 @@ import { ensureAudioReady, sfxPlayer } from "./sfxPlayer";
 let prepared = false;
 let sequence = 0;
 const lastPlayedAt = new Map<UiSfxKind, number>();
+const lastTake = new Map<UiSfxKind, string>();
 
 export type UiSfxKind =
   | "actionInvalid"
@@ -38,9 +39,16 @@ export function playUiSfx(kind: UiSfxKind): void {
   const now = Date.now();
   if (now - (lastPlayedAt.get(kind) ?? -Infinity) < 90) return;
   lastPlayedAt.set(kind, now);
-  const id = `ui:${++sequence}`;
-  const sound = resolveSound(`common.ui.${kind}`, id);
-  if (sound) sfxPlayer.play({ ...sound, id });
+  // A cue with several takes never plays the same take twice in a row.
+  let id = `ui:${++sequence}`;
+  let sound = resolveSound(`common.ui.${kind}`, id);
+  for (let tries = 0; sound && sound.src === lastTake.get(kind) && tries < 8; tries++) {
+    id = `ui:${++sequence}`;
+    sound = resolveSound(`common.ui.${kind}`, id);
+  }
+  if (!sound) return;
+  lastTake.set(kind, sound.src);
+  sfxPlayer.play({ ...sound, id });
 }
 
 /** Plays a cue in step with an animation; the returned function cancels it if not yet heard. */
