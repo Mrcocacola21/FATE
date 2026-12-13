@@ -1,5 +1,15 @@
 import { shimmerPage } from "./runeSound";
-import { budget, flicker, glyph, layer, reduced, unseen, type RuneTone } from "./runeMagic";
+import {
+  budget,
+  flicker,
+  glyph,
+  landRune,
+  launchRune,
+  layer,
+  reduced,
+  unseen,
+  type RuneTone,
+} from "./runeMagic";
 
 /*
  * A whole page turning into runes and back. Leaving, letters of the page become runes where they
@@ -150,8 +160,14 @@ function releasePool() {
         fill: "forwards",
       })
       .finished.then(
-        () => element.remove(),
-        () => element.remove(),
+        () => {
+          landRune(element);
+          element.remove();
+        },
+        () => {
+          landRune(element);
+          element.remove();
+        },
       );
   }
 }
@@ -237,7 +253,16 @@ export function dissolvePage(
         fill: "both",
       },
     );
-    pool.push({ rune: element, stop: flicker(element), drift, hover });
+    const entry = { rune: element, stop: flicker(element), drift, hover };
+    pool.push(entry);
+    // A page clicked away again and again keeps leaving runes: the oldest make room.
+    launchRune(element, () => {
+      const index = pool.indexOf(entry);
+      if (index >= 0) pool.splice(index, 1);
+      entry.stop();
+      hover.cancel();
+      element.remove();
+    });
   }
   if (poolTimer) clearTimeout(poolTimer);
   poolTimer = setTimeout(releasePool, span + 400);
@@ -304,29 +329,31 @@ export function gatherPage(
         y: (from.y + letter.y) / 2 - 40 - Math.random() * 90,
       };
       const done = () => {
+        landRune(item);
         stop();
         item.remove();
       };
-      item
-        .animate(
-          [
-            { transform: place(from.x, from.y), opacity: reused ? 0.85 : 0 },
-            {
-              transform: `${place(bend.x, bend.y)} scale(1.15) rotate(20deg)`,
-              opacity: 1,
-              offset: 0.55,
-            },
-            { transform: `${place(letter.x, letter.y)} scale(1)`, opacity: 1, offset: 0.85 },
-            { transform: `${place(letter.x, letter.y)} scale(0.6)`, opacity: 0 },
-          ],
+      const flight = item.animate(
+        [
+          { transform: place(from.x, from.y), opacity: reused ? 0.85 : 0 },
           {
-            duration: 780,
-            delay: (letter.x / width) * 240 + Math.random() * 100,
-            easing: "cubic-bezier(.45,.05,.25,1)",
-            fill: "both",
+            transform: `${place(bend.x, bend.y)} scale(1.15) rotate(20deg)`,
+            opacity: 1,
+            offset: 0.55,
           },
-        )
-        .finished.then(done, done);
+          { transform: `${place(letter.x, letter.y)} scale(1)`, opacity: 1, offset: 0.85 },
+          { transform: `${place(letter.x, letter.y)} scale(0.6)`, opacity: 0 },
+        ],
+        {
+          duration: 780,
+          delay: (letter.x / width) * 240 + Math.random() * 100,
+          easing: "cubic-bezier(.45,.05,.25,1)",
+          fill: "both",
+        },
+      );
+      // A reused rune is already counted; it now goes away with this flight.
+      launchRune(item, () => flight.cancel());
+      flight.finished.then(done, done);
     });
   });
 }

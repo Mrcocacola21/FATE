@@ -69,6 +69,42 @@ const middle = (rect: DOMRect): Point => ({
 });
 const at = (p: Point) => `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
 
+/**
+ * How many runes may be in the air at once. Spells cast faster than they play out (a tab clicked
+ * back and forth) would otherwise pile up into thousands and stall the page: past this, the
+ * oldest runes vanish to make room for the newest spell.
+ */
+export const MAX_RUNES_IN_AIR = 360;
+const inAir = new Map<HTMLElement, () => void>();
+/**
+ * A rune takes off: room is made for it first, and `vanish` takes it away at once if it later
+ * has to make room for newer ones. It counts until `landRune`.
+ */
+export function launchRune(rune: HTMLElement, vanish: () => void): void {
+  for (const [old, gone] of inAir) {
+    if (inAir.size < MAX_RUNES_IN_AIR) break;
+    inAir.delete(old);
+    gone();
+  }
+  inAir.set(rune, vanish);
+}
+export function landRune(rune: HTMLElement): void {
+  inAir.delete(rune);
+}
+export const runesInAir = () => inAir.size;
+/** The ghosts of blocks coming apart: only the latest few stay, older ones go at once. */
+const MAX_GHOSTS = 3;
+const ghosts: HTMLElement[] = [];
+function keepGhost(ghost: HTMLElement): void {
+  ghosts.push(ghost);
+  while (ghosts.length > MAX_GHOSTS) ghosts.shift()?.remove();
+}
+function dropGhost(ghost: HTMLElement): void {
+  const index = ghosts.indexOf(ghost);
+  if (index >= 0) ghosts.splice(index, 1);
+  ghost.remove();
+}
+
 /** One rune flying from `from` to `to` along an arc, flickering through glyphs on the way. */
 function fly(
   from: Point,
@@ -111,7 +147,9 @@ function fly(
     ],
     { duration, delay, easing: "cubic-bezier(.45,.05,.25,1)", fill: "both" },
   );
+  launchRune(rune, () => animation.cancel());
   const finish = () => {
+    landRune(rune);
     stopFlicker();
     rune.remove();
   };
@@ -409,6 +447,7 @@ export function dissolveBlock(
     margin: "0",
   });
   layer().append(ghost);
+  keepGhost(ghost);
   // Floating alone the copy lays out a little differently: a first child's top margin that
   // collapsed through the block on the page stays inside the copy and pushes it all down. The
   // copy is moved so its first child is exactly where the real one stood, or its words would
@@ -445,8 +484,8 @@ export function dissolveBlock(
       fill: "forwards",
     })
     .finished.then(
-      () => ghost.remove(),
-      () => ghost.remove(),
+      () => dropGhost(ghost),
+      () => dropGhost(ghost),
     );
 }
 
