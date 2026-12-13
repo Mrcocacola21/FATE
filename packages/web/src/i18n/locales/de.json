@@ -3484,6 +3484,7 @@
     "zoomIn": "Vergrößern",
     "resetView": "Brettansicht zurücksetzen",
     "toggleCoordinates": "Koordinaten ein-/ausblenden",
+    "toggleTilt": "2.5D-Ansicht mit Hologrammen ein-/ausblenden",
     "coordinatesShort": "A1",
     "cell": "Feld {{cell}}{{details}}",
     "activeUnit": "aktive Einheit",

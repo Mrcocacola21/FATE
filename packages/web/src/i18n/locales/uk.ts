@@ -2967,6 +2967,7 @@ export const uk = {
     zoomIn: "Збільшити",
     resetView: "Скинути вигляд дошки",
     toggleCoordinates: "Увімкнути або вимкнути координати",
+    toggleTilt: "Увімкнути або вимкнути вигляд 2.5D з голограмами",
     coordinatesShort: "A1",
     cell: "Клітинка {{cell}}{{details}}",
     activeUnit: "активна фігура",

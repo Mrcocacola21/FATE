@@ -3484,6 +3484,7 @@
     "zoomIn": "拡大",
     "resetView": "ボードの表示をリセット",
     "toggleCoordinates": "座標の表示を切り替え",
+    "toggleTilt": "ホログラム付き2.5D表示を切り替え",
     "coordinatesShort": "A1",
     "cell": "マス {{cell}}{{details}}",
     "activeUnit": "行動中のユニット",

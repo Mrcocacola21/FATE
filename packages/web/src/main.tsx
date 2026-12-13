@@ -17,6 +17,7 @@ import "./matchmaking/match-proposal.css";
 import "./features/runes/runes.css";
 import "./game/grimoire-match.css";
 import "./figures/figure-set.css";
+import "./components/tilt/board-holograms.css";
 import "./replay/replay.css";
 import "./profile/profile.css";
 import "./friends/friends.css";

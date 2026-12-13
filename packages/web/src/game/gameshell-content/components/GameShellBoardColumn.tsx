@@ -24,6 +24,7 @@ interface GameShellBoardColumnProps {
 
 const BOARD_ZOOM_STORAGE_KEY = "FATE_BOARD_ZOOM";
 const BOARD_COORDINATES_STORAGE_KEY = "FATE_BOARD_COORDINATES";
+const BOARD_TILT_STORAGE_KEY = "FATE_BOARD_TILT";
 
 function readStoredBoardZoom() {
   if (typeof window === "undefined") return 1;
@@ -36,6 +37,11 @@ function readStoredBoardCoordinates() {
   return window.localStorage.getItem(BOARD_COORDINATES_STORAGE_KEY) !== "false";
 }
 
+function readStoredBoardTilt() {
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem(BOARD_TILT_STORAGE_KEY) === "true";
+}
+
 export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile = false }) => {
   const { language, t } = useI18n();
   // Desktop: the header owns a slot for roll indicators (see effects/rollDock.ts).
@@ -44,6 +50,7 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
   const roundLabel = mobile ? getMinimalRoundLabel(vm.view, t) : null;
   const [boardZoom, setBoardZoom] = useState(readStoredBoardZoom);
   const [showCoordinates, setShowCoordinates] = useState(readStoredBoardCoordinates);
+  const [tilted, setTilted] = useState(readStoredBoardTilt);
   const [attackTargetPicker, setAttackTargetPicker] = useState<{
     col: number;
     row: number;
@@ -95,6 +102,11 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
     if (typeof window === "undefined") return;
     window.localStorage.setItem(BOARD_COORDINATES_STORAGE_KEY, String(showCoordinates));
   }, [showCoordinates]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(BOARD_TILT_STORAGE_KEY, String(tilted));
+  }, [tilted]);
 
   const fitBoard = useCallback(() => setBoardZoom(1), []);
   const zoomIn = useCallback(
@@ -229,11 +241,13 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
           <BoardControls
             zoomPercent={zoomPercent}
             showCoordinates={showCoordinates}
+            tilted={tilted}
             onFit={fitBoard}
             onZoomIn={zoomIn}
             onZoomOut={zoomOut}
             onReset={resetView}
             onToggleCoordinates={() => setShowCoordinates((current) => !current)}
+            onToggleTilt={() => setTilted((current) => !current)}
           />
         </div>
         <div
@@ -280,6 +294,7 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
           effectSessionKey={vm.presentationSessionKey}
           zoom={boardZoom}
           showCoordinates={showCoordinates}
+          tilted={tilted}
           previewLines={previewLines}
           disabled={vm.boardDisabled}
           onSelectUnit={(id) => selectUnitFromBattle(vm, id)}

@@ -3484,6 +3484,7 @@
     "zoomIn": "הגדלה",
     "resetView": "איפוס תצוגת הלוח",
     "toggleCoordinates": "הצגת קואורדינטות או הסתרתן",
+    "toggleTilt": "הפעלת תצוגת 2.5D עם הולוגרמות או כיבויה",
     "coordinatesShort": "A1",
     "cell": "משבצת {{cell}}{{details}}",
     "activeUnit": "יחידה פעילה",

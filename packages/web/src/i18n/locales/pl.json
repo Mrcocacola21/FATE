@@ -3484,6 +3484,7 @@
     "zoomIn": "Przybliż",
     "resetView": "Resetuj widok planszy",
     "toggleCoordinates": "Pokaż/ukryj współrzędne",
+    "toggleTilt": "Włącz/wyłącz widok 2.5D z hologramami",
     "coordinatesShort": "A1",
     "cell": "Pole {{cell}}{{details}}",
     "activeUnit": "aktywna jednostka",

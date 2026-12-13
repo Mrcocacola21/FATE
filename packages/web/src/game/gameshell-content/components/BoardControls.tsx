@@ -4,21 +4,25 @@ import { useI18n } from "../../../i18n";
 interface BoardControlsProps {
   zoomPercent: number;
   showCoordinates: boolean;
+  tilted: boolean;
   onFit: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onReset: () => void;
   onToggleCoordinates: () => void;
+  onToggleTilt: () => void;
 }
 
 export const BoardControls: FC<BoardControlsProps> = ({
   zoomPercent,
   showCoordinates,
+  tilted,
   onFit,
   onZoomIn,
   onZoomOut,
   onReset,
   onToggleCoordinates,
+  onToggleTilt,
 }) => {
   const { t, language } = useI18n();
 
@@ -79,6 +83,19 @@ export const BoardControls: FC<BoardControlsProps> = ({
         aria-pressed={showCoordinates}
       >
         {t("board.coordinatesShort")}
+      </button>
+      <button
+        type="button"
+        className={`btn btn-sm ${
+          tilted ? "btn-secondary" : "btn-ghost border-stone-300/60 dark:border-stone-700"
+        }`}
+        onClick={onToggleTilt}
+        title={t("board.toggleTilt")}
+        aria-label={t("board.toggleTilt")}
+        aria-pressed={tilted}
+        data-testid="board-tilt-toggle"
+      >
+        2.5D
       </button>
     </div>
   );

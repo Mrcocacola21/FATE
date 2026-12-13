@@ -3484,6 +3484,7 @@
     "zoomIn": "Yakınlaştır",
     "resetView": "Tahta görünümünü sıfırla",
     "toggleCoordinates": "Koordinatları aç/kapat",
+    "toggleTilt": "Hologramlı 2.5D görünümü aç/kapat",
     "coordinatesShort": "A1",
     "cell": "Kare {{cell}}{{details}}",
     "activeUnit": "etkin birim",

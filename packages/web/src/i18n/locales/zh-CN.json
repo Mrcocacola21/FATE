@@ -3484,6 +3484,7 @@
     "zoomIn": "放大",
     "resetView": "重置棋盘视图",
     "toggleCoordinates": "切换坐标",
+    "toggleTilt": "切换带全息影像的 2.5D 视图",
     "coordinatesShort": "A1",
     "cell": "格子 {{cell}}{{details}}",
     "activeUnit": "当前单位",

@@ -3484,6 +3484,7 @@
     "zoomIn": "Acercar",
     "resetView": "Restablecer la vista del tablero",
     "toggleCoordinates": "Mostrar/ocultar coordenadas",
+    "toggleTilt": "Activar/desactivar la vista 2.5D con hologramas",
     "coordinatesShort": "A1",
     "cell": "Casilla {{cell}}{{details}}",
     "activeUnit": "unidad activa",

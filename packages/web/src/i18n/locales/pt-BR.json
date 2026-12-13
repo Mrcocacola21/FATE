@@ -3484,6 +3484,7 @@
     "zoomIn": "Aumentar zoom",
     "resetView": "Redefinir a visão do tabuleiro",
     "toggleCoordinates": "Mostrar/ocultar coordenadas",
+    "toggleTilt": "Ativar/desativar a visão 2.5D com hologramas",
     "coordinatesShort": "A1",
     "cell": "Casa {{cell}}{{details}}",
     "activeUnit": "unidade ativa",

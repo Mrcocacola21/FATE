@@ -3484,6 +3484,7 @@
     "zoomIn": "Zoomer",
     "resetView": "Réinitialiser la vue du plateau",
     "toggleCoordinates": "Afficher/masquer les coordonnées",
+    "toggleTilt": "Activer/désactiver la vue 2.5D avec hologrammes",
     "coordinatesShort": "A1",
     "cell": "Case {{cell}}{{details}}",
     "activeUnit": "unité active",

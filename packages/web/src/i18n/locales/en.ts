@@ -2955,6 +2955,7 @@ export const en = {
     zoomIn: "Zoom in",
     resetView: "Reset board view",
     toggleCoordinates: "Toggle coordinates",
+    toggleTilt: "Toggle the 2.5D view with holograms",
     coordinatesShort: "A1",
     cell: "Cell {{cell}}{{details}}",
     activeUnit: "active unit",

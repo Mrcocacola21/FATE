@@ -7,6 +7,7 @@ import {
   getBoardMarkerAsset,
   getActiveBoardFieldVisual,
   getBoardFieldAsset,
+  getUnitFigureAsset,
   getUnitTokenAsset,
 } from "../assets/registry";
 import { useI18n } from "../i18n";
@@ -18,6 +19,8 @@ import { CombatRollFeedback, type RollIdentity } from "../game/effects/CombatRol
 import { useCombatExchange } from "../game/effects/useCombatExchange";
 import { isGameplayProjectedUnit } from "../game/effects/combatPlayback";
 import { cellToBoardPoint } from "../features/vfx/vfxGeometry";
+import { BoardHolograms, type BoardHologram } from "./tilt/BoardHolograms";
+import { boardTiltTransform, createBoardTilt } from "./tilt/boardTilt";
 import { useBoardFit } from "../game/hooks/useBoardFit";
 import type { BoardEventBatch, BoardPreviewLine } from "../game/effects/types";
 import { getActiveBoneStatus, type ActiveBoneStatus } from "../game/boneStatus";
@@ -94,6 +97,8 @@ interface BoardProps {
   previewIsFlipped?: boolean;
   zoom?: number;
   showCoordinates?: boolean;
+  /** The optional 2.5D view: the board leans back and figures stand on it as holograms. */
+  tilted?: boolean;
   className?: string;
   onCellHover?: (coord: Coord | null) => void;
   onSelectUnit: (unitId: string | null) => void;
@@ -245,6 +250,7 @@ export const Board: FC<BoardProps> = ({
   cellCallout = null,
   zoom = 1,
   showCoordinates = true,
+  tilted = false,
   className = "",
   disabled = false,
   onCellHover,
@@ -313,6 +319,7 @@ export const Board: FC<BoardProps> = ({
   const lastKnownSize = Math.round(cellSize * 0.7);
   const hpBarWidth = Math.round(cellSize * 0.7);
   const highlightInset = Math.max(2, Math.round(cellSize * 0.08));
+  const tilt = tilted ? createBoardTilt(totalPixelSize) : null;
   const toViewCoord = (coord: Coord): Coord =>
     isFlipped ? { col: maxIndex - coord.col, row: maxIndex - coord.row } : coord;
   const toGameCoord = (coord: Coord): Coord =>
@@ -503,6 +510,7 @@ export const Board: FC<BoardProps> = ({
   const doraPreviewCenterKey = doraPreview ? coordKey(toViewCoord(doraPreview.center)) : null;
 
   const rows = [] as JSX.Element[];
+  const holograms: BoardHologram[] = [];
   const preferredUnitIdSet = new Set(preferredUnitIds);
 
   for (let row = size - 1; row >= 0; row -= 1) {
@@ -660,6 +668,30 @@ export const Board: FC<BoardProps> = ({
         const tokenId = unitView?.figureId ?? unitView?.heroId ?? unit.class;
         const tokenAsset = getUnitTokenAsset(unitView);
         const unitVisualState = visualResolution.visualStateByUnitId[unit.id] ?? "idle";
+        if (tilted && !isHiddenEnemy && unitVisualState !== "removed") {
+          const figure = getUnitFigureAsset(unitView);
+          if (!figure.isFallback) {
+            const point = cellToBoardPoint(
+              motion?.position ?? renderedUnits[unit.id]?.position ?? gameCoord,
+              size,
+              cellSize,
+              isFlipped,
+            );
+            holograms.push({
+              unitId: unit.id,
+              artKey: `${unit.id}:${figure.id}`,
+              art: figure.src,
+              owner: unit.owner,
+              x: labelSize + point.x,
+              y: labelSize + point.y + cellSize * 0.1,
+              opacity: motion?.opacity ?? 1,
+              selected: isSelected,
+              active: isActiveUnit,
+              stealthed: unit.isStealthed,
+              visualState: unitVisualState,
+            });
+          }
+        }
         const previewRelationClass =
           isDoraPreview && selectedUnit
             ? unit.owner === selectedUnit.owner
@@ -1071,112 +1103,126 @@ export const Board: FC<BoardProps> = ({
       className={`battlefield-frame scroll-panel h-full w-full min-w-0 overflow-auto ${className}`}
     >
       <div className="flex min-h-full items-center justify-center">
-        <div
-          className={`board-object relative inline-block ${
-            renderedFieldId ? "board-has-field" : ""
-          }`}
-          style={{ width: totalPixelSize, ...BOARD_LAYER_STYLES }}
-        >
-          {renderedFieldId ? (
-            <div
-              className={`board-field-surface board-field-surface--${renderedFieldId}`}
-              style={{
-                left: labelSize,
-                top: labelSize,
-                width: boardPixelSize,
-                height: boardPixelSize,
-              }}
-              data-board-field={renderedFieldId}
-              data-active={activeFieldId === renderedFieldId ? "true" : "false"}
-              aria-hidden="true"
-            >
+        <div className="board-tilt-stage" data-tilted={tilted ? "true" : undefined}>
+          <div
+            className={`board-object relative inline-block ${
+              renderedFieldId ? "board-has-field" : ""
+            } ${tilt ? "board-object--tilted" : ""}`}
+            style={{
+              width: totalPixelSize,
+              ...BOARD_LAYER_STYLES,
+              ...(tilt ? { transform: boardTiltTransform(tilt) } : null),
+            }}
+          >
+            {renderedFieldId ? (
               <div
-                className={`board-field-background board-field-background--${renderedFieldId}`}
-                style={{ backgroundImage: `url(${getBoardFieldAsset(renderedFieldId)})` }}
-              />
-              <div className="board-field-dim" />
-              <div className="board-field-edge" />
-            </div>
-          ) : null}
-          {showCoordinates ? (
-            <div className="relative z-10 flex">
-              <div style={{ width: labelSize, height: labelSize }} />
-              {colLabels.map((label, index) => (
+                className={`board-field-surface board-field-surface--${renderedFieldId}`}
+                style={{
+                  left: labelSize,
+                  top: labelSize,
+                  width: boardPixelSize,
+                  height: boardPixelSize,
+                }}
+                data-board-field={renderedFieldId}
+                data-active={activeFieldId === renderedFieldId ? "true" : "false"}
+                aria-hidden="true"
+              >
                 <div
-                  key={`col-${label}-${index}`}
-                  className="flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
-                  style={{
-                    width: cellSize,
-                    height: labelSize,
-                    fontSize: labelFontSize,
-                  }}
-                >
-                  {label}
-                </div>
-              ))}
-            </div>
-          ) : null}
-          {rows}
-          <CombatRollFeedback
-            cue={combatExchange.display}
-            t={t}
-            playerId={playerId}
-            identity={rollIdentity}
-          />
-          {cellCallout
-            ? (() => {
-                const point = cellToBoardPoint(cellCallout.coord, size, cellSize, isFlipped);
-                // Above the cell, or below it on the top row so it never leaves the board.
-                const below = point.y < cellSize;
-                return (
+                  className={`board-field-background board-field-background--${renderedFieldId}`}
+                  style={{ backgroundImage: `url(${getBoardFieldAsset(renderedFieldId)})` }}
+                />
+                <div className="board-field-dim" />
+                <div className="board-field-edge" />
+              </div>
+            ) : null}
+            {showCoordinates ? (
+              <div className="relative z-10 flex">
+                <div style={{ width: labelSize, height: labelSize }} />
+                {colLabels.map((label, index) => (
                   <div
-                    className="board-cell-callout"
-                    data-placement={below ? "below" : "above"}
+                    key={`col-${label}-${index}`}
+                    className="flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
                     style={{
-                      left: labelSize + Math.min(Math.max(point.x, cellSize), boardPixelSize - cellSize),
-                      top: labelSize + (below ? point.y + cellSize / 2 + 4 : point.y - cellSize / 2 - 4),
+                      width: cellSize,
+                      height: labelSize,
+                      fontSize: labelFontSize,
                     }}
                   >
-                    {cellCallout.content}
+                    {label}
                   </div>
-                );
-              })()
-            : null}
-          <div className="pointer-events-none absolute" style={{ left: labelSize, top: labelSize }}>
-            {presentationEnabled && <SelectedUnitVfx view={view} unitId={selectedUnitId} playerId={playerId}
-              deployment={boardVfx.find(effect => effect.unitId === selectedUnitId && vfxRegistry[effect.effectId].staging === "deploy")} reducedMotion={vfxReducedMotion}
-              visualUnits={renderedUnits} motion={visualResolution.visualMotionByUnitId}
-              boardSize={size} cellSize={cellSize} isFlipped={isFlipped} />}
-            <UnitStatusVfx
-              view={view}
+                ))}
+              </div>
+            ) : null}
+            {rows}
+            <CombatRollFeedback
+              cue={combatExchange.display}
+              t={t}
               playerId={playerId}
-              visualUnits={renderedUnits}
-              motion={visualResolution.visualMotionByUnitId}
-              boardSize={size}
-              cellSize={cellSize}
-              isFlipped={isFlipped}
-              reducedMotion={previewReducedMotion ?? reducedMotion}
-              t={t}
+              identity={rollIdentity}
             />
-            <BoardEffectsLayer
-              effects={boardEffects}
-              previewLines={previewLines}
-              view={view}
-              boardSize={size}
+            {cellCallout
+              ? (() => {
+                  const point = cellToBoardPoint(cellCallout.coord, size, cellSize, isFlipped);
+                  // Above the cell, or below it on the top row so it never leaves the board.
+                  const below = point.y < cellSize;
+                  return (
+                    <div
+                      className="board-cell-callout"
+                      data-placement={below ? "below" : "above"}
+                      style={{
+                        left: labelSize + Math.min(Math.max(point.x, cellSize), boardPixelSize - cellSize),
+                        top: labelSize + (below ? point.y + cellSize / 2 + 4 : point.y - cellSize / 2 - 4),
+                      }}
+                    >
+                      {cellCallout.content}
+                    </div>
+                  );
+                })()
+              : null}
+            <div className="pointer-events-none absolute" style={{ left: labelSize, top: labelSize }}>
+              {presentationEnabled && <SelectedUnitVfx view={view} unitId={selectedUnitId} playerId={playerId}
+                deployment={boardVfx.find(effect => effect.unitId === selectedUnitId && vfxRegistry[effect.effectId].staging === "deploy")} reducedMotion={vfxReducedMotion}
+                visualUnits={renderedUnits} motion={visualResolution.visualMotionByUnitId}
+                boardSize={size} cellSize={cellSize} isFlipped={isFlipped} />}
+              <UnitStatusVfx
+                view={view}
+                playerId={playerId}
+                visualUnits={renderedUnits}
+                motion={visualResolution.visualMotionByUnitId}
+                boardSize={size}
+                cellSize={cellSize}
+                isFlipped={isFlipped}
+                reducedMotion={previewReducedMotion ?? reducedMotion}
+                t={t}
+              />
+              <BoardEffectsLayer
+                effects={boardEffects}
+                previewLines={previewLines}
+                view={view}
+                boardSize={size}
+                cellSize={cellSize}
+                isFlipped={isFlipped}
+                reducedMotion={reducedMotion}
+                t={t}
+              />
+              <VfxLayer
+                effects={previewVfx ?? boardVfx}
+                view={view}
+                boardSize={size}
+                cellSize={cellSize}
+                isFlipped={isFlipped}
+                reducedMotion={previewReducedMotion ?? vfxReducedMotion}
+              />
+            </div>
+          </div>
+          {tilt ? (
+            <BoardHolograms
+              holograms={holograms}
+              tilt={tilt}
               cellSize={cellSize}
-              isFlipped={isFlipped}
-              reducedMotion={reducedMotion}
-              t={t}
-            />
-            <VfxLayer
-              effects={previewVfx ?? boardVfx}
-              view={view}
-              boardSize={size}
-              cellSize={cellSize}
-              isFlipped={isFlipped}
               reducedMotion={previewReducedMotion ?? vfxReducedMotion}
             />
-          </div>
+          ) : null}
         </div>
       </div>
     </div>
