@@ -114,8 +114,13 @@ test("audio byte budget protects core and bounds cold buffers while a source own
   const f = audioFixture();
   const buffer = { length: 10000, numberOfChannels: 2, duration: 1 } as AudioBuffer;
   f.context.decodeAudioData = async () => buffer;
-  const manager = new AudioManager(() => f.context, async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) as Response,
-    () => undefined, new AssetLoadQueue(2), 160000);
+  const manager = new AudioManager(
+    () => f.context,
+    async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) as Response,
+    () => undefined,
+    new AssetLoadQueue(2),
+    160000,
+  );
   manager.retainUrls(["/core.wav"], []);
   await manager.ensureAudioReady();
   await manager.load("/core.wav");
@@ -129,4 +134,41 @@ test("audio byte budget protects core and bounds cold buffers while a source own
   assert.equal(f.sources[0].stops, 0);
   assert.equal(f.sources[0].buffer, buffer);
   oldVoice!.stop();
+});
+
+test("a newer take of a one-voice cue fades the older one out instead of cutting it", async () => {
+  const f = audioFixture();
+  const ramps: string[] = [];
+  Object.defineProperty(f.context, "currentTime", { value: 2 });
+  f.context.createGain = (() => {
+    const param = {
+      value: 1,
+      cancelScheduledValues: (at: number) => ramps.push(`cancel@${at}`),
+      setValueAtTime: (value: number, at: number) => ramps.push(`hold ${value}@${at}`),
+      linearRampToValueAtTime: (value: number, at: number) => ramps.push(`ramp ${value}@${at}`),
+    };
+    return { gain: param, connect() {}, disconnect() {} };
+  }) as unknown as AudioContext["createGain"];
+  f.context.createBufferSource = (() => {
+    const source = {
+      stopsAt: [] as (number | undefined)[],
+      start() {},
+      connect() {},
+      disconnect() {},
+      stop(at?: number) {
+        source.stopsAt.push(at);
+      },
+    };
+    sources.push(source);
+    return source;
+  }) as unknown as AudioContext["createBufferSource"];
+  const sources: { stopsAt: (number | undefined)[] }[] = [];
+  await f.manager.ensureAudioReady();
+  await Promise.all([f.manager.load("/a.wav"), f.manager.load("/b.wav")]);
+  f.manager.play("/a.wav", { key: "shimmer", category: "ui", maxVoices: 1 });
+  f.manager.play("/b.wav", { key: "shimmer", category: "ui", maxVoices: 1 });
+  assert.deepEqual(ramps, ["cancel@2", "hold 1@2", "ramp 0@2.04"], "the old take fades in 40 ms");
+  assert.deepEqual(sources[0].stopsAt, [2.04], "and stops when the fade ends");
+  assert.deepEqual(sources[1].stopsAt, [], "the new take plays on");
+  assert.equal(f.manager.diagnostics.activeVoices, 1, "only the new take counts as a voice");
 });

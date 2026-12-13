@@ -255,11 +255,12 @@ export function gatherPage(
   { tone = "violet" as RuneTone } = {},
 ): void {
   if (!element || reduced() || !(element instanceof HTMLElement)) return;
+  // Every change of the page is heard, even one too quick after the last to be written anew.
+  shimmerPage();
   // React's development check mounts twice; the page is written once.
   const last = gathering.get(element);
   if (last && performance.now() - last < 800) return;
   gathering.set(element, performance.now());
-  shimmerPage();
   element.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], {
     duration: 1250,
     easing: "ease-out",

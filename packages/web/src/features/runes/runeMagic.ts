@@ -466,13 +466,14 @@ export function gatherBlock(
   } = {},
 ): void {
   if (!element || reduced() || !(element instanceof HTMLElement)) return;
+  const rect = element.getBoundingClientRect();
+  if (!onScreen(rect)) return;
+  // Every change of the block is heard, even one too quick after the last to be gathered anew.
+  shimmerBlock();
   // React's development check mounts twice; the block is gathered once.
   const last = gathered.get(element);
   if (last && performance.now() - last < 600) return;
   gathered.set(element, performance.now());
-  const rect = element.getBoundingClientRect();
-  if (!onScreen(rect)) return;
-  shimmerBlock();
   const headings = Array.from(element.querySelectorAll("h1, h2, h3, .section-kicker")).slice(0, 3);
   const targets = [
     ...edgePoints(rect, budget(22)),

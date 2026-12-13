@@ -13,6 +13,8 @@ export interface PlaybackHandle {
   stop(): void;
 }
 type Voice = PlaybackHandle & { key: string; category: SoundCategory };
+/** How long a voice cut short takes to fade out. */
+const STOP_FADE_S = 0.04;
 
 /** Application-lifetime assets, independent of match playback lifetime. */
 export class AudioManager {
@@ -212,7 +214,23 @@ export class AudioManager {
       voice = {
         key,
         category,
+        // A voice cut short (a newer take of the same cue, the category stopped) fades out over a
+        // few milliseconds instead of ending mid-wave with a click.
         stop: () => {
+          const param = gain?.gain;
+          const at = context.currentTime ?? 0;
+          if (param?.cancelScheduledValues && param.linearRampToValueAtTime) {
+            if (voice) this.voices.delete(voice);
+            try {
+              param.cancelScheduledValues(at);
+              param.setValueAtTime?.(param.value, at);
+              param.linearRampToValueAtTime(0, at + STOP_FADE_S);
+              source?.stop(at + STOP_FADE_S);
+              return;
+            } catch {
+              /* already stopped: fall through and release now */
+            }
+          }
           try {
             source?.stop();
           } catch {
