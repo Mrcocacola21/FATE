@@ -870,6 +870,12 @@ html.dark {
       0 0 0 2px rgb(var(--fate-crimson-hover)),
       0 0 12px rgb(var(--fate-crimson) / 0.15);
   }
+  /* A framed token is outlined by its frame, not by its arch: the selection glows round the
+     frame's own silhouette instead of drawing an arch ring inside its flames. */
+  .board-cell[aria-pressed="true"] .unit-token--framed {
+    box-shadow: none;
+    filter: drop-shadow(0 0 1.5px rgb(var(--fate-crimson-hover))) drop-shadow(0 4px 5px rgb(0 0 0 / 0.45));
+  }
   /* Minimal battle layout (opt-in via settings). */
   .minimal-top-bar {
     @apply flex h-12 shrink-0 items-center gap-3 rounded-xl border px-3;

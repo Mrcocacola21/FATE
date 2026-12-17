@@ -451,6 +451,7 @@
     "yourRoll": "Votre jet",
     "playerRoll": "Jet de {{player}}",
     "tieBreak": "Jet de départage",
+    "searchRoll": "Jet de fouille",
     "die": "Dé {{index}} (d{{sides}}) : {{value}}",
     "total": "Total"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Réinitialiser la vue du plateau",
     "toggleCoordinates": "Afficher/masquer les coordonnées",
     "toggleTilt": "Activer/désactiver la vue 2.5D avec hologrammes",
+    "turnLeft": "Tourner le plateau à gauche (Q). Ou faites-le glisser avec le clic droit",
+    "turnRight": "Tourner le plateau à droite (E). Ou faites-le glisser avec le clic droit",
+    "resetCamera": "Remettre le plateau de face (R)",
     "coordinatesShort": "A1",
     "cell": "Case {{cell}}{{details}}",
     "activeUnit": "unité active",

@@ -1,6 +1,9 @@
 /* The 2.5D battlefield. The plane leans back; figures stand on it as holograms. */
 .board-tilt-stage {
   position: relative;
+  /* The holograms stack by depth with z-indices and blend with the board; both stay inside the
+     board, so a hologram never rises over a roll request or a menu laid over the board. */
+  isolation: isolate;
 }
 .board-object--tilted {
   transform-origin: 50% 50%;
@@ -14,6 +17,17 @@
     0 4px 0 rgb(var(--unit-outline) / 0.6),
     0 5px 0 rgb(0 0 0 / 0.55),
     0 9px 9px rgb(0 0 0 / 0.55);
+}
+/* A chosen frame has its own silhouette (flames, gems): the chip's rim would draw a second arch
+   inside it, so a framed chip only casts its shadow. */
+.board-object--tilted .unit-token--framed {
+  box-shadow: none;
+  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.55));
+}
+/* However the board is turned, its letters, numbers and chip portraits face the viewer. */
+.board-object--tilted .board-coord,
+.board-object--tilted .unit-token {
+  rotate: calc(var(--board-yaw, 0deg) * -1);
 }
 .board-object--tilted .unit-token__art {
   filter: brightness(0.82) saturate(0.85);

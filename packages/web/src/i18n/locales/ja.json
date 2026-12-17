@@ -451,6 +451,7 @@
     "yourRoll": "あなたのロール",
     "playerRoll": "{{player}} のロール",
     "tieBreak": "タイブレークロール",
+    "searchRoll": "捜索ロール",
     "die": "ダイス {{index}} (d{{sides}})：{{value}}",
     "total": "合計"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "ボードの表示をリセット",
     "toggleCoordinates": "座標の表示を切り替え",
     "toggleTilt": "ホログラム付き2.5D表示を切り替え",
+    "turnLeft": "盤を左に回す (Q)。右ボタンでドラッグしても回せます",
+    "turnRight": "盤を右に回す (E)。右ボタンでドラッグしても回せます",
+    "resetCamera": "盤を正面に戻す (R)",
     "coordinatesShort": "A1",
     "cell": "マス {{cell}}{{details}}",
     "activeUnit": "行動中のユニット",

@@ -451,6 +451,7 @@
     "yourRoll": "Tu tirada",
     "playerRoll": "Tirada de {{player}}",
     "tieBreak": "Tirada de desempate",
+    "searchRoll": "Tirada de búsqueda",
     "die": "Dado {{index}} (d{{sides}}): {{value}}",
     "total": "Total"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Restablecer la vista del tablero",
     "toggleCoordinates": "Mostrar/ocultar coordenadas",
     "toggleTilt": "Activar/desactivar la vista 2.5D con hologramas",
+    "turnLeft": "Girar el tablero a la izquierda (Q). O arrástralo con el botón derecho",
+    "turnRight": "Girar el tablero a la derecha (E). O arrástralo con el botón derecho",
+    "resetCamera": "Poner el tablero de frente (R)",
     "coordinatesShort": "A1",
     "cell": "Casilla {{cell}}{{details}}",
     "activeUnit": "unidad activa",

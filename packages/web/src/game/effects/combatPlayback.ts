@@ -74,7 +74,9 @@ export function combatRollSide(kind: RollKind): "attack" | "defense" | null {
 }
 
 export function isPresentedRoll(kind: RollKind): boolean {
-  return Boolean(combatRollSide(kind)) || kind === "kaiserCarpetStrikeCenter";
+  return Boolean(combatRollSide(kind)) || kind === "kaiserCarpetStrikeCenter" ||
+    // Stealth rolls (entering it, searching for it) too: the view only sends those the player may see.
+    kind === "enterStealth" || kind === "searchStealth";
 }
 
 export type CombatPresentationCue = {

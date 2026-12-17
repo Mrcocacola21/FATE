@@ -451,6 +451,7 @@
     "yourRoll": "Atışınız",
     "playerRoll": "{{player}} atışı",
     "tieBreak": "Eşitlik Bozma Atışı",
+    "searchRoll": "Arama zarı",
     "die": "Zar {{index}} (d{{sides}}): {{value}}",
     "total": "Toplam"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Tahta görünümünü sıfırla",
     "toggleCoordinates": "Koordinatları aç/kapat",
     "toggleTilt": "Hologramlı 2.5D görünümü aç/kapat",
+    "turnLeft": "Tahtayı sola çevir (Q). Ya da sağ fare tuşuyla sürükle",
+    "turnRight": "Tahtayı sağa çevir (E). Ya da sağ fare tuşuyla sürükle",
+    "resetCamera": "Tahtayı düz karşıya getir (R)",
     "coordinatesShort": "A1",
     "cell": "Kare {{cell}}{{details}}",
     "activeUnit": "etkin birim",

@@ -451,6 +451,7 @@
     "yourRoll": "Dein Wurf",
     "playerRoll": "Wurf von {{player}}",
     "tieBreak": "Stichwurf",
+    "searchRoll": "Suchwurf",
     "die": "Würfel {{index}} (d{{sides}}): {{value}}",
     "total": "Summe"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Brettansicht zurücksetzen",
     "toggleCoordinates": "Koordinaten ein-/ausblenden",
     "toggleTilt": "2.5D-Ansicht mit Hologrammen ein-/ausblenden",
+    "turnLeft": "Brett nach links drehen (Q). Oder mit der rechten Maustaste ziehen",
+    "turnRight": "Brett nach rechts drehen (E). Oder mit der rechten Maustaste ziehen",
+    "resetCamera": "Brett gerade ausrichten (R)",
     "coordinatesShort": "A1",
     "cell": "Feld {{cell}}{{details}}",
     "activeUnit": "aktive Einheit",

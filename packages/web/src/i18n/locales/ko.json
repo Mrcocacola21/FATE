@@ -451,6 +451,7 @@
     "yourRoll": "내 굴림",
     "playerRoll": "{{player}}의 굴림",
     "tieBreak": "동점 결정 굴림",
+    "searchRoll": "수색 굴림",
     "die": "주사위 {{index}} (d{{sides}}): {{value}}",
     "total": "합계"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "보드 보기 초기화",
     "toggleCoordinates": "좌표 켜기/끄기",
     "toggleTilt": "홀로그램 2.5D 보기 켜기/끄기",
+    "turnLeft": "보드를 왼쪽으로 돌리기 (Q). 마우스 오른쪽 버튼으로 끌어도 됩니다",
+    "turnRight": "보드를 오른쪽으로 돌리기 (E). 마우스 오른쪽 버튼으로 끌어도 됩니다",
+    "resetCamera": "보드를 정면으로 되돌리기 (R)",
     "coordinatesShort": "A1",
     "cell": "칸 {{cell}}{{details}}",
     "activeUnit": "활성 유닛",

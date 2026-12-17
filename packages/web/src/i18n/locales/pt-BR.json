@@ -451,6 +451,7 @@
     "yourRoll": "Sua rolagem",
     "playerRoll": "Rolagem de {{player}}",
     "tieBreak": "Rolagem de desempate",
+    "searchRoll": "Rolagem de busca",
     "die": "Dado {{index}} (d{{sides}}): {{value}}",
     "total": "Total"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Redefinir a visão do tabuleiro",
     "toggleCoordinates": "Mostrar/ocultar coordenadas",
     "toggleTilt": "Ativar/desativar a visão 2.5D com hologramas",
+    "turnLeft": "Girar o tabuleiro para a esquerda (Q). Ou arraste com o botão direito",
+    "turnRight": "Girar o tabuleiro para a direita (E). Ou arraste com o botão direito",
+    "resetCamera": "Deixar o tabuleiro de frente (R)",
     "coordinatesShort": "A1",
     "cell": "Casa {{cell}}{{details}}",
     "activeUnit": "unidade ativa",

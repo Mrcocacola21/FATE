@@ -45,9 +45,13 @@ export function CombatRollFeedback({
   const sideTitle = t(
     roll.rollKind === "kaiserCarpetStrikeCenter"
       ? "pending.context.centerRoll"
-      : side === "attack"
-        ? "pending.context.attackRoll"
-        : "pending.context.defenseRoll",
+      : roll.rollKind === "enterStealth"
+        ? "pending.context.stealthAttempt"
+        : roll.rollKind === "searchStealth"
+          ? "diceResult.searchRoll"
+          : side === "attack"
+            ? "pending.context.attackRoll"
+            : "pending.context.defenseRoll",
   );
   const title = tieBreak ? t("diceResult.tieBreak") : sideTitle;
   const timing = diceResultTiming(cue.reducedMotion);

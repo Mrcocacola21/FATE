@@ -451,6 +451,7 @@
     "yourRoll": "你的掷骰",
     "playerRoll": "{{player}} 的掷骰",
     "tieBreak": "平局决胜掷骰",
+    "searchRoll": "搜寻掷骰",
     "die": "骰子 {{index}}（d{{sides}}）：{{value}}",
     "total": "总计"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "重置棋盘视图",
     "toggleCoordinates": "切换坐标",
     "toggleTilt": "切换带全息影像的 2.5D 视图",
+    "turnLeft": "向左转动棋盘 (Q)。也可按住鼠标右键拖动",
+    "turnRight": "向右转动棋盘 (E)。也可按住鼠标右键拖动",
+    "resetCamera": "将棋盘摆正 (R)",
     "coordinatesShort": "A1",
     "cell": "格子 {{cell}}{{details}}",
     "activeUnit": "当前单位",

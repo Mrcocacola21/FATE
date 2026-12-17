@@ -191,3 +191,26 @@ test("area defenders keep individual readable holds while sharing the attack evi
     "shared-attack",
   );
 });
+
+test("Stealth rolls, entering it and searching for it, show their dice over the board", () => {
+  setLanguage("en", null);
+  for (const [rollKind, title] of [
+    ["enterStealth", /Stealth Attempt/],
+    ["searchStealth", /Search Roll/],
+  ] as const) {
+    const event = { ...roll(rollKind, false, [5]), rollKind };
+    const cue = combatVisualPlaybackFrame(plan([event]), 0).roll!;
+    assert.ok(cue, rollKind);
+    const markup = renderToStaticMarkup(createElement(CombatRollFeedback, { cue, t: translate }));
+    assert.match(markup, title);
+    assert.match(markup, />1d6</);
+    assert.match(markup, /data-combat-total="5"/);
+    assert.doesNotMatch(markup, /Tiebreaker|Attack Roll|Defense Roll/);
+    const sounds = mapEventBatchToSfx({
+      events: [event],
+      view,
+      streamId: "dice",
+    } as unknown as Parameters<typeof mapEventBatchToSfx>[0]);
+    assert.ok(sounds.length > 0, `${rollKind} is heard`);
+  }
+});

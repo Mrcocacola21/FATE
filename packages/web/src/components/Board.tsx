@@ -20,7 +20,12 @@ import { useCombatExchange } from "../game/effects/useCombatExchange";
 import { isGameplayProjectedUnit } from "../game/effects/combatPlayback";
 import { cellToBoardPoint } from "../features/vfx/vfxGeometry";
 import { BoardHolograms, type BoardHologram } from "./tilt/BoardHolograms";
-import { boardTiltTransform, createBoardTilt } from "./tilt/boardTilt";
+import {
+  boardTiltTransform,
+  boardTiltYaw,
+  createBoardTilt,
+  type BoardCamera,
+} from "./tilt/boardTilt";
 import { useBoardFit } from "../game/hooks/useBoardFit";
 import type { BoardEventBatch, BoardPreviewLine } from "../game/effects/types";
 import { getActiveBoneStatus, type ActiveBoneStatus } from "../game/boneStatus";
@@ -99,6 +104,8 @@ interface BoardProps {
   showCoordinates?: boolean;
   /** The optional 2.5D view: the board leans back and figures stand on it as holograms. */
   tilted?: boolean;
+  /** Where the 2.5D camera stands: turned round the board and looking down. */
+  camera?: BoardCamera;
   className?: string;
   onCellHover?: (coord: Coord | null) => void;
   onSelectUnit: (unitId: string | null) => void;
@@ -245,6 +252,7 @@ export const Board: FC<BoardProps> = ({
   zoom = 1,
   showCoordinates = true,
   tilted = false,
+  camera,
   className = "",
   disabled = false,
   onCellHover,
@@ -312,7 +320,7 @@ export const Board: FC<BoardProps> = ({
   const lastKnownSize = Math.round(cellSize * 0.7);
   const hpBarWidth = Math.round(cellSize * 0.7);
   const highlightInset = Math.max(2, Math.round(cellSize * 0.08));
-  const tilt = tilted ? createBoardTilt(totalPixelSize) : null;
+  const tilt = tilted ? createBoardTilt(totalPixelSize, camera) : null;
   const toViewCoord = (coord: Coord): Coord =>
     isFlipped ? { col: maxIndex - coord.col, row: maxIndex - coord.row } : coord;
   const toGameCoord = (coord: Coord): Coord =>
@@ -675,7 +683,7 @@ export const Board: FC<BoardProps> = ({
               art: figure.src,
               owner: unit.owner,
               x: labelSize + point.x,
-              y: labelSize + point.y + cellSize * 0.1,
+              y: labelSize + point.y,
               opacity: motion?.opacity ?? 1,
               selected: isSelected,
               active: isActiveUnit,
@@ -1064,7 +1072,7 @@ export const Board: FC<BoardProps> = ({
       <div key={`row-${row}`} className="board-row relative flex">
         {showCoordinates ? (
           <div
-            className="flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
+            className="board-coord flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
             style={{ width: labelSize, height: cellSize, fontSize: labelFontSize }}
           >
             {rowLabel}
@@ -1095,7 +1103,12 @@ export const Board: FC<BoardProps> = ({
             style={{
               width: totalPixelSize,
               ...BOARD_LAYER_STYLES,
-              ...(tilt ? { transform: boardTiltTransform(tilt) } : null),
+              ...(tilt
+                ? {
+                    transform: boardTiltTransform(tilt),
+                    ["--board-yaw" as string]: `${boardTiltYaw(tilt).toFixed(2)}deg`,
+                  }
+                : null),
             }}
           >
             {renderedFieldId ? (
@@ -1125,7 +1138,7 @@ export const Board: FC<BoardProps> = ({
                 {colLabels.map((label, index) => (
                   <div
                     key={`col-${label}-${index}`}
-                    className="flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
+                    className="board-coord flex items-center justify-center font-display font-bold text-stone-500 dark:text-stone-400"
                     style={{
                       width: cellSize,
                       height: labelSize,

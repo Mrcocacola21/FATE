@@ -451,6 +451,7 @@
     "yourRoll": "Twój rzut",
     "playerRoll": "Rzut: {{player}}",
     "tieBreak": "Rzut rozstrzygający",
+    "searchRoll": "Rzut na przeszukanie",
     "die": "Kość {{index}} (d{{sides}}): {{value}}",
     "total": "Suma"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "Resetuj widok planszy",
     "toggleCoordinates": "Pokaż/ukryj współrzędne",
     "toggleTilt": "Włącz/wyłącz widok 2.5D z hologramami",
+    "turnLeft": "Obróć planszę w lewo (Q). Albo przeciągnij ją prawym przyciskiem myszy",
+    "turnRight": "Obróć planszę w prawo (E). Albo przeciągnij ją prawym przyciskiem myszy",
+    "resetCamera": "Ustaw planszę na wprost (R)",
     "coordinatesShort": "A1",
     "cell": "Pole {{cell}}{{details}}",
     "activeUnit": "aktywna jednostka",

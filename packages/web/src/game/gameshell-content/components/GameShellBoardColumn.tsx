@@ -1,9 +1,10 @@
 import type { GameShellViewModel } from "../hooks/useGameShellViewModel";
-import { useCallback, useEffect, useState, type FC } from "react";
+import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { Board } from "../../../components/Board";
 import { PanelCard } from "../../../components/ui";
 import { clampBoardZoom } from "../../hooks/useBoardFit";
 import { BoardControls } from "./BoardControls";
+import { BOARD_TURN_STEP, useBoardCamera } from "../../../components/tilt/useBoardCamera";
 import { useI18n } from "../../../i18n";
 import { getClassLabel, getHeroDisplayName } from "../../../i18n/displayMetadata";
 import { getOniGiriPreviewLines } from "../../targeting/oniGiriPreviewLines";
@@ -51,6 +52,9 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
   const [boardZoom, setBoardZoom] = useState(readStoredBoardZoom);
   const [showCoordinates, setShowCoordinates] = useState(readStoredBoardCoordinates);
   const [tilted, setTilted] = useState(readStoredBoardTilt);
+  const boardCanvasRef = useRef<HTMLDivElement | null>(null);
+  const boardCamera = useBoardCamera(boardCanvasRef, tilted);
+  const { turnBy, reset: resetCamera } = boardCamera;
   const [attackTargetPicker, setAttackTargetPicker] = useState<{
     col: number;
     row: number;
@@ -215,12 +219,18 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
       } else if (event.key === "0") {
         event.preventDefault();
         fitBoard();
+      } else if (tilted && (event.code === "KeyQ" || event.code === "KeyE")) {
+        event.preventDefault();
+        turnBy(event.code === "KeyQ" ? -BOARD_TURN_STEP : BOARD_TURN_STEP);
+      } else if (tilted && event.code === "KeyR") {
+        event.preventDefault();
+        resetCamera();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [fitBoard, zoomIn, zoomOut]);
+  }, [fitBoard, zoomIn, zoomOut, tilted, turnBy, resetCamera]);
 
   return (
     <PanelCard
@@ -248,6 +258,9 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
             onReset={resetView}
             onToggleCoordinates={() => setShowCoordinates((current) => !current)}
             onToggleTilt={() => setTilted((current) => !current)}
+            onTurnLeft={() => turnBy(-BOARD_TURN_STEP)}
+            onTurnRight={() => turnBy(BOARD_TURN_STEP)}
+            onResetCamera={resetCamera}
           />
         </div>
         <div
@@ -266,7 +279,11 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
         </div>
       </div>
 
-      <div className="mobile-board-canvas min-h-0 flex-1 p-2 sm:p-3">
+      <div
+        ref={boardCanvasRef}
+        className="mobile-board-canvas min-h-0 flex-1 p-2 sm:p-3"
+        style={boardCamera.turning ? { cursor: "grabbing" } : undefined}
+      >
         <Board
           view={vm.view!}
           playerId={vm.playerId}
@@ -295,6 +312,7 @@ export const GameShellBoardColumn: FC<GameShellBoardColumnProps> = ({ vm, mobile
           zoom={boardZoom}
           showCoordinates={showCoordinates}
           tilted={tilted}
+          camera={boardCamera.camera}
           previewLines={previewLines}
           disabled={vm.boardDisabled}
           onSelectUnit={(id) => selectUnitFromBattle(vm, id)}

@@ -11,6 +11,9 @@ interface BoardControlsProps {
   onReset: () => void;
   onToggleCoordinates: () => void;
   onToggleTilt: () => void;
+  onTurnLeft?: () => void;
+  onTurnRight?: () => void;
+  onResetCamera?: () => void;
 }
 
 export const BoardControls: FC<BoardControlsProps> = ({
@@ -23,6 +26,9 @@ export const BoardControls: FC<BoardControlsProps> = ({
   onReset,
   onToggleCoordinates,
   onToggleTilt,
+  onTurnLeft,
+  onTurnRight,
+  onResetCamera,
 }) => {
   const { t, language } = useI18n();
 
@@ -97,6 +103,40 @@ export const BoardControls: FC<BoardControlsProps> = ({
       >
         2.5D
       </button>
+      {tilted && onTurnLeft && onTurnRight && onResetCamera ? (
+        <>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm border-stone-300/60 dark:border-stone-700"
+            onClick={onTurnLeft}
+            title={t("board.turnLeft")}
+            aria-label={t("board.turnLeft")}
+            data-testid="board-turn-left"
+          >
+            ⟲
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm border-stone-300/60 dark:border-stone-700"
+            onClick={onTurnRight}
+            title={t("board.turnRight")}
+            aria-label={t("board.turnRight")}
+            data-testid="board-turn-right"
+          >
+            ⟳
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm border-stone-300/60 dark:border-stone-700"
+            onClick={onResetCamera}
+            title={t("board.resetCamera")}
+            aria-label={t("board.resetCamera")}
+            data-testid="board-camera-reset"
+          >
+            ⌂
+          </button>
+        </>
+      ) : null}
     </div>
   );
 };

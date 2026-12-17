@@ -451,6 +451,7 @@
     "yourRoll": "ההטלה שלך",
     "playerRoll": "ההטלה של {{player}}",
     "tieBreak": "הטלת שובר שוויון",
+    "searchRoll": "הטלת חיפוש",
     "die": "קובייה {{index}} (d{{sides}}): {{value}}",
     "total": "סך הכל"
   },
@@ -3485,6 +3486,9 @@
     "resetView": "איפוס תצוגת הלוח",
     "toggleCoordinates": "הצגת קואורדינטות או הסתרתן",
     "toggleTilt": "הפעלת תצוגת 2.5D עם הולוגרמות או כיבויה",
+    "turnLeft": "סובב את הלוח שמאלה (Q). או גרור אותו בלחצן העכבר הימני",
+    "turnRight": "סובב את הלוח ימינה (E). או גרור אותו בלחצן העכבר הימני",
+    "resetCamera": "החזר את הלוח למבט ישר (R)",
     "coordinatesShort": "A1",
     "cell": "משבצת {{cell}}{{details}}",
     "activeUnit": "יחידה פעילה",
