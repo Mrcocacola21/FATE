@@ -57,6 +57,32 @@
   mask: var(--frame-window) 50% 55.4% / 134.4% 130.9% no-repeat;
 }
 
+/* On the board a framed token is the same as any other: whatever the frame, its opening is laid
+   exactly over the plain frames' (x 34-465, y 34-565 of 500 x 600), so the token keeps their size
+   and the portrait their place; flames, gems and moonlight reach out past it. Each frame is
+   stretched from its own opening onto that one (living gold: x 61-435, y 147-534; moonlit arch:
+   x 73-420, y 96-543), and the portrait, as in a plain frame, is cut to the same opening. */
+.unit-token--framed[data-frame="living-gold"] > .unit-token__frame {
+  transform: scale(1.152, 1.372);
+  transform-origin: 47.6% 75.1%;
+}
+.unit-token--framed[data-frame="moonlit-arch"] > .unit-token__frame {
+  transform: scale(1.242, 1.188);
+  transform-origin: 46.8% 71%;
+}
+.unit-token--framed:is([data-frame="living-gold"], [data-frame="moonlit-arch"]) > .unit-token__art {
+  width: 86%;
+  height: 88.4%;
+}
+.unit-token--framed[data-frame="living-gold"] > .unit-token__art {
+  -webkit-mask: var(--frame-window) 48.4% 69.1% / 133.7% 155% no-repeat;
+  mask: var(--frame-window) 48.4% 69.1% / 133.7% 155% no-repeat;
+}
+.unit-token--framed[data-frame="moonlit-arch"] > .unit-token__art {
+  -webkit-mask: var(--frame-window) 47.7% 62.8% / 144.1% 134.2% no-repeat;
+  mask: var(--frame-window) 47.7% 62.8% / 144.1% 134.2% no-repeat;
+}
+
 .unit-token video.unit-token__frame {
   position: absolute;
   inset: 0;
