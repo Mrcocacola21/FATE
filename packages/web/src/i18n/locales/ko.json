@@ -3367,6 +3367,7 @@
       "abilityRoll": "능력 굴림",
       "phantasmRoll": "판타즘 굴림",
       "reactionRoll": "반응 굴림",
+      "earlierRolls": "이전 굴림",
       "tieBreak": "{{title}} 동점 결정",
       "youRollFor": "{{unit}}의 주사위를 굴리고 있습니다.",
       "youRollControlled": "조종 중인 {{unit}}의 주사위를 굴리고 있습니다.",

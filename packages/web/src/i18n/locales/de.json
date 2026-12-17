@@ -3367,6 +3367,7 @@
       "abilityRoll": "Fähigkeitswurf",
       "phantasmRoll": "Phantasma-Wurf",
       "reactionRoll": "Reaktionswurf",
+      "earlierRolls": "Frühere Würfe",
       "tieBreak": "{{title}}: Stichwurf",
       "youRollFor": "Du würfelst für {{unit}}.",
       "youRollControlled": "Du würfelst für die kontrollierte Einheit {{unit}}.",

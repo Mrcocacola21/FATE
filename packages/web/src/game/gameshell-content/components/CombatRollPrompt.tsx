@@ -14,6 +14,7 @@ import {
   pendingRollTitle,
 } from "../../pendingRollPresentation";
 import type { GameShellViewModel } from "../hooks/useGameShellViewModel";
+import { ChainRollHistory } from "./ChainRollHistory";
 
 /** Choices that turn a combat roll into a decision: those keep the full roll window. */
 const COMBAT_CHOICE_FLAGS = [
@@ -217,6 +218,7 @@ export function CombatRollPrompt({
           </span>
           {side === "attack" ? opponentColumn : actionColumn}
         </div>
+        <ChainRollHistory chainId={pending.chainId} units={vm.view?.rosterUnits} />
       </section>
     </div>
   );

@@ -1120,6 +1120,43 @@ html.dark {
     flex: 1;
   }
 
+  /* Rolls already made in the same chain, whose effects wait for the chain to finish. */
+  .chain-roll-history {
+    @apply mt-2 border-t border-amber-700/20 pt-1.5 text-xs dark:border-amber-300/20;
+  }
+
+  .chain-roll-history__title {
+    @apply mb-1 font-semibold text-stone-600 dark:text-stone-300;
+  }
+
+  .chain-roll-history ol {
+    @apply flex max-h-28 flex-col gap-1 overflow-y-auto;
+  }
+
+  .chain-roll-history__row {
+    @apply flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5;
+  }
+
+  .chain-roll-history__who {
+    @apply min-w-0 truncate text-stone-600 dark:text-stone-300;
+  }
+
+  .chain-roll-history__roll {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .chain-roll-history__dice {
+    @apply inline-flex gap-0.5;
+  }
+
+  .chain-roll-history strong[data-hit="true"] {
+    @apply text-red-700 dark:text-red-300;
+  }
+
+  .chain-roll-history strong[data-hit="false"] {
+    @apply text-stone-500 dark:text-stone-400;
+  }
+
   .combat-roll-prompt__why {
     position: relative;
   }

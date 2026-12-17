@@ -3367,6 +3367,7 @@
       "abilityRoll": "Tirada de habilidad",
       "phantasmRoll": "Tirada de fantasma",
       "reactionRoll": "Tirada de reacción",
+      "earlierRolls": "Tiradas anteriores",
       "tieBreak": "{{title}}: desempate",
       "youRollFor": "Estás tirando por {{unit}}.",
       "youRollControlled": "Estás tirando por {{unit}}, bajo tu control.",

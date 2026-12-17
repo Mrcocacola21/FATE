@@ -2835,6 +2835,7 @@ export const en = {
       abilityRoll: "Ability Roll",
       phantasmRoll: "Phantasm Roll",
       reactionRoll: "Reaction Roll",
+      earlierRolls: "Earlier rolls",
       tieBreak: "{{title}} Tie-break",
       youRollFor: "You are rolling for {{unit}}.",
       youRollControlled: "You are rolling for controlled {{unit}}.",

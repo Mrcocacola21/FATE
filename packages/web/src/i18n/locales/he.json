@@ -3367,6 +3367,7 @@
       "abilityRoll": "הטלת יכולת",
       "phantasmRoll": "הטלת פנטזם",
       "reactionRoll": "הטלת תגובה",
+      "earlierRolls": "הטלות קודמות",
       "tieBreak": "שובר שוויון של {{title}}",
       "youRollFor": "אתם מטילים עבור {{unit}}.",
       "youRollControlled": "אתם מטילים עבור {{unit}} שבשליטתכם.",

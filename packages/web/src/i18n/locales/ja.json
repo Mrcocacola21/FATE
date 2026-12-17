@@ -3367,6 +3367,7 @@
       "abilityRoll": "アビリティのロール",
       "phantasmRoll": "ファンタズムのロール",
       "reactionRoll": "リアクションのロール",
+      "earlierRolls": "これまでの判定",
       "tieBreak": "{{title}} のタイブレーク",
       "youRollFor": "{{unit}} のためにロールします。",
       "youRollControlled": "操っている {{unit}} のためにロールします。",

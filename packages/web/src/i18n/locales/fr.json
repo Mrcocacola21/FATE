@@ -3367,6 +3367,7 @@
       "abilityRoll": "Jet de capacité",
       "phantasmRoll": "Jet de fantasme",
       "reactionRoll": "Jet de réaction",
+      "earlierRolls": "Jets précédents",
       "tieBreak": "{{title}} : départage",
       "youRollFor": "Vous lancez pour {{unit}}.",
       "youRollControlled": "Vous lancez pour {{unit}} sous votre contrôle.",

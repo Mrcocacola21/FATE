@@ -3367,6 +3367,7 @@
       "abilityRoll": "Rzut zdolności",
       "phantasmRoll": "Rzut fantazmatu",
       "reactionRoll": "Rzut reakcji",
+      "earlierRolls": "Wcześniejsze rzuty",
       "tieBreak": "{{title}}: rozstrzygnięcie",
       "youRollFor": "Rzucasz za {{unit}}.",
       "youRollControlled": "Rzucasz za kontrolowaną jednostkę {{unit}}.",

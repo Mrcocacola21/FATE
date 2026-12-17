@@ -3367,6 +3367,7 @@
       "abilityRoll": "技能掷骰",
       "phantasmRoll": "幻象掷骰",
       "reactionRoll": "反应掷骰",
+      "earlierRolls": "之前的掷骰",
       "tieBreak": "{{title}}平局决胜",
       "youRollFor": "你正在为 {{unit}} 掷骰。",
       "youRollControlled": "你正在为受控的 {{unit}} 掷骰。",

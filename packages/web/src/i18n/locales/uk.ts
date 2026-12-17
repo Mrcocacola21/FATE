@@ -2846,6 +2846,7 @@ export const uk = {
       abilityRoll: "Кидок здібності",
       phantasmRoll: "Кидок фантазму",
       reactionRoll: "Кидок реакції",
+      earlierRolls: "Попередні кидки",
       tieBreak: "{{title}} — додатковий кидок",
       youRollFor: "Ви кидаєте за {{unit}}.",
       youRollControlled: "Ви кидаєте за контрольовану фігуру {{unit}}.",

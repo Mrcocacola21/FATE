@@ -3367,6 +3367,7 @@
       "abilityRoll": "Rolagem de habilidade",
       "phantasmRoll": "Rolagem de fantasma",
       "reactionRoll": "Rolagem de reação",
+      "earlierRolls": "Rolagens anteriores",
       "tieBreak": "{{title}}: desempate",
       "youRollFor": "Você está rolando por {{unit}}.",
       "youRollControlled": "Você está rolando por {{unit}}, sob seu controle.",

@@ -15,6 +15,7 @@ import {
   canResolvePendingRollDirectly,
   FALLBACK_PENDING_ROLL_CONTEXT,
 } from "../../pendingRollPresentation";
+import { ChainRollHistory } from "./ChainRollHistory";
 import { PendingRollDetails } from "./PendingRollDetails";
 import { ReactionChoicePanel } from "./ReactionChoicePanel";
 
@@ -242,7 +243,10 @@ export function PendingRollModal({
         {/* What the roll is about scrolls; the buttons that answer it stay in view. */}
         <div className="pending-roll-body scroll-panel" data-testid="pending-roll-body">
           {structuredContext ? (
-            <PendingRollDetails context={structuredContext} mode="active" />
+            <>
+              <PendingRollDetails context={structuredContext} mode="active" />
+              <ChainRollHistory chainId={pendingRoll.chainId} units={view?.rosterUnits} />
+            </>
           ) : (
             <>
               <div className="relative z-10 flex items-start gap-3">

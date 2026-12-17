@@ -3367,6 +3367,7 @@
       "abilityRoll": "Yetenek Atışı",
       "phantasmRoll": "Fantazm Atışı",
       "reactionRoll": "Tepki Atışı",
+      "earlierRolls": "Önceki zarlar",
       "tieBreak": "{{title}}: eşitlik bozma",
       "youRollFor": "{{unit}} için atıyorsunuz.",
       "youRollControlled": "Kontrol ettiğiniz {{unit}} için atıyorsunuz.",
