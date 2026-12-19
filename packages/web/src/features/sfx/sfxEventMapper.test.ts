@@ -170,6 +170,31 @@ test("one authoritative roll produces one dice cue; shared AoE attacks cannot in
   assert.equal(cues([hitEvent]).filter((cue) => cue.key === "common.combat.diceRoll").length, 0);
 });
 
+test("initiative and other dice outside the combat card clatter too, once, with or without combat cues", () => {
+  const initiative: PresentationEvent = {
+    type: "rollResolved",
+    eventId: "init-1",
+    rollId: "roll-1",
+    rollKind: "initiativeRoll",
+    rollerPlayerId: "P1",
+    dice: [3, 6],
+    total: 9,
+    sides: 6,
+    rollIndex: 0,
+  };
+  const single = { ...initiative, eventId: "move-1", rollKind: "moveTrickster", dice: [4], total: 4 } as PresentationEvent;
+  assert.deepEqual(cues([initiative]).map((cue) => cue.key), ["common.combat.diceRoll"]);
+  assert.deepEqual(cues([single]).map((cue) => cue.key), ["common.combat.dieRoll"]);
+  const withCues = mapEventBatchToSfx({
+    events: [initiative],
+    view: view(),
+    revision: 7,
+    streamId: "stream",
+    combatCues: [],
+  });
+  assert.deepEqual(withCues.map((cue) => cue.key), ["common.combat.diceRoll"]);
+});
+
 test("zero HP alone cannot create death audio; only final unitDied does", () => {
   const target = unit("sans");
   target.hp = 0;

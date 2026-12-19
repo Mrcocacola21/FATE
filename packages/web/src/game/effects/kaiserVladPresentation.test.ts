@@ -501,7 +501,10 @@ test("Bunker success/exit are one-shots, failure is silent, active hydration is 
     const result = respond(opened.state, [success ? 0.8 : 0.01]);
     const view = makePlayerView(result.state, "P1");
     const b = batch(projectEventsForRecipient(result.state, result.events, "P1"), view);
-    assert.equal(sounds(b).length, success ? 1 : 0);
+    const isDice = (cue: { key: string }) => /^common\.combat\.(dice|die)Roll$/.test(cue.key);
+    assert.equal(sounds(b).filter((cue) => !isDice(cue)).length, success ? 1 : 0);
+    // The Bunker roll itself is a die thrown either way.
+    assert.equal(sounds(b).filter(isDice).length, 1);
     assert.equal(vfx(b).filter((e) => e.effectId === "bunkerEntry").length, success ? 1 : 0);
     assert.equal(Boolean(view.units[f.casterId].bunker?.active), success);
     const html = renderToStaticMarkup(

@@ -188,10 +188,12 @@ test("pending/click has no result; actual attacker, defender and each tie-break 
   assert.ok(cues.every((cue, index) => index === 0 || cue.atMs > cues[index - 1].atMs));
 });
 
-test("movement dice stay out of the combat slice", () => {
+test("movement dice stay out of the combat slice, but are still heard once", () => {
   const event = { ...roll("move"), rollKind: "moveBerserker" } as PresentationEvent;
   assert.equal(plan([event]).batch.combatCues!.length, 0);
-  assert.equal(mapEventBatchToSfx({ events: [event], view: view(), revision: 1 }).length, 0);
+  const sounds = mapEventBatchToSfx({ events: [event], view: view(), revision: 1 });
+  assert.equal(sounds.length, 1);
+  assert.match(sounds[0].key, /^common\.combat\.(dice|die)Roll$/);
 });
 
 test("hit audio/sprite/flash share impact; HP and damage text follow; final death follows HP", () => {

@@ -426,6 +426,23 @@ export function mapEventBatchToSfx(params: {
         ...(statusSignature?.unitId ? { authorizedUnitId: statusSignature.unitId } : {}),
       });
   }
+  // Every other die the player sees thrown (initiative, a Trickster's or Berserker's move, Bunker,
+  // Court, the Moon...) clatters too, at its event's beat; the presented combat and Stealth rolls
+  // sound with their dice card below.
+  params.events.forEach((gameEvent, eventIndex) => {
+    if (gameEvent.type !== "rollResolved" || !gameEvent.eventId || isPresentedRoll(gameEvent.rollKind))
+      return;
+    if (!gameEvent.dice?.length) return;
+    const key = rollSoundKey(gameEvent.dice);
+    const id = `${params.streamId ?? params.presentationId ?? "live"}:${gameEvent.eventId}:audio:${key}`;
+    const sound = resolveSound(key, id);
+    if (sound)
+      requests.push({
+        ...sound,
+        id,
+        delayMs: params.eventSfxDelaysMs?.[eventIndex] ?? params.eventDelaysMs?.[eventIndex] ?? 0,
+      });
+  });
   if (params.combatCues) {
     for (const cue of params.combatCues) {
       if (!params.events[cue.eventIndex]?.eventId || cue.kind === "heal") continue;
